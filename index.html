@@ -580,6 +580,9 @@
           <button type="button" id="renameWishlistBtn" title="Renommer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 transition">
             ✎ Renommer
           </button>
+          <button type="button" id="deleteWishlistBtn" title="Supprimer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+            Supprimer
+          </button>
           <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
             📋 Copier liste (EN)
           </button>
@@ -709,6 +712,21 @@
     </div>
   </div>
 
+  <!-- Modale Sélecteur visuel d'illustrations (Artworks) -->
+  <div id="cardArtPickerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="arcane-panel border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 id="artPickerModalTitle" class="font-magic text-lg font-bold text-amber-300">🎨 Choisir une illustration</h3>
+          <p id="artPickerModalSubtitle" class="text-xs text-slate-400">Toutes les éditions / illustrations disponibles pour cette carte.</p>
+        </div>
+        <button type="button" id="closeArtPickerModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
+      </div>
+      <div id="artPickerStatusBar" class="text-xs text-amber-300 font-medium shrink-0"></div>
+      <div id="artPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
   <!-- Modale Renommage (Deck ou Liste) -->
   <div id="renameEntityModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -736,6 +754,27 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modale Confirmation de suppression (Deck ou Liste) -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="arcane-panel border border-rose-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="deleteConfirmTitle" class="font-magic text-lg font-bold text-rose-300">⚠️ Confirmer la suppression</h3>
+          <p id="deleteConfirmMessage" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+        </div>
+        <button type="button" id="closeDeleteConfirmModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="cancelDeleteConfirmBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">
+          Annuler
+        </button>
+        <button type="button" id="confirmDeleteEntityBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+          Supprimer définitivement
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1098,6 +1137,7 @@
 
         dom.wishlistSelect = document.getElementById('wishlistSelect');
         dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
+        dom.deleteWishlistBtn = document.getElementById('deleteWishlistBtn');
         dom.copyWishlistEnTxtBtn = document.getElementById('copyWishlistEnTxtBtn');
         dom.downloadWishlistEnTxtBtn = document.getElementById('downloadWishlistEnTxtBtn');
         dom.createWishlistForm = document.getElementById('createWishlistForm');
@@ -1111,6 +1151,13 @@
         dom.renameEntityForm = document.getElementById('renameEntityForm');
         dom.renameEntityInput = document.getElementById('renameEntityInput');
         dom.cancelRenameEntityBtn = document.getElementById('cancelRenameEntityBtn');
+
+        dom.deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        dom.deleteConfirmTitle = document.getElementById('deleteConfirmTitle');
+        dom.deleteConfirmMessage = document.getElementById('deleteConfirmMessage');
+        dom.closeDeleteConfirmModalBtn = document.getElementById('closeDeleteConfirmModalBtn');
+        dom.cancelDeleteConfirmBtn = document.getElementById('cancelDeleteConfirmBtn');
+        dom.confirmDeleteEntityBtn = document.getElementById('confirmDeleteEntityBtn');
 
         dom.exportTxtModal = document.getElementById('exportTxtModal');
         dom.exportTxtModalTitle = document.getElementById('exportTxtModalTitle');
@@ -1137,6 +1184,13 @@
         dom.modalCardType = document.getElementById('modalCardType');
         dom.closeCardModalBtn = document.getElementById('closeCardModalBtn');
         dom.modalCardBody = document.getElementById('modalCardBody');
+
+        dom.cardArtPickerModal = document.getElementById('cardArtPickerModal');
+        dom.artPickerModalTitle = document.getElementById('artPickerModalTitle');
+        dom.artPickerModalSubtitle = document.getElementById('artPickerModalSubtitle');
+        dom.closeArtPickerModalBtn = document.getElementById('closeArtPickerModalBtn');
+        dom.artPickerStatusBar = document.getElementById('artPickerStatusBar');
+        dom.artPickerGrid = document.getElementById('artPickerGrid');
 
         dom.hoverZoom = document.getElementById('cardHoverZoom');
         dom.hoverZoomImg = document.getElementById('hoverZoomImg');
@@ -1217,6 +1271,73 @@
         }
         renameContext = null;
         if (dom.renameEntityModal) dom.renameEntityModal.classList.add('hidden');
+      }
+
+      let deleteContext = null;
+
+      function openDeleteConfirmModal(kind, entityId) {
+        if (!dom.deleteConfirmModal) return;
+        const cleanId = String(entityId || '');
+        if (kind === 'deck') {
+          if (state.decks.length <= 1) {
+            showToast('Vous devez garder au moins un deck.', 'error');
+            return;
+          }
+          const deck = state.decks.find((d) => String(d.id) === cleanId);
+          if (!deck) return;
+          deleteContext = { kind: 'deck', id: deck.id, name: deck.name };
+          if (dom.deleteConfirmTitle) dom.deleteConfirmTitle.textContent = '⚠️ Supprimer ce deck ?';
+          if (dom.deleteConfirmMessage) {
+            dom.deleteConfirmMessage.innerHTML = `Êtes-vous sûr de vouloir supprimer le deck <strong class="text-amber-300">« ${escapeHtml(deck.name)} »</strong> ? Cette action est irréversible.`;
+          }
+        } else if (kind === 'wishlist') {
+          const wish = state.wishlists.find((w) => String(w.id) === cleanId);
+          if (!wish) return;
+          deleteContext = { kind: 'wishlist', id: wish.id, name: wish.name };
+          if (dom.deleteConfirmTitle) dom.deleteConfirmTitle.textContent = '⚠️ Supprimer cette liste ?';
+          if (dom.deleteConfirmMessage) {
+            dom.deleteConfirmMessage.innerHTML = `Êtes-vous sûr de vouloir supprimer la liste <strong class="text-sky-300">« ${escapeHtml(wish.name)} »</strong> ? Cette action est irréversible.`;
+          }
+        } else {
+          return;
+        }
+        dom.deleteConfirmModal.classList.remove('hidden');
+      }
+
+      function closeDeleteConfirmModal() {
+        deleteContext = null;
+        if (dom.deleteConfirmModal) dom.deleteConfirmModal.classList.add('hidden');
+      }
+
+      function executeConfirmedDeletion() {
+        if (!deleteContext) return;
+        const { kind, id, name } = deleteContext;
+        if (kind === 'deck') {
+          if (state.decks.length <= 1) {
+            closeDeleteConfirmModal();
+            return;
+          }
+          state.decks = state.decks.filter((d) => String(d.id) !== String(id));
+          if (String(state.activeDeckId) === String(id)) state.activeDeckId = state.decks[0].id;
+          if (String(state.dedicatedDeckId) === String(id)) state.dedicatedDeckId = state.decks[0].id;
+          saveState();
+          renderAll();
+          closeDeleteConfirmModal();
+          showToast(`Deck « ${name} » supprimé`);
+        } else if (kind === 'wishlist') {
+          state.wishlists = state.wishlists.filter((w) => String(w.id) !== String(id));
+          if (state.wishlists.length === 0) {
+            const fallbackWish = createDefaultWishlist('Cartes à acheter');
+            state.wishlists.push(fallbackWish);
+          }
+          if (!state.wishlists.some((w) => String(w.id) === String(state.activeWishlistId))) {
+            state.activeWishlistId = state.wishlists[0].id;
+          }
+          saveState();
+          renderAll();
+          closeDeleteConfirmModal();
+          showToast(`Liste « ${name} » supprimée`);
+        }
       }
 
       const pcSync = {
@@ -1733,6 +1854,240 @@
         deck.updatedAt = Date.now();
         saveState();
         renderAll();
+      }
+
+      function applyArtPrintingToCard(targetCard, printingCard) {
+        if (!targetCard || !printingCard) return;
+        const nextImg = extractCardImage(printingCard);
+        const nextEur = printingCard.prices?.eur
+          ? parseFloat(printingCard.prices.eur)
+          : (printingCard.prices?.usd ? parseFloat(printingCard.prices.usd) * 0.92 : targetCard.eurPrice);
+        targetCard.scryfallId = printingCard.id || targetCard.scryfallId;
+        targetCard.oracle_id = printingCard.oracle_id || targetCard.oracle_id;
+        targetCard.lang = printingCard.lang || targetCard.lang;
+        if (nextImg && !String(nextImg).includes('placehold.co')) {
+          targetCard.imageUrl = nextImg;
+        }
+        if (printingCard.printed_name || printingCard.name) {
+          targetCard.displayName = printingCard.printed_name || printingCard.name;
+        }
+        if (printingCard.printed_type_line || printingCard.type_line) {
+          targetCard.typeLine = printingCard.printed_type_line || printingCard.type_line;
+        }
+        if (typeof nextEur === 'number' && !Number.isNaN(nextEur)) {
+          targetCard.eurPrice = nextEur;
+        }
+      }
+
+      function applyPrintingFromPicker(deck, targetSpec, printingCard) {
+        if (!deck || !targetSpec || !printingCard) return;
+        if (targetSpec.kind === 'commander_main' && deck.commander) {
+          applyArtPrintingToCard(deck.commander, printingCard);
+        } else if (targetSpec.kind === 'commander_partner' && deck.partnerCommander) {
+          applyArtPrintingToCard(deck.partnerCommander, printingCard);
+        } else if (targetSpec.kind === 'card' && targetSpec.cardId) {
+          const found = (deck.cards || []).find((c) => String(c.id) === String(targetSpec.cardId));
+          if (found) applyArtPrintingToCard(found, printingCard);
+        }
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        if (dom.cardArtPickerModal) dom.cardArtPickerModal.classList.add('hidden');
+        const setLabel = printingCard.set ? ` (${String(printingCard.set).toUpperCase()})` : '';
+        showToast(`🎨 Illustration mise à jour${setLabel}`, 'success');
+      }
+
+      async function fetchAllPrintingsForCardArt(card) {
+        const results = [];
+        const seenIds = new Set();
+
+        const pushCards = (arr) => {
+          if (!Array.isArray(arr)) return;
+          arr.forEach((c) => {
+            if (!c || !c.id || seenIds.has(c.id)) return;
+            const img = extractCardImage(c);
+            if (!img || String(img).includes('placehold.co')) return;
+            seenIds.add(c.id);
+            results.push(c);
+          });
+        };
+
+        const collectPages = async (initialUrl) => {
+          let nextUrl = initialUrl;
+          let guard = 0;
+          while (nextUrl && guard < 10) {
+            guard += 1;
+            const res = await fetch(nextUrl);
+            if (!res.ok) break;
+            const data = await res.json();
+            pushCards(data.data);
+            nextUrl = data.has_more && data.next_page ? data.next_page : null;
+            if (nextUrl) await sleepMs(80);
+          }
+        };
+
+        try {
+          let oracleId = card?.oracle_id || '';
+
+          if (!oracleId && card?.scryfallId) {
+            try {
+              const idRes = await fetch(`https://api.scryfall.com/cards/${encodeURIComponent(card.scryfallId)}`);
+              if (idRes.ok) {
+                const idData = await idRes.json();
+                oracleId = idData?.oracle_id || '';
+              }
+            } catch (e) {
+              // Ignore
+            }
+          }
+
+          const candidateNames = [
+            String(card?.name || '').trim(),
+            String(card?.displayName || '').trim()
+          ]
+            .flatMap((n) => {
+              if (!n) return [];
+              const front = n.split('//')[0].trim();
+              return front && front !== n ? [n, front] : [n];
+            })
+            .filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+          for (const cand of candidateNames) {
+            if (oracleId) break;
+            try {
+              const exactRes = await fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(cand)}`);
+              if (exactRes.ok) {
+                const exactData = await exactRes.json();
+                if (exactData?.oracle_id) {
+                  oracleId = exactData.oracle_id;
+                  break;
+                }
+              }
+            } catch (e) {
+              // Repli fuzzy
+            }
+            try {
+              const fuzzyRes = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cand)}`);
+              if (fuzzyRes.ok) {
+                const fuzzyData = await fuzzyRes.json();
+                if (fuzzyData?.oracle_id) {
+                  oracleId = fuzzyData.oracle_id;
+                  break;
+                }
+              }
+            } catch (e) {
+              // Repli suivant
+            }
+          }
+
+          if (oracleId) {
+            await collectPages(
+              `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId}`)}&unique=prints&order=released&include_extras=true`
+            );
+          }
+
+          if (results.length === 0) {
+            for (const cand of candidateNames) {
+              await collectPages(
+                `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${cand}"`)}&unique=prints&order=released&include_extras=true`
+              );
+              if (results.length > 0) break;
+            }
+          }
+        } catch (e) {
+          // Repli sur l'illustration actuelle si nécessaire
+        }
+
+        if (results.length === 0 && card?.imageUrl && !String(card.imageUrl).includes('placehold.co')) {
+          results.push({
+            id: card.scryfallId || card.id || 'current_art',
+            name: card.name || card.displayName,
+            printed_name: card.displayName,
+            set: '',
+            collector_number: '',
+            lang: card.lang || 'fr',
+            image_uris: { normal: card.imageUrl },
+            prices: { eur: typeof card.eurPrice === 'number' ? String(card.eurPrice) : null }
+          });
+        }
+
+        return results;
+      }
+
+      async function openCardArtPickerModal(deck, cardObj, targetSpec) {
+        if (!dom.cardArtPickerModal || !dom.artPickerGrid || !deck || !cardObj) return;
+        const title = cardObj.displayName || cardObj.name || 'Carte';
+        if (dom.artPickerModalTitle) dom.artPickerModalTitle.textContent = `🎨 Illustrations — ${title}`;
+        if (dom.artPickerModalSubtitle) dom.artPickerModalSubtitle.textContent = `Deck : « ${deck.name} » • Cliquez sur une illustration pour l’appliquer.`;
+        if (dom.artPickerStatusBar) dom.artPickerStatusBar.textContent = 'Chargement de toutes les illustrations disponibles sur Scryfall...';
+        dom.artPickerGrid.innerHTML = `
+          <div class="col-span-full text-center py-10 text-xs sm:text-sm text-amber-300">
+            Recherche de toutes les impressions et illustrations...
+          </div>
+        `;
+        dom.cardArtPickerModal.classList.remove('hidden');
+
+        const printings = await fetchAllPrintingsForCardArt(cardObj);
+        if (dom.artPickerStatusBar) {
+          dom.artPickerStatusBar.textContent = `${printings.length} illustration(s) / édition(s) disponible(s)`;
+        }
+
+        if (printings.length === 0) {
+          dom.artPickerGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400">
+              Aucune illustration alternative trouvée pour cette carte.
+            </div>
+          `;
+          return;
+        }
+
+        dom.artPickerGrid.innerHTML = printings.map((p, idx) => {
+          const img = extractCardImage(p);
+          const setCode = p.set ? String(p.set).toUpperCase() : '';
+          const setLabel = p.set && FRENCH_SET_NAMES[String(p.set).toLowerCase()]
+            ? FRENCH_SET_NAMES[String(p.set).toLowerCase()]
+            : (p.set_name || setCode);
+          const numStr = p.collector_number ? `#${p.collector_number}` : '';
+          const langBadge = p.lang ? String(p.lang).toUpperCase() : 'EN';
+          const eurVal = p.prices?.eur ? parseFloat(p.prices.eur) : (p.prices?.usd ? parseFloat(p.prices.usd) * 0.92 : null);
+          const priceStr = typeof eurVal === 'number' && !Number.isNaN(eurVal) ? `${eurVal.toFixed(2)} €` : '';
+          const isCurrentArt = cardObj.imageUrl && img === cardObj.imageUrl;
+
+          return `
+            <div class="bg-arcane-950/95 border ${isCurrentArt ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-slate-800 hover:border-amber-400/60'} rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+              <button
+                type="button"
+                data-pick-art-idx="${idx}"
+                class="relative block w-full rounded-lg overflow-hidden bg-arcane-900 text-left"
+              >
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)} ${escapeHtml(setCode)}" loading="lazy" class="w-full h-auto block" />
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold text-amber-300 border border-amber-400/30">${escapeHtml(langBadge)}</span>
+                ${isCurrentArt ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-extrabold">ACTUEL</span>' : ''}
+              </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-[10px] text-slate-300">
+                  <span class="truncate font-semibold" title="${escapeHtml(setLabel)}">${escapeHtml(setCode)} ${escapeHtml(numStr)}</span>
+                  <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(priceStr)}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(setLabel)}</p>
+                <button
+                  type="button"
+                  data-pick-art-idx="${idx}"
+                  class="w-full py-1.5 px-2 rounded-lg text-[11px] font-bold ${isCurrentArt ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} transition"
+                >
+                  ${isCurrentArt ? '✓ Sélectionné' : 'Choisir cet art'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dom.artPickerGrid.querySelectorAll('[data-pick-art-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = printings[Number(btn.getAttribute('data-pick-art-idx'))];
+            if (p) applyPrintingFromPicker(deck, targetSpec, p);
+          });
+        });
       }
 
       function inferCardRole(card) {
@@ -2920,7 +3275,7 @@
                     <button type="button" data-select-ded-deck="${escapeHtml(d.id)}" class="px-2.5 py-1 rounded-lg font-bold ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} transition">
                       ${isSelected ? '✓ Actif' : 'Ouvrir'}
                     </button>
-                    ${state.decks.length > 1 ? `<button type="button" data-del-deck-id="${escapeHtml(d.id)}" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">✕</button>` : ''}
+                    ${state.decks.length > 1 ? `<button type="button" data-del-deck-id="${escapeHtml(d.id)}" title="Supprimer ce deck" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">✕</button>` : ''}
                   </div>
                 </div>
               </div>
@@ -2951,14 +3306,7 @@
           dom.decksOverviewGrid.querySelectorAll('[data-del-deck-id]').forEach((btn) => {
             btn.addEventListener('click', (e) => {
               e.stopPropagation();
-              const id = String(btn.getAttribute('data-del-deck-id') || '');
-              if (state.decks.length <= 1) return;
-              state.decks = state.decks.filter((d) => String(d.id) !== id);
-              if (String(state.activeDeckId) === id) state.activeDeckId = state.decks[0].id;
-              if (String(state.dedicatedDeckId) === id) state.dedicatedDeckId = state.decks[0].id;
-              saveState();
-              renderAll();
-              showToast('Deck supprimé');
+              openDeleteConfirmModal('deck', btn.getAttribute('data-del-deck-id'));
             });
           });
         }
@@ -3063,7 +3411,8 @@
                 <span class="text-amber-400 font-bold shrink-0">${escapeHtml(formatEurPrice(c))}</span>
               </div>
               ${isCmd ? `
-                <div class="flex items-center justify-end">
+                <div class="flex items-center justify-between gap-1">
+                  <button type="button" data-ded-art-cmd-slot="${escapeHtml(cmdSlot)}" title="Changer l'illustration" class="px-2 py-0.5 rounded bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 text-[10px] font-semibold">🎨 Art</button>
                   <button type="button" data-ded-remove-cmd-slot="${escapeHtml(cmdSlot)}" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-semibold">Retirer</button>
                 </div>
               ` : `
@@ -3071,6 +3420,7 @@
                   <div class="flex items-center gap-1">
                     <button type="button" data-ded-cmd-id="${escapeHtml(c.id)}" title="Définir comme Commandant 1" class="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold">👑 1</button>
                     <button type="button" data-ded-partner-id="${escapeHtml(c.id)}" title="Définir comme 2e Commandant / Partenaire" class="px-1.5 py-0.5 rounded bg-amber-400/15 hover:bg-amber-400/30 text-amber-200 text-[10px] font-bold">👑 2</button>
+                    <button type="button" data-ded-art-card-id="${escapeHtml(c.id)}" title="Changer l'illustration" class="px-1.5 py-0.5 rounded bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 text-[10px] font-bold">🎨</button>
                   </div>
                   <div class="flex items-center gap-1">
                     <button type="button" data-ded-minus-id="${escapeHtml(c.id)}" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">−</button>
@@ -3297,6 +3647,25 @@
 
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-remove-cmd-slot]').forEach((btn) => {
           btn.addEventListener('click', () => clearDeckCommanderSlot(current, btn.getAttribute('data-ded-remove-cmd-slot') || 'main'));
+        });
+
+        dom.dedicatedDeckContent.querySelectorAll('[data-ded-art-cmd-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slot = btn.getAttribute('data-ded-art-cmd-slot') || 'main';
+            if (slot === 'partner' && current.partnerCommander) {
+              openCardArtPickerModal(current, current.partnerCommander, { kind: 'commander_partner' });
+            } else if (current.commander) {
+              openCardArtPickerModal(current, current.commander, { kind: 'commander_main' });
+            }
+          });
+        });
+
+        dom.dedicatedDeckContent.querySelectorAll('[data-ded-art-card-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.getAttribute('data-ded-art-card-id');
+            const found = current.cards.find((c) => String(c.id) === String(cid));
+            if (found) openCardArtPickerModal(current, found, { kind: 'card', cardId: found.id });
+          });
         });
 
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-cmd-id]').forEach((btn) => {
@@ -3644,7 +4013,6 @@
           if (!trimmed) continue;
           if (/^\/\//.test(trimmed)) continue;
 
-          // Détection d'une mention explicite [Commander] / *CMDR* en fin de ligne
           let lineSection = section;
           if (/(\*cmdr\*|\[commander\]|\(commander\)|#commander\b)/i.test(trimmed)) {
             lineSection = 'commander';
@@ -3652,7 +4020,6 @@
             lineSection = 'maybeboard';
           }
 
-          // Retrait des puces éventuelles (-, *, •) en début de ligne
           trimmed = trimmed.replace(/^[-*•]\s+/, '').trim();
 
           const lowerHeader = trimmed.toLowerCase().replace(/[:[\]]/g, '').trim();
@@ -3669,7 +4036,6 @@
             continue;
           }
 
-          // Nettoyage des marqueurs Foil / Etched / Tags / Commander
           let cleanLine = trimmed
             .replace(/\*cmdr\*/gi, '')
             .replace(/\*f\*/gi, '')
@@ -3685,7 +4051,6 @@
             cleanLine = qtyMatch[2].trim();
           }
 
-          // Retrait des codes d'extension et numéros de collecteur en fin de ligne (ex: (CMM) 123a ou [MH3] 45)
           cleanLine = cleanLine
             .replace(/\s*\([a-z0-9]{2,6}\)\s*[a-z0-9★†-]*\s*$/i, '')
             .replace(/\s*\[[a-z0-9]{2,6}\]\s*[a-z0-9★†-]*\s*$/i, '')
@@ -3775,7 +4140,6 @@
         const resolvedMap = new Map();
         const uniqueNames = [...new Set(entries.map((e) => e.name))];
 
-        // 1. Résolution rapide en lot via /cards/collection (jusqu'à 75 cartes par requête)
         for (let i = 0; i < uniqueNames.length; i += 70) {
           const chunk = uniqueNames.slice(i, i + 70);
           if (onProgress) {
@@ -3811,7 +4175,6 @@
           await sleepMs(110);
         }
 
-        // 2. Repli individuel séquentiel (sans saturation HTTP 429) pour les cartes en français ou variantes non trouvées en lot
         const missingNames = uniqueNames.filter((n) => !resolvedMap.has(n.toLowerCase()));
         for (let i = 0; i < missingNames.length; i++) {
           const name = missingNames[i];
@@ -4474,6 +4837,28 @@
           });
         }
 
+        if (dom.deleteWishlistBtn) {
+          dom.deleteWishlistBtn.addEventListener('click', () => {
+            const w = getActiveWishlist();
+            if (w) openDeleteConfirmModal('wishlist', w.id);
+          });
+        }
+
+        if (dom.closeDeleteConfirmModalBtn) {
+          dom.closeDeleteConfirmModalBtn.addEventListener('click', closeDeleteConfirmModal);
+        }
+        if (dom.cancelDeleteConfirmBtn) {
+          dom.cancelDeleteConfirmBtn.addEventListener('click', closeDeleteConfirmModal);
+        }
+        if (dom.confirmDeleteEntityBtn) {
+          dom.confirmDeleteEntityBtn.addEventListener('click', executeConfirmedDeletion);
+        }
+        if (dom.deleteConfirmModal) {
+          dom.deleteConfirmModal.addEventListener('click', (e) => {
+            if (e.target === dom.deleteConfirmModal) closeDeleteConfirmModal();
+          });
+        }
+
         if (dom.renameEntityForm && dom.renameEntityInput) {
           dom.renameEntityForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -4552,6 +4937,13 @@
           dom.closeCardModalBtn.addEventListener('click', () => dom.cardDetailModal.classList.add('hidden'));
           dom.cardDetailModal.addEventListener('click', (e) => {
             if (e.target === dom.cardDetailModal) dom.cardDetailModal.classList.add('hidden');
+          });
+        }
+
+        if (dom.closeArtPickerModalBtn && dom.cardArtPickerModal) {
+          dom.closeArtPickerModalBtn.addEventListener('click', () => dom.cardArtPickerModal.classList.add('hidden'));
+          dom.cardArtPickerModal.addEventListener('click', (e) => {
+            if (e.target === dom.cardArtPickerModal) dom.cardArtPickerModal.classList.add('hidden');
           });
         }
       }
