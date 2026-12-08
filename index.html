@@ -3488,61 +3488,103 @@
         let section = 'main';
 
         for (const rawLine of lines) {
-          const trimmed = rawLine.trim();
+          let trimmed = rawLine.replace(/\u00A0/g, ' ').trim();
           if (!trimmed) continue;
-          if (/^\/\//.test(trimmed) || /^#/.test(trimmed)) continue;
+          if (/^\/\//.test(trimmed)) continue;
 
-          const lower = trimmed.toLowerCase().replace(/:$/, '');
-          if (lower === 'commander' || lower === 'commandant' || lower === 'command zone') {
+          // Détection d'une mention explicite [Commander] / *CMDR* en fin de ligne
+          let lineSection = section;
+          if (/(\*cmdr\*|\[commander\]|\(commander\)|#commander\b)/i.test(trimmed)) {
+            lineSection = 'commander';
+          } else if (/(\[sideboard\]|\[maybeboard\]|#sideboard\b|#maybeboard\b)/i.test(trimmed)) {
+            lineSection = 'maybeboard';
+          }
+
+          // Retrait des puces éventuelles (-, *, •) en début de ligne
+          trimmed = trimmed.replace(/^[-*•]\s+/, '').trim();
+
+          const lowerHeader = trimmed.toLowerCase().replace(/[:[\]]/g, '').trim();
+          if (['commander', 'commandant', 'command zone', 'zone de commandement'].includes(lowerHeader)) {
             section = 'commander';
             continue;
           }
-          if (lower === 'deck' || lower === 'mainboard' || lower === 'main') {
+          if (['deck', 'mainboard', 'main', 'main deck', 'deck principal', 'creatures', 'créatures', 'instants', 'éphémères', 'sorceries', 'rituels', 'artifacts', 'artefacts', 'enchantments', 'enchantements', 'planeswalkers', 'lands', 'terrains'].includes(lowerHeader)) {
             section = 'main';
             continue;
           }
-          if (lower === 'sideboard' || lower === 'maybeboard' || lower === 'upgrades' || lower === 'ameliorations' || lower === 'améliorations') {
+          if (['sideboard', 'reserve', 'réserve', 'maybeboard', 'upgrades', 'ameliorations', 'améliorations', 'considering'].includes(lowerHeader)) {
             section = 'maybeboard';
             continue;
           }
 
-          let cleanLine = trimmed.replace(/\*F\*/gi, '').replace(/\*E\*/gi, '').trim();
+          // Nettoyage des marqueurs Foil / Etched / Tags / Commander
+          let cleanLine = trimmed
+            .replace(/\*cmdr\*/gi, '')
+            .replace(/\*f\*/gi, '')
+            .replace(/\*e\*/gi, '')
+            .replace(/\[(commander|sideboard|maybeboard|foil|etched)\]/gi, '')
+            .replace(/\s+#[^\s]+/g, '')
+            .trim();
+
           let qty = 1;
-          const qtyMatch = cleanLine.match(/^(\d+)\s*x?\s+(.+)$/i);
+          const qtyMatch = cleanLine.match(/^(\d+)\s*[x×]?\s+(.+)$/i);
           if (qtyMatch) {
             qty = Math.max(1, parseInt(qtyMatch[1], 10) || 1);
             cleanLine = qtyMatch[2].trim();
           }
 
+          // Retrait des codes d'extension et numéros de collecteur en fin de ligne (ex: (CMM) 123a ou [MH3] 45)
           cleanLine = cleanLine
-            .replace(/\s*\([a-z0-9]{2,6}\)\s*[a-z0-9-]*\s*$/i, '')
-            .replace(/\s*\[[a-z0-9]{2,6}\]\s*[a-z0-9-]*\s*$/i, '')
+            .replace(/\s*\([a-z0-9]{2,6}\)\s*[a-z0-9★†-]*\s*$/i, '')
+            .replace(/\s*\[[a-z0-9]{2,6}\]\s*[a-z0-9★†-]*\s*$/i, '')
+            .replace(/\s+\d+[a-z]?$/i, (m, offset) => (offset > 3 ? '' : m))
             .trim();
 
           if (!cleanLine) continue;
 
-          const existing = entries.find((e) => e.name.toLowerCase() === cleanLine.toLowerCase() && e.section === section);
+          const existing = entries.find((e) => e.name.toLowerCase() === cleanLine.toLowerCase() && e.section === lineSection);
           if (existing) existing.qty += qty;
-          else entries.push({ name: cleanLine, qty, section });
+          else entries.push({ name: cleanLine, qty, section: lineSection });
         }
 
         return entries;
       }
 
+      const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
       async function resolveCardForTxtImport(rawName) {
-        const cleanName = String(rawName || '').split('//')[0].trim();
+        const fullName = String(rawName || '').trim();
+        const frontName = fullName.split('//')[0].trim();
         let baseCard = null;
 
-        try {
-          const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cleanName)}`);
-          if (res.ok) baseCard = await res.json();
-        } catch (e) {
-          // Repli recherche
+        const candidates = fullName !== frontName ? [fullName, frontName] : [frontName];
+
+        for (const candidate of candidates) {
+          if (baseCard) break;
+          try {
+            const res = await fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(candidate)}`);
+            if (res.ok) {
+              baseCard = await res.json();
+              break;
+            }
+          } catch (e) {
+            // Repli fuzzy
+          }
+
+          try {
+            const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(candidate)}`);
+            if (res.ok) {
+              baseCard = await res.json();
+              break;
+            }
+          } catch (e) {
+            // Repli search
+          }
         }
 
         if (!baseCard) {
           try {
-            const searchRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${cleanName}"`)}`);
+            const searchRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${frontName}"`)}`);
             if (searchRes.ok) {
               const searchData = await searchRes.json();
               if (Array.isArray(searchData.data) && searchData.data.length > 0) {
@@ -3575,6 +3617,63 @@
         }
 
         return baseCard;
+      }
+
+      async function resolveCardsBatchForTxtImport(entries, onProgress) {
+        const resolvedMap = new Map();
+        const uniqueNames = [...new Set(entries.map((e) => e.name))];
+
+        // 1. Résolution rapide en lot via /cards/collection (jusqu'à 75 cartes par requête)
+        for (let i = 0; i < uniqueNames.length; i += 70) {
+          const chunk = uniqueNames.slice(i, i + 70);
+          if (onProgress) {
+            onProgress(`Recherche groupée sur Scryfall (${Math.min(i + chunk.length, uniqueNames.length)} / ${uniqueNames.length})...`);
+          }
+          try {
+            const identifiers = chunk.map((n) => ({ name: n.split('//')[0].trim() }));
+            const res = await fetch('https://api.scryfall.com/cards/collection', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identifiers })
+            });
+            if (res.ok) {
+              const payload = await res.json();
+              const foundCards = Array.isArray(payload.data) ? payload.data : [];
+              const frCards = await prioritizeFrenchPrintings(foundCards);
+              frCards.forEach((card) => {
+                const enKey = String(card.name || '').toLowerCase();
+                const enFront = enKey.split('//')[0].trim();
+                const frKey = String(card.printed_name || '').toLowerCase();
+                chunk.forEach((origName) => {
+                  const origLow = origName.toLowerCase();
+                  const origFront = origLow.split('//')[0].trim();
+                  if (origLow === enKey || origFront === enFront || (frKey && origLow === frKey)) {
+                    resolvedMap.set(origLow, card);
+                  }
+                });
+              });
+            }
+          } catch (e) {
+            // Repli individuel ci-dessous
+          }
+          await sleepMs(110);
+        }
+
+        // 2. Repli individuel séquentiel (sans saturation HTTP 429) pour les cartes en français ou variantes non trouvées en lot
+        const missingNames = uniqueNames.filter((n) => !resolvedMap.has(n.toLowerCase()));
+        for (let i = 0; i < missingNames.length; i++) {
+          const name = missingNames[i];
+          if (onProgress) {
+            onProgress(`Résolution complémentaire (${i + 1} / ${missingNames.length}) : ${name}...`);
+          }
+          const cardData = await resolveCardForTxtImport(name);
+          if (cardData) {
+            resolvedMap.set(name.toLowerCase(), cardData);
+          }
+          await sleepMs(110);
+        }
+
+        return resolvedMap;
       }
 
       function openImportDeckTxtModal() {
@@ -3627,45 +3726,36 @@
         const notFoundNames = [];
 
         try {
-          for (let i = 0; i < parsedEntries.length; i += 5) {
-            const batch = parsedEntries.slice(i, i + 5);
-            if (dom.importDeckTxtProgress) {
-              dom.importDeckTxtProgress.textContent = `Import en cours : ${Math.min(i + batch.length, parsedEntries.length)} / ${parsedEntries.length}...`;
+          const resolvedMap = await resolveCardsBatchForTxtImport(parsedEntries, (msg) => {
+            if (dom.importDeckTxtProgress) dom.importDeckTxtProgress.textContent = msg;
+          });
+
+          for (const entry of parsedEntries) {
+            const cardData = resolvedMap.get(entry.name.toLowerCase()) || null;
+            if (!cardData) {
+              notFoundNames.push(entry.name);
+              continue;
             }
-
-            const resolvedBatch = await Promise.all(
-              batch.map(async (entry) => ({
-                entry,
-                cardData: await resolveCardForTxtImport(entry.name)
-              }))
-            );
-
-            for (const { entry, cardData } of resolvedBatch) {
-              if (!cardData) {
-                notFoundNames.push(entry.name);
-                continue;
-              }
-              const serialized = serializeCardForDeck(cardData, entry.qty);
-              if (entry.section === 'commander') {
-                if (!targetDeck.commander) {
-                  targetDeck.commander = serializeCardForDeck(cardData, 1);
-                } else if (!targetDeck.partnerCommander) {
-                  targetDeck.partnerCommander = serializeCardForDeck(cardData, 1);
-                } else {
-                  targetDeck.cards.push(serialized);
-                }
-              } else if (entry.section === 'maybeboard') {
-                if (!Array.isArray(targetDeck.maybeboard)) targetDeck.maybeboard = [];
-                const exMaybe = targetDeck.maybeboard.find((c) => c.name === serialized.name);
-                if (exMaybe) exMaybe.qty += entry.qty;
-                else targetDeck.maybeboard.push(serialized);
+            const serialized = serializeCardForDeck(cardData, entry.qty);
+            if (entry.section === 'commander') {
+              if (!targetDeck.commander) {
+                targetDeck.commander = serializeCardForDeck(cardData, 1);
+              } else if (!targetDeck.partnerCommander) {
+                targetDeck.partnerCommander = serializeCardForDeck(cardData, 1);
               } else {
-                const exMain = targetDeck.cards.find((c) => c.name === serialized.name);
-                if (exMain) exMain.qty += entry.qty;
-                else targetDeck.cards.push(serialized);
+                targetDeck.cards.push(serialized);
               }
-              importedCount += entry.qty;
+            } else if (entry.section === 'maybeboard') {
+              if (!Array.isArray(targetDeck.maybeboard)) targetDeck.maybeboard = [];
+              const exMaybe = targetDeck.maybeboard.find((c) => c.name === serialized.name);
+              if (exMaybe) exMaybe.qty += entry.qty;
+              else targetDeck.maybeboard.push(serialized);
+            } else {
+              const exMain = targetDeck.cards.find((c) => c.name === serialized.name);
+              if (exMain) exMain.qty += entry.qty;
+              else targetDeck.cards.push(serialized);
             }
+            importedCount += entry.qty;
           }
 
           if (targetVal === '__new__') {
