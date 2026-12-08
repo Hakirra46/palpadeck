@@ -574,21 +574,24 @@
     <!-- ONGLET 4 : LISTES & ACHATS -->
     <section id="tab-wishlists" class="hidden space-y-4">
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="wishlistSelect" class="text-xs font-bold text-sky-300">Liste active :</label>
-          <select id="wishlistSelect" class="bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white outline-none"></select>
-          <button type="button" id="renameWishlistBtn" title="Renommer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 transition">
-            ✎ Renommer
-          </button>
-          <button type="button" id="deleteWishlistBtn" title="Supprimer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
-            Supprimer
-          </button>
-          <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
-            📋 Copier liste (EN)
-          </button>
-          <button type="button" id="downloadWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
-            ⬇ Exporter .TXT (EN)
-          </button>
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="wishlistSelect" class="text-xs font-bold text-sky-300">Liste active :</label>
+            <select id="wishlistSelect" class="bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white outline-none"></select>
+            <button type="button" id="renameWishlistBtn" title="Renommer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 transition">
+              ✎ Renommer
+            </button>
+            <button type="button" id="deleteWishlistBtn" title="Supprimer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+              Supprimer
+            </button>
+            <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
+              📋 Copier liste (EN)
+            </button>
+            <button type="button" id="downloadWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+              ⬇ Exporter .TXT (EN)
+            </button>
+          </div>
+          <div id="wishlistTotalSummary" class="text-xs text-slate-300 font-medium pt-1"></div>
         </div>
 
         <form id="createWishlistForm" class="flex items-center gap-2">
@@ -969,12 +972,27 @@
         return 'https://placehold.co/244x340/131929/fbbf24?text=Magic+Card';
       }
 
+      function getCardNumericEur(card) {
+        if (!card) return null;
+        if (card.eurPrice !== undefined && card.eurPrice !== null && card.eurPrice !== '') {
+          const p = parseFloat(card.eurPrice);
+          if (!Number.isNaN(p)) return p;
+        }
+        if (card.prices?.eur !== undefined && card.prices?.eur !== null && card.prices?.eur !== '') {
+          const p = parseFloat(card.prices.eur);
+          if (!Number.isNaN(p)) return p;
+        }
+        if (card.prices?.usd !== undefined && card.prices?.usd !== null && card.prices?.usd !== '') {
+          const p = parseFloat(card.prices.usd) * 0.92;
+          if (!Number.isNaN(p)) return p;
+        }
+        return null;
+      }
+
       function serializeCardForDeck(card, qty = 1) {
         const displayName = card.displayName || card.printed_name || card.name || 'Carte inconnue';
         const typeLine = card.typeLine || card.printed_type_line || card.type_line || '';
-        const eurRaw = card.eurPrice !== undefined
-          ? card.eurPrice
-          : (card.prices?.eur ? parseFloat(card.prices.eur) : (card.prices?.usd ? parseFloat(card.prices.usd) * 0.92 : null));
+        const eurRaw = getCardNumericEur(card);
         return {
           id: String(card.id || ('card_' + Math.random().toString(36).slice(2, 9))),
           scryfallId: card.scryfallId || card.id || '',
@@ -997,11 +1015,26 @@
       }
 
       function formatEurPrice(card) {
-        const val = card?.eurPrice ?? (card?.prices?.eur ? parseFloat(card.prices.eur) : (card?.prices?.usd ? parseFloat(card.prices.usd) * 0.92 : null));
+        const val = getCardNumericEur(card);
         if (typeof val === 'number' && !Number.isNaN(val)) {
           return `${val.toFixed(2)} €`;
         }
         return '';
+      }
+
+      function formatCardLineEurPrice(card) {
+        const unit = getCardNumericEur(card);
+        if (typeof unit !== 'number' || Number.isNaN(unit)) return '';
+        const qty = Math.max(1, Number(card?.qty) || 1);
+        return `${(unit * qty).toFixed(2)} €`;
+      }
+
+      function sumCardsPrice(cardsList = []) {
+        return (cardsList || []).reduce((sum, c) => {
+          const unit = getCardNumericEur(c);
+          if (typeof unit !== 'number' || Number.isNaN(unit)) return sum;
+          return sum + unit * (Number(c.qty) || 1);
+        }, 0);
       }
 
       function getCardmarketUrl(card) {
@@ -1142,6 +1175,7 @@
         dom.deleteWishlistBtn = document.getElementById('deleteWishlistBtn');
         dom.copyWishlistEnTxtBtn = document.getElementById('copyWishlistEnTxtBtn');
         dom.downloadWishlistEnTxtBtn = document.getElementById('downloadWishlistEnTxtBtn');
+        dom.wishlistTotalSummary = document.getElementById('wishlistTotalSummary');
         dom.createWishlistForm = document.getElementById('createWishlistForm');
         dom.newWishlistNameInput = document.getElementById('newWishlistNameInput');
         dom.wishlistCardsGrid = document.getElementById('wishlistCardsGrid');
@@ -1785,13 +1819,20 @@
 
       function getDeckTotalPrice(deck) {
         if (!deck) return 0;
-        let total = 0;
-        if (deck.commander && typeof deck.commander.eurPrice === 'number') total += deck.commander.eurPrice;
-        if (deck.partnerCommander && typeof deck.partnerCommander.eurPrice === 'number') total += deck.partnerCommander.eurPrice;
-        (deck.cards || []).forEach((c) => {
-          if (typeof c.eurPrice === 'number') total += c.eurPrice * (Number(c.qty) || 1);
-        });
+        let total = sumCardsPrice(deck.cards || []);
+        if (deck.commander) {
+          const p1 = getCardNumericEur(deck.commander);
+          if (typeof p1 === 'number' && !Number.isNaN(p1)) total += p1;
+        }
+        if (deck.partnerCommander) {
+          const p2 = getCardNumericEur(deck.partnerCommander);
+          if (typeof p2 === 'number' && !Number.isNaN(p2)) total += p2;
+        }
         return total;
+      }
+
+      function getAllDecksTotalPrice() {
+        return (state.decks || []).reduce((sum, d) => sum + getDeckTotalPrice(d), 0);
       }
 
       function setCardAsPartnerCommander(cardObj, targetDeck = null) {
@@ -1861,9 +1902,7 @@
       function applyArtPrintingToCard(targetCard, printingCard) {
         if (!targetCard || !printingCard) return;
         const nextImg = extractCardImage(printingCard);
-        const nextEur = printingCard.prices?.eur
-          ? parseFloat(printingCard.prices.eur)
-          : (printingCard.prices?.usd ? parseFloat(printingCard.prices.usd) * 0.92 : targetCard.eurPrice);
+        const nextEur = getCardNumericEur(printingCard);
         targetCard.scryfallId = printingCard.id || targetCard.scryfallId;
         targetCard.oracle_id = printingCard.oracle_id || targetCard.oracle_id;
         targetCard.lang = printingCard.lang || targetCard.lang;
@@ -2023,11 +2062,9 @@
           }
 
           if (oracleId) {
-            // 1) Requête dédiée uniquement aux éditions françaises de cette carte
             await collectFrPages(
               `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId} lang:fr`)}&unique=prints&order=released&include_extras=true`
             );
-            // 2) Requête globale de toutes les impressions pour ne rater aucune illustration
             await collectPages(
               `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId}`)}&unique=prints&order=released&include_extras=true`
             );
@@ -2045,7 +2082,6 @@
             }
           }
 
-          // Indexe toutes les cartes FR récupérées et tente d'associer chaque illustration à une version FR
           allRawPrintings.forEach((c) => {
             if (c.lang === 'fr') indexFrCard(c);
           });
@@ -2085,7 +2121,6 @@
           });
         }
 
-        // Regroupe par illustration/édition afin de privilégier la version française (lang === 'fr') dès qu'elle existe.
         const slotMap = new Map();
         allRawPrintings.forEach((p) => {
           const artKey = p.illustration_id
@@ -2158,8 +2193,7 @@
           const numStr = p.collector_number ? `#${p.collector_number}` : '';
           const isFr = p.lang === 'fr';
           const langBadge = isFr ? 'FR' : (p.lang ? String(p.lang).toUpperCase() : 'EN');
-          const eurVal = p.prices?.eur ? parseFloat(p.prices.eur) : (p.prices?.usd ? parseFloat(p.prices.usd) * 0.92 : null);
-          const priceStr = typeof eurVal === 'number' && !Number.isNaN(eurVal) ? `${eurVal.toFixed(2)} €` : '';
+          const priceStr = formatEurPrice(p);
           const isCurrentArt = cardObj.imageUrl && img === cardObj.imageUrl;
 
           return `
@@ -2752,8 +2786,7 @@
         dom.searchResultsGrid.innerHTML = state.searchResults.map((card, i) => {
           const title = card.printed_name || card.name;
           const img = extractCardImage(card);
-          const eurVal = card.prices?.eur ? parseFloat(card.prices.eur) : (card.prices?.usd ? parseFloat(card.prices.usd) * 0.92 : null);
-          const price = typeof eurVal === 'number' && !Number.isNaN(eurVal) ? `${eurVal.toFixed(2)} €` : '';
+          const price = formatEurPrice(card);
           const cmUrl = getCardmarketUrl(card);
           const isEnOnly = card.lang !== 'fr';
           return `
@@ -3229,6 +3262,7 @@
           Object.keys(groups).forEach((catName) => {
             const list = groups[catName] || [];
             const cnt = list.reduce((s, item) => s + (item.qty || 1), 0);
+            const catEur = sumCardsPrice(list);
             sections.push(`
               <div data-drop-kind="custom" data-drop-value="${escapeHtml(catName)}" class="builder-dropzone space-y-1 p-2 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 transition">
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300 px-1">
@@ -3236,7 +3270,7 @@
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-builder-rename-cat="${escapeHtml(catName)}" title="Renommer cette catégorie" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 text-[10px]">✎</button>
                     <button type="button" data-builder-del-cat="${escapeHtml(catName)}" title="Supprimer cette catégorie" class="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px]">✕</button>
-                    <span class="ml-0.5">${cnt}</span>
+                    <span class="ml-0.5">${cnt} • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
                   </div>
                 </div>
                 <div class="space-y-1 min-h-[28px]">
@@ -3246,11 +3280,12 @@
             `);
           });
 
+          const uncatEur = sumCardsPrice(unassigned);
           sections.push(`
             <div data-drop-kind="type" data-drop-value="" class="builder-dropzone space-y-1 p-2 rounded-xl border border-dashed border-slate-700/80 transition">
               <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
                 <span>Non classées</span>
-                <span>${unassigned.reduce((s, item) => s + (item.qty || 1), 0)}</span>
+                <span>${unassigned.reduce((s, item) => s + (item.qty || 1), 0)} • <span class="text-emerald-300">${uncatEur.toFixed(2)} €</span></span>
               </div>
               <div class="space-y-1 min-h-[28px]">
                 ${unassigned.length > 0 ? unassigned.map(renderRow).join('') : '<p class="text-[10px] text-slate-500 italic px-1 py-1">Aucune carte non classée</p>'}
@@ -3269,11 +3304,12 @@
             const list = roleGroups[roleName] || [];
             if (list.length === 0) return;
             const cnt = list.reduce((s, item) => s + (item.qty || 1), 0);
+            const roleEur = sumCardsPrice(list);
             sections.push(`
               <div data-drop-kind="role" data-drop-value="${escapeHtml(roleName)}" class="builder-dropzone space-y-1 p-1.5 rounded-xl border border-transparent transition">
                 <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-emerald-300/90 px-1">
                   <span>${escapeHtml(roleName)}</span>
-                  <span class="text-amber-300">${cnt}</span>
+                  <span class="text-amber-300">${cnt} • <span class="text-emerald-300">${roleEur.toFixed(2)} €</span></span>
                 </div>
                 <div class="space-y-1">${list.map(renderRow).join('')}</div>
               </div>
@@ -3290,11 +3326,12 @@
             const list = typeGroups[cat];
             if (!list || list.length === 0) return;
             const cnt = list.reduce((s, item) => s + (item.qty || 1), 0);
+            const catEur = sumCardsPrice(list);
             sections.push(`
               <div data-drop-kind="type" data-drop-value="${escapeHtml(cat)}" class="builder-dropzone space-y-1 p-1.5 rounded-xl border border-transparent transition">
                 <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
                   <span>${escapeHtml(TYPE_LABELS[cat] || cat)}</span>
-                  <span class="text-amber-300">${cnt}</span>
+                  <span class="text-amber-300">${cnt} • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
                 </div>
                 <div class="space-y-1">${list.map(renderRow).join('')}</div>
               </div>
@@ -3355,9 +3392,21 @@
 
       function renderDecksTab() {
         const current = getDedicatedDeck();
+        const allDecksTotalEur = getAllDecksTotalPrice();
 
         if (dom.decksOverviewGrid) {
-          dom.decksOverviewGrid.innerHTML = state.decks.map((d) => {
+          const allDecksBanner = `
+            <div class="col-span-full arcane-panel border border-emerald-500/30 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-300">
+                Nombre de decks : <strong class="text-amber-300">${state.decks.length}</strong>
+              </span>
+              <span class="font-bold text-slate-200">
+                Prix total de tous vos decks : <span class="text-emerald-300 text-sm">${allDecksTotalEur.toFixed(2)} €</span>
+              </span>
+            </div>
+          `;
+
+          const deckCardsHtml = state.decks.map((d) => {
             const total = getDeckTotalCards(d);
             const target = FORMAT_TARGETS[d.format];
             const eur = getDeckTotalPrice(d);
@@ -3377,19 +3426,21 @@
                     ${cmdSummary ? `👑 ${escapeHtml(cmdSummary)}` : 'Aucun commandant défini'}
                   </p>
                 </div>
-                <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
-                  <span class="font-semibold text-slate-300">${total}${target ? ` / ${target}` : ''} cartes • <span class="text-emerald-300">${eur.toFixed(2)} €</span></span>
-                  <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80 gap-1">
+                  <span class="font-semibold text-slate-300 truncate">${total}${target ? ` / ${target}` : ''} cartes • <span class="text-emerald-300 font-bold">${eur.toFixed(2)} €</span></span>
+                  <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-rename-deck-id="${escapeHtml(d.id)}" title="Renommer ce deck" class="px-2 py-1 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">✎</button>
                     <button type="button" data-select-ded-deck="${escapeHtml(d.id)}" class="px-2.5 py-1 rounded-lg font-bold ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} transition">
                       ${isSelected ? '✓ Actif' : 'Ouvrir'}
                     </button>
-                    ${state.decks.length > 1 ? `<button type="button" data-del-deck-id="${escapeHtml(d.id)}" title="Supprimer ce deck" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">✕</button>` : ''}
+                    ${state.decks.length > 1 ? `<button type="button" data-del-deck-id="${escapeHtml(d.id)}" title="Supprimer ce deck" class="px-2 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">✕</button>` : ''}
                   </div>
                 </div>
               </div>
             `;
           }).join('');
+
+          dom.decksOverviewGrid.innerHTML = `${allDecksBanner}${deckCardsHtml}`;
 
           dom.decksOverviewGrid.querySelectorAll('.deck-overview-card').forEach((cardEl) => {
             cardEl.addEventListener('click', (e) => {
@@ -3448,9 +3499,10 @@
                 ✎ Renommer
               </button>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 font-semibold">${escapeHtml(current.format)}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-bold">Total deck : ${totalEur.toFixed(2)} €</span>
             </div>
             <p class="text-xs text-slate-400">
-              ${totalCards}${target ? ` / ${target}` : ''} cartes • Valeur estimée : <span class="text-emerald-300 font-semibold">${totalEur.toFixed(2)} €</span>
+              ${totalCards}${target ? ` / ${target}` : ''} cartes • Prix total du deck : <span class="text-emerald-300 font-bold">${totalEur.toFixed(2)} €</span> • Tous decks : <span class="text-emerald-200 font-semibold">${allDecksTotalEur.toFixed(2)} €</span>
               ${cmdHeaderSummary ? ` • <span class="text-amber-300 font-semibold">${cmdHeaderSummary}</span>` : ''}
             </p>
           </div>
@@ -3499,7 +3551,10 @@
           });
         }
 
-        const renderTile = (c, isCmd = false, cmdSlot = '') => `
+        const renderTile = (c, isCmd = false, cmdSlot = '') => {
+          const linePriceStr = isCmd ? formatEurPrice(c) : formatCardLineEurPrice(c);
+          const unitPriceStr = formatEurPrice(c);
+          return `
           <div
             ${!isCmd ? `draggable="true" data-drag-card-id="${escapeHtml(c.id)}"` : ''}
             class="bg-arcane-950/95 border ${isCmd ? 'border-amber-400/60' : 'border-slate-800'} rounded-xl p-2 flex flex-col justify-between gap-2 ${!isCmd ? 'cursor-grab active:cursor-grabbing' : ''}"
@@ -3509,7 +3564,7 @@
               data-ded-card-id="${escapeHtml(c.id)}"
               data-hover-img="${escapeHtml(c.imageUrl)}"
               data-hover-title="${escapeHtml(c.displayName)}"
-              data-hover-price="${escapeHtml(formatEurPrice(c))}"
+              data-hover-price="${escapeHtml(unitPriceStr)}"
               class="block w-full rounded-lg overflow-hidden bg-arcane-900"
             >
               <img src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.displayName)}" loading="lazy" class="w-full h-auto block" />
@@ -3517,7 +3572,7 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-1 text-[11px]">
                 <span class="font-semibold text-slate-200 truncate">${isCmd ? `👑 ${cmdSlot === 'partner' ? '2e : ' : ''}` : `${c.qty}x `}${escapeHtml(c.displayName)}</span>
-                <span class="text-amber-400 font-bold shrink-0">${escapeHtml(formatEurPrice(c))}</span>
+                <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(linePriceStr || '—')}</span>
               </div>
               ${isCmd ? `
                 <div class="flex items-center justify-between gap-1">
@@ -3540,6 +3595,7 @@
             </div>
           </div>
         `;
+        };
 
         const sectionsHtml = [];
 
@@ -3547,10 +3603,18 @@
           <option value="${escapeHtml(c.id)}">${escapeHtml(c.displayName)}</option>
         `).join('');
 
+        const cmdTotalEur = sumCardsPrice([
+          ...(current.commander ? [current.commander] : []),
+          ...(current.partnerCommander ? [current.partnerCommander] : [])
+        ]);
+
         sectionsHtml.push(`
           <div class="arcane-panel border border-amber-500/30 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-magic text-sm font-bold text-amber-300">👑 Commandants (${(current.commander ? 1 : 0) + (current.partnerCommander ? 1 : 0)} / 2)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-magic text-sm font-bold text-amber-300">👑 Commandants (${(current.commander ? 1 : 0) + (current.partnerCommander ? 1 : 0)} / 2)</h3>
+                <span class="text-xs font-bold text-emerald-300">${cmdTotalEur.toFixed(2)} €</span>
+              </div>
               ${deckCardChoices ? `
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
                   <select id="dedQuickAddPartnerSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white outline-none max-w-[210px]">
@@ -3580,6 +3644,7 @@
         if (groupMode === 'custom') {
           customCats.forEach((catName) => {
             const list = current.cards.filter((c) => (c.customCategory || '').trim() === catName);
+            const catEur = sumCardsPrice(list);
             sectionsHtml.push(`
               <div data-ded-drop-kind="custom" data-ded-drop-value="${escapeHtml(catName)}" class="ded-dropzone arcane-panel border border-dashed border-amber-400/40 rounded-2xl p-4 space-y-3 transition">
                 <div class="flex items-center justify-between gap-2">
@@ -3591,7 +3656,7 @@
                     <button type="button" data-ded-del-cat="${escapeHtml(catName)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
                       Supprimer
                     </button>
-                    <span class="text-xs font-bold text-amber-300 ml-1">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s)</span>
+                    <span class="text-xs font-bold text-amber-300 ml-1">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 min-h-[70px]">
@@ -3602,11 +3667,12 @@
           });
 
           const uncategorized = current.cards.filter((c) => !(c.customCategory || '').trim() || !customCats.includes((c.customCategory || '').trim()));
+          const uncatEur = sumCardsPrice(uncategorized);
           sectionsHtml.push(`
             <div data-ded-drop-kind="type" data-ded-drop-value="" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
               <div class="flex items-center justify-between">
                 <h3 class="font-magic text-sm font-bold text-slate-200">Non classées</h3>
-                <span class="text-xs font-bold text-amber-300">${uncategorized.reduce((s, i) => s + (i.qty || 1), 0)} carte(s)</span>
+                <span class="text-xs font-bold text-amber-300">${uncategorized.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${uncatEur.toFixed(2)} €</span></span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 min-h-[70px]">
                 ${uncategorized.length > 0 ? uncategorized.map((c) => renderTile(c, false)).join('') : '<p class="col-span-full text-xs text-slate-500 italic py-3">Aucune carte non classée.</p>'}
@@ -3624,11 +3690,12 @@
           ROLE_ORDER.forEach((roleName) => {
             const list = roleGroups[roleName] || [];
             if (list.length === 0) return;
+            const roleEur = sumCardsPrice(list);
             sectionsHtml.push(`
               <div data-ded-drop-kind="role" data-ded-drop-value="${escapeHtml(roleName)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
                 <div class="flex items-center justify-between">
                   <h3 class="font-magic text-sm font-bold text-emerald-300">${escapeHtml(roleName)}</h3>
-                  <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s)</span>
+                  <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${roleEur.toFixed(2)} €</span></span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
                   ${list.map((c) => renderTile(c, false)).join('')}
@@ -3646,11 +3713,12 @@
           TYPE_ORDER.forEach((cat) => {
             const list = typeGroups[cat];
             if (!list || list.length === 0) return;
+            const catEur = sumCardsPrice(list);
             sectionsHtml.push(`
               <div data-ded-drop-kind="type" data-ded-drop-value="${escapeHtml(cat)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
                 <div class="flex items-center justify-between">
                   <h3 class="font-magic text-sm font-bold text-slate-200">${escapeHtml(TYPE_LABELS[cat] || cat)}</h3>
-                  <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s)</span>
+                  <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
                   ${list.map((c) => renderTile(c, false)).join('')}
@@ -3661,13 +3729,17 @@
         }
 
         if (maybeList.length > 0) {
+          const maybeEur = sumCardsPrice(maybeList);
           sectionsHtml.push(`
             <div class="arcane-panel border border-violet-500/35 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-magic text-sm font-bold text-violet-300">✨ Amélioration de deck (${maybeList.reduce((s, i) => s + (i.qty || 1), 0)} carte(s))</h3>
+                <span class="text-xs font-bold text-emerald-300">${maybeEur.toFixed(2)} €</span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
-                ${maybeList.map((mc) => `
+                ${maybeList.map((mc) => {
+                  const mcPrice = formatCardLineEurPrice(mc);
+                  return `
                   <div class="bg-arcane-950/95 border border-violet-500/30 rounded-xl p-2 flex flex-col justify-between gap-2">
                     <button
                       type="button"
@@ -3681,7 +3753,7 @@
                     <div class="space-y-1.5">
                       <div class="flex items-center justify-between gap-1 text-[11px]">
                         <span class="font-semibold text-slate-200 truncate">${mc.qty}x ${escapeHtml(mc.displayName)}</span>
-                        <span class="text-amber-400 font-bold shrink-0">${escapeHtml(formatEurPrice(mc))}</span>
+                        <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(mcPrice || '—')}</span>
                       </div>
                       <div class="flex items-center gap-1">
                         <button type="button" data-ded-maybe-to-main="${escapeHtml(mc.id)}" class="flex-1 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-bold">+ Mettre au deck</button>
@@ -3689,7 +3761,8 @@
                       </div>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             </div>
           `);
@@ -4443,6 +4516,13 @@
             <option value="${escapeHtml(w.id)}" ${String(w.id) === String(wish.id) ? 'selected' : ''}>${escapeHtml(w.name)} (${w.cards.length})</option>
           `).join('');
         }
+
+        const totalQty = (wish.cards || []).reduce((sum, c) => sum + (Number(c.qty) || 1), 0);
+        const totalEur = sumCardsPrice(wish.cards || []);
+        if (dom.wishlistTotalSummary) {
+          dom.wishlistTotalSummary.innerHTML = `${totalQty} carte(s) • <span class="text-slate-300">Prix total de la liste :</span> <span class="text-emerald-300 font-bold text-sm">${totalEur.toFixed(2)} €</span>`;
+        }
+
         if (!dom.wishlistCardsGrid) return;
         if (wish.cards.length === 0) {
           dom.wishlistCardsGrid.innerHTML = `
