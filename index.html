@@ -1671,6 +1671,70 @@
         return total;
       }
 
+      function setCardAsPartnerCommander(cardObj, targetDeck = null) {
+        const deck = targetDeck || getActiveDeck();
+        if (!deck || !cardObj) return;
+        const serialized = serializeCardForDeck(cardObj, 1);
+        const previousPartner = deck.partnerCommander ? serializeCardForDeck(deck.partnerCommander, 1) : null;
+
+        if (previousPartner && previousPartner.name !== serialized.name) {
+          const existingPrev = deck.cards.find((c) => c.name === previousPartner.name);
+          if (existingPrev) existingPrev.qty += 1;
+          else deck.cards.unshift(previousPartner);
+        }
+
+        deck.partnerCommander = serialized;
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`👑 ${serialized.displayName} défini comme 2e Commandant de « ${deck.name} »`, 'success');
+      }
+
+      function promoteCardToPartnerCommander(deck, cardId) {
+        if (!deck || !cardId) return;
+        const idx = (deck.cards || []).findIndex((c) => String(c.id) === String(cardId));
+        if (idx === -1) return;
+        const chosen = deck.cards[idx];
+        const previousPartner = deck.partnerCommander ? serializeCardForDeck(deck.partnerCommander, 1) : null;
+
+        if (chosen.qty > 1) chosen.qty -= 1;
+        else deck.cards.splice(idx, 1);
+
+        if (previousPartner) {
+          const existingPrev = deck.cards.find((c) => c.name === previousPartner.name);
+          if (existingPrev) existingPrev.qty += 1;
+          else deck.cards.unshift(serializeCardForDeck(previousPartner, 1));
+        }
+
+        deck.partnerCommander = serializeCardForDeck(chosen, 1);
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`👑 ${chosen.displayName} défini comme 2e Commandant`, 'success');
+      }
+
+      function clearDeckCommanderSlot(deck, slot = 'main') {
+        if (!deck) return;
+        if (slot === 'partner') {
+          if (!deck.partnerCommander) return;
+          const prev = serializeCardForDeck(deck.partnerCommander, 1);
+          const existing = deck.cards.find((c) => c.name === prev.name);
+          if (existing) existing.qty += 1;
+          else deck.cards.unshift(prev);
+          deck.partnerCommander = null;
+        } else {
+          if (!deck.commander) return;
+          const prev = serializeCardForDeck(deck.commander, 1);
+          const existing = deck.cards.find((c) => c.name === prev.name);
+          if (existing) existing.qty += 1;
+          else deck.cards.unshift(prev);
+          deck.commander = null;
+        }
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+      }
+
       function inferCardRole(card) {
         const txt = `${card?.oracleText || ''} ${card?.enOracleText || ''} ${card?.typeLine || ''}`.toLowerCase();
         const cat = card?.category || getMainCardCategory(card?.typeLine || '');
@@ -2543,32 +2607,51 @@
         }
 
         if (dom.builderCommanderBox) {
-          if (deck.commander) {
-            dom.builderCommanderBox.innerHTML = `
-              <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${escapeHtml(deck.commander.imageUrl)}" alt="${escapeHtml(deck.commander.displayName)}" class="w-10 h-14 object-cover rounded-lg border border-amber-400/50 shrink-0" />
-                <div class="min-w-0">
-                  <p class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">👑 Commandant</p>
-                  <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(deck.commander.displayName)}</p>
+          if (deck.commander || deck.partnerCommander) {
+            const cmd1Html = deck.commander ? `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="${escapeHtml(deck.commander.imageUrl)}" alt="${escapeHtml(deck.commander.displayName)}" class="w-10 h-14 object-cover rounded-lg border border-amber-400/50 shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">👑 Commandant 1</p>
+                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(deck.commander.displayName)}</p>
+                  </div>
                 </div>
+                <button type="button" data-clear-cmd-slot="main" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0">
+                  Retirer
+                </button>
               </div>
-              <button type="button" id="clearCommanderBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0">
-                Retirer
-              </button>
+            ` : `
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
+                <span><span class="text-amber-300 font-semibold">👑 Commandant 1 :</span> aucun</span>
+              </div>
             `;
-            const clearBtn = document.getElementById('clearCommanderBtn');
-            if (clearBtn) {
-              clearBtn.addEventListener('click', () => {
-                deck.commander = null;
-                deck.updatedAt = Date.now();
-                saveState();
-                renderAll();
-              });
-            }
+
+            const cmd2Html = deck.partnerCommander ? `
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="${escapeHtml(deck.partnerCommander.imageUrl)}" alt="${escapeHtml(deck.partnerCommander.displayName)}" class="w-10 h-14 object-cover rounded-lg border border-amber-300/60 shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">👑 2e Commandant / Partenaire</p>
+                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(deck.partnerCommander.displayName)}</p>
+                  </div>
+                </div>
+                <button type="button" data-clear-cmd-slot="partner" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0">
+                  Retirer
+                </button>
+              </div>
+            ` : '';
+
+            dom.builderCommanderBox.className = 'bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2';
+            dom.builderCommanderBox.innerHTML = `${cmd1Html}${cmd2Html}`;
+            dom.builderCommanderBox.querySelectorAll('[data-clear-cmd-slot]').forEach((btn) => {
+              btn.addEventListener('click', () => clearDeckCommanderSlot(deck, btn.getAttribute('data-clear-cmd-slot') || 'main'));
+            });
           } else {
+            dom.builderCommanderBox.className = 'flex items-center justify-between gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5';
             dom.builderCommanderBox.innerHTML = `
               <div class="text-xs text-slate-400">
-                <span class="text-amber-300 font-semibold">👑 Aucun commandant</span> — cliquez sur <span class="text-amber-300">👑</span> à côté d'une carte du deck pour la promouvoir.
+                <span class="text-amber-300 font-semibold">👑 Aucun commandant</span> — cliquez sur <span class="text-amber-300">👑</span> ou <span class="text-amber-200">👑2</span> à côté d'une carte du deck.
               </div>
             `;
           }
@@ -2656,7 +2739,8 @@
               <span class="text-amber-400 font-bold mr-1">${c.qty}x</span>${escapeHtml(c.displayName)}
             </button>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-promote-cmd-id="${escapeHtml(c.id)}" title="Définir comme Commandant" class="w-5 h-5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 flex items-center justify-center text-[10px]">👑</button>
+              <button type="button" data-promote-cmd-id="${escapeHtml(c.id)}" title="Définir comme Commandant 1" class="w-5 h-5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 flex items-center justify-center text-[10px]">👑</button>
+              <button type="button" data-promote-partner-id="${escapeHtml(c.id)}" title="Définir comme 2e Commandant / Partenaire" class="px-1 h-5 rounded bg-amber-400/15 hover:bg-amber-400/30 text-amber-200 flex items-center justify-center text-[9px] font-bold">👑2</button>
               <button type="button" data-qty-minus-id="${escapeHtml(c.id)}" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">−</button>
               <button type="button" data-qty-plus-id="${escapeHtml(c.id)}" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">+</button>
             </div>
@@ -2759,6 +2843,9 @@
         dom.deckCardsContainer.querySelectorAll('[data-promote-cmd-id]').forEach((btn) => {
           btn.addEventListener('click', () => promoteCardToCommander(deck, btn.getAttribute('data-promote-cmd-id')));
         });
+        dom.deckCardsContainer.querySelectorAll('[data-promote-partner-id]').forEach((btn) => {
+          btn.addEventListener('click', () => promoteCardToPartnerCommander(deck, btn.getAttribute('data-promote-partner-id')));
+        });
         dom.deckCardsContainer.querySelectorAll('[data-qty-minus-id]').forEach((btn) => {
           btn.addEventListener('click', () => changeCardQty(deck, btn.getAttribute('data-qty-minus-id'), -1));
         });
@@ -2811,6 +2898,10 @@
             const target = FORMAT_TARGETS[d.format];
             const eur = getDeckTotalPrice(d);
             const isSelected = current && String(current.id) === String(d.id);
+            const cmdSummary = [
+              d.commander ? d.commander.displayName : '',
+              d.partnerCommander ? d.partnerCommander.displayName : ''
+            ].filter(Boolean).join(' + ');
             return `
               <div data-card-select-deck="${escapeHtml(d.id)}" class="deck-overview-card cursor-pointer arcane-panel border ${isSelected ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-slate-800/90 hover:border-slate-600'} rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
                 <div class="space-y-1">
@@ -2819,7 +2910,7 @@
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">${escapeHtml(d.format)}</span>
                   </div>
                   <p class="text-xs text-slate-400 truncate">
-                    ${d.commander ? `👑 ${escapeHtml(d.commander.displayName)}` : 'Aucun commandant défini'}
+                    ${cmdSummary ? `👑 ${escapeHtml(cmdSummary)}` : 'Aucun commandant défini'}
                   </p>
                 </div>
                 <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
@@ -2885,6 +2976,11 @@
           <option value="${escapeHtml(d.id)}" ${String(d.id) === String(current.id) ? 'selected' : ''}>${escapeHtml(d.name)} (${escapeHtml(d.format)})</option>
         `).join('');
 
+        const cmdHeaderSummary = [
+          current.commander ? `👑 ${escapeHtml(current.commander.displayName)}` : '',
+          current.partnerCommander ? `👑 2e : ${escapeHtml(current.partnerCommander.displayName)}` : ''
+        ].filter(Boolean).join(' • ');
+
         dom.dedicatedDeckHeader.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -2898,7 +2994,7 @@
             </div>
             <p class="text-xs text-slate-400">
               ${totalCards}${target ? ` / ${target}` : ''} cartes • Valeur estimée : <span class="text-emerald-300 font-semibold">${totalEur.toFixed(2)} €</span>
-              ${current.commander ? ` • Commandant : <span class="text-amber-300 font-semibold">👑 ${escapeHtml(current.commander.displayName)}</span>` : ''}
+              ${cmdHeaderSummary ? ` • <span class="text-amber-300 font-semibold">${cmdHeaderSummary}</span>` : ''}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2919,9 +3015,9 @@
           quickSel.addEventListener('change', () => selectDedicatedDeck(quickSel.value));
         }
 
-        const dedRenameBtn = document.getElementById('dedicatedRenameDeckBtn');
-        if (dedRenameBtn) {
-          dedRenameBtn.addEventListener('click', () => openRenameModal('deck', current.id));
+        const renameDedBtn = document.getElementById('dedicatedRenameDeckBtn');
+        if (renameDedBtn) {
+          renameDedBtn.addEventListener('click', () => openRenameModal('deck', current.id));
         }
 
         const exportDeckBtn = document.getElementById('exportDeckEnTxtBtn');
@@ -2931,23 +3027,22 @@
           });
         }
 
-        const openTopBtn = document.getElementById('openTopFromDeckBtn');
-        if (openTopBtn) {
-          openTopBtn.addEventListener('click', () => {
-            state.activeDeckId = current.id;
-            switchMainTab('top-commanders');
-          });
+        const topBtn = document.getElementById('openTopFromDeckBtn');
+        if (topBtn) {
+          topBtn.addEventListener('click', () => switchMainTab('top-commanders'));
         }
 
         const openBuilderBtn = document.getElementById('openDeckInBuilderBtn');
         if (openBuilderBtn) {
           openBuilderBtn.addEventListener('click', () => {
             state.activeDeckId = current.id;
+            saveState();
             switchMainTab('builder');
+            renderBuilderSidebar();
           });
         }
 
-        const renderTile = (c, isCmd = false) => `
+        const renderTile = (c, isCmd = false, cmdSlot = '') => `
           <div
             ${!isCmd ? `draggable="true" data-drag-card-id="${escapeHtml(c.id)}"` : ''}
             class="bg-arcane-950/95 border ${isCmd ? 'border-amber-400/60' : 'border-slate-800'} rounded-xl p-2 flex flex-col justify-between gap-2 ${!isCmd ? 'cursor-grab active:cursor-grabbing' : ''}"
@@ -2964,34 +3059,64 @@
             </button>
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-1 text-[11px]">
-                <span class="font-semibold text-slate-200 truncate">${isCmd ? '👑 ' : `${c.qty}x `}${escapeHtml(c.displayName)}</span>
+                <span class="font-semibold text-slate-200 truncate">${isCmd ? `👑 ${cmdSlot === 'partner' ? '2e : ' : ''}` : `${c.qty}x `}${escapeHtml(c.displayName)}</span>
                 <span class="text-amber-400 font-bold shrink-0">${escapeHtml(formatEurPrice(c))}</span>
               </div>
-              ${!isCmd ? `
+              ${isCmd ? `
+                <div class="flex items-center justify-end">
+                  <button type="button" data-ded-remove-cmd-slot="${escapeHtml(cmdSlot)}" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-semibold">Retirer</button>
+                </div>
+              ` : `
                 <div class="flex items-center justify-between gap-1">
-                  <button type="button" data-ded-cmd-id="${escapeHtml(c.id)}" title="Définir comme Commandant" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold">👑 Cmd</button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-ded-cmd-id="${escapeHtml(c.id)}" title="Définir comme Commandant 1" class="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold">👑 1</button>
+                    <button type="button" data-ded-partner-id="${escapeHtml(c.id)}" title="Définir comme 2e Commandant / Partenaire" class="px-1.5 py-0.5 rounded bg-amber-400/15 hover:bg-amber-400/30 text-amber-200 text-[10px] font-bold">👑 2</button>
+                  </div>
                   <div class="flex items-center gap-1">
                     <button type="button" data-ded-minus-id="${escapeHtml(c.id)}" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">−</button>
                     <button type="button" data-ded-plus-id="${escapeHtml(c.id)}" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">+</button>
                   </div>
                 </div>
-              ` : ''}
+              `}
             </div>
           </div>
         `;
 
         const sectionsHtml = [];
 
-        if (current.commander) {
-          sectionsHtml.push(`
-            <div class="arcane-panel border border-amber-500/30 rounded-2xl p-4 space-y-3">
-              <h3 class="font-magic text-sm font-bold text-amber-300">👑 Commandant</h3>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
-                ${renderTile(current.commander, true)}
-              </div>
+        const deckCardChoices = (current.cards || []).map((c) => `
+          <option value="${escapeHtml(c.id)}">${escapeHtml(c.displayName)}</option>
+        `).join('');
+
+        sectionsHtml.push(`
+          <div class="arcane-panel border border-amber-500/30 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-magic text-sm font-bold text-amber-300">👑 Commandants (${(current.commander ? 1 : 0) + (current.partnerCommander ? 1 : 0)} / 2)</h3>
+              ${deckCardChoices ? `
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <select id="dedQuickAddPartnerSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white outline-none max-w-[210px]">
+                    <option value="">Choisir une carte du deck...</option>
+                    ${deckCardChoices}
+                  </select>
+                  <button type="button" id="dedAssignSlot1Btn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 text-[11px] font-bold">
+                    + Cmd 1
+                  </button>
+                  <button type="button" id="dedAssignSlot2Btn" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/40 text-[11px] font-bold">
+                    + 2e Cmd
+                  </button>
+                </div>
+              ` : ''}
             </div>
-          `);
-        }
+            ${(current.commander || current.partnerCommander) ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+                ${current.commander ? renderTile(current.commander, true, 'main') : ''}
+                ${current.partnerCommander ? renderTile(current.partnerCommander, true, 'partner') : ''}
+              </div>
+            ` : `
+              <p class="text-xs text-slate-400">Aucun commandant défini. Utilisez les boutons <span class="text-amber-300 font-semibold">👑 1</span> et <span class="text-amber-200 font-semibold">👑 2</span> sur une carte du deck ou le sélecteur ci-dessus.</p>
+            `}
+          </div>
+        `);
 
         if (groupMode === 'custom') {
           customCats.forEach((catName) => {
@@ -3134,28 +3259,51 @@
                 </button>
               </form>
             </div>
-            ${sectionsHtml.length > 0 ? sectionsHtml.join('') : `
-              <div class="arcane-panel border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
-                Ce deck ne contient pas encore de cartes. Cliquez sur « + Ajouter des cartes (Atelier) » pour commencer.
-              </div>
-            `}
+            <div class="space-y-4">
+              ${sectionsHtml.join('')}
+            </div>
           </div>
         `;
 
-        const modeSel = document.getElementById('dedicatedGroupModeSelect');
-        if (modeSel) modeSel.addEventListener('change', () => setDeckGroupMode(current, modeSel.value));
+        const dedGroupSel = document.getElementById('dedicatedGroupModeSelect');
+        if (dedGroupSel) {
+          dedGroupSel.addEventListener('change', () => setDeckGroupMode(current, dedGroupSel.value));
+        }
 
-        const addCatForm = document.getElementById('dedicatedAddCatForm');
-        const addCatInput = document.getElementById('dedicatedAddCatInput');
-        if (addCatForm && addCatInput) {
-          addCatForm.addEventListener('submit', (e) => {
+        const dedAddCatForm = document.getElementById('dedicatedAddCatForm');
+        const dedAddCatInput = document.getElementById('dedicatedAddCatInput');
+        if (dedAddCatForm && dedAddCatInput) {
+          dedAddCatForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (addCustomCategoryToDeck(current, addCatInput.value)) addCatInput.value = '';
+            if (addCustomCategoryToDeck(current, dedAddCatInput.value)) {
+              dedAddCatInput.value = '';
+            }
           });
         }
 
+        const quickCmdSel = document.getElementById('dedQuickAddPartnerSelect');
+        const assign1Btn = document.getElementById('dedAssignSlot1Btn');
+        const assign2Btn = document.getElementById('dedAssignSlot2Btn');
+        if (assign1Btn && quickCmdSel) {
+          assign1Btn.addEventListener('click', () => {
+            if (quickCmdSel.value) promoteCardToCommander(current, quickCmdSel.value);
+          });
+        }
+        if (assign2Btn && quickCmdSel) {
+          assign2Btn.addEventListener('click', () => {
+            if (quickCmdSel.value) promoteCardToPartnerCommander(current, quickCmdSel.value);
+          });
+        }
+
+        dom.dedicatedDeckContent.querySelectorAll('[data-ded-remove-cmd-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => clearDeckCommanderSlot(current, btn.getAttribute('data-ded-remove-cmd-slot') || 'main'));
+        });
+
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-cmd-id]').forEach((btn) => {
           btn.addEventListener('click', () => promoteCardToCommander(current, btn.getAttribute('data-ded-cmd-id')));
+        });
+        dom.dedicatedDeckContent.querySelectorAll('[data-ded-partner-id]').forEach((btn) => {
+          btn.addEventListener('click', () => promoteCardToPartnerCommander(current, btn.getAttribute('data-ded-partner-id')));
         });
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-minus-id]').forEach((btn) => {
           btn.addEventListener('click', () => changeCardQty(current, btn.getAttribute('data-ded-minus-id'), -1));
@@ -3168,6 +3316,10 @@
             const cid = btn.getAttribute('data-ded-card-id');
             if (current.commander && String(current.commander.id) === String(cid)) {
               openCardDetailModal(current.commander);
+              return;
+            }
+            if (current.partnerCommander && String(current.partnerCommander.id) === String(cid)) {
+              openCardDetailModal(current.partnerCommander);
               return;
             }
             const found = current.cards.find((c) => String(c.id) === String(cid));
