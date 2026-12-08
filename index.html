@@ -103,10 +103,10 @@
       </div>
 
       <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-arcane-900/90 p-1 rounded-xl border border-slate-800">
-        <button type="button" data-main-tab="builder" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+        <button type="button" data-main-tab="builder" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950">
           Atelier &amp; Recherche
         </button>
-        <button type="button" data-main-tab="decks" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950">
+        <button type="button" data-main-tab="decks" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           Mes decks
         </button>
         <button type="button" data-main-tab="top-commanders" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
@@ -118,6 +118,12 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="linkPcFileBtn" title="Lier un fichier JSON sur votre PC pour la sauvegarde automatique" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+          🔗 Lier fichier PC
+        </button>
+        <button type="button" id="openPcFileBtn" title="Charger les decks depuis un fichier JSON sur votre PC" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+          📂 Ouvrir PC
+        </button>
         <button type="button" id="exportJsonBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-arcane-850 hover:bg-arcane-800 text-amber-300 border border-amber-500/30 transition">
           Sauvegarder JSON
         </button>
@@ -129,497 +135,493 @@
     </div>
   </header>
 
-  <!-- Bannière de notification -->
-  <div id="statusBanner" class="hidden max-w-[1600px] mx-auto px-3 sm:px-6 pt-3">
-    <div id="statusBannerInner" class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm border"></div>
+  <!-- Bannière de reconnexion rapide au fichier PC mémorisé -->
+  <div id="pcSyncReconnectBar" class="hidden max-w-[1600px] mx-auto px-3 sm:px-6 pt-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs bg-emerald-950/85 text-emerald-200 border border-emerald-500/40">
+      <span id="pcSyncReconnectText">🔗 Fichier de synchronisation PC mémorisé détecté.</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="reconnectPcFileConfirmBtn" class="px-3 py-1 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+          ⚡ Réactiver la synchro auto
+        </button>
+        <button type="button" id="dismissPcReconnectBtn" class="px-2 py-1 rounded-lg text-emerald-300/80 hover:text-white font-bold">✕</button>
+      </div>
+    </div>
   </div>
 
-  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-5 space-y-6">
+  <!-- Bannière de notification -->
+  <div id="statusBanner" class="hidden max-w-[1600px] mx-auto px-3 sm:px-6 pt-3">
+    <div id="statusBannerInner" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border"></div>
+  </div>
+
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
     <!-- ONGLET 1 : ATELIER & RECHERCHE -->
-    <section id="tab-builder" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- Colonne gauche : Recherche, Filtres & Résultats (8 colonnes) -->
-        <div class="lg:col-span-8 space-y-4">
-          <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Recherche Scryfall</h2>
-              <span class="text-[11px] text-slate-400">Priorité stricte aux cartes françaises • Repli EN avec traduction d'effet au clic</span>
-            </div>
-
-            <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
-              <input
-                id="searchInput"
-                type="text"
-                placeholder="Nom, sous-type ou effet (ex : Sol Ring, Astartes, Calgar, pioche, tuteur, jeton...)"
-                class="flex-1 bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
-              />
-              <button type="submit" id="searchSubmitBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shrink-0">
+      <!-- Colonne Gauche : Recherche & Résultats -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+          <form id="searchForm" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <input
+                  id="searchInput"
+                  type="text"
+                  placeholder="Nom de carte ou effet (ex : Anneau solaire, Sol Ring, piochez une carte, jeton, dragon...)"
+                  class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+                />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
                 Rechercher
               </button>
-            </form>
-
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="text-slate-400 font-medium">Rechercher dans :</span>
-              <button type="button" data-search-mode="all" class="search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
-                Nom + Type + Texte d'effet
-              </button>
-              <button type="button" data-search-mode="name" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                Nom uniquement
-              </button>
-              <button type="button" data-search-mode="text" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                Texte d'effet (Oracle)
-              </button>
             </div>
 
-            <!-- Couleurs & Mode Identité -->
-            <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-300">Couleurs &amp; Identité</span>
-                <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-300 outline-none">
-                  <option value="playable" selected>Jouable dans ce deck (Identité ≤)</option>
-                  <option value="exact">Identité exacte</option>
-                  <option value="include">Contient ces couleurs</option>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-medium">Mode :</span>
+                <button type="button" data-search-mode="all" class="search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
+                  Nom + Texte
+                </button>
+                <button type="button" data-search-mode="name" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                  Nom seul
+                </button>
+                <button type="button" data-search-mode="text" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                  Texte / Effet seul
+                </button>
+              </div>
+              <button type="button" id="resetFiltersBtn" class="text-xs text-rose-300 hover:text-rose-200 underline">
+                Réinitialiser les filtres
+              </button>
+            </div>
+          </form>
+
+          <!-- Filtres Couleurs & Types -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
+                <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
+                  <option value="playable">Jouable dans ces couleurs (≤)</option>
+                  <option value="exact">Identité exacte (=)</option>
+                  <option value="include">Contient ces couleurs (≥)</option>
                 </select>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-color="W" title="Blanc (W)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Mana Blanc" class="w-4 h-4 shrink-0" />
-                  <span>W</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-color="W" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-4 h-4 shrink-0" /> Blanc
                 </button>
-                <button type="button" data-color="U" title="Bleu (U)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white border border-sky-400/50 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Mana Bleu" class="w-4 h-4 shrink-0" />
-                  <span>U</span>
+                <button type="button" data-color="U" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-4 h-4 shrink-0" /> Bleu
                 </button>
-                <button type="button" data-color="B" title="Noir (B)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-100 border border-zinc-600 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Mana Noir" class="w-4 h-4 shrink-0" />
-                  <span>B</span>
+                <button type="button" data-color="B" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-4 h-4 shrink-0" /> Noir
                 </button>
-                <button type="button" data-color="R" title="Rouge (R)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white border border-red-400/50 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Mana Rouge" class="w-4 h-4 shrink-0" />
-                  <span>R</span>
+                <button type="button" data-color="R" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-4 h-4 shrink-0" /> Rouge
                 </button>
-                <button type="button" data-color="G" title="Vert (G)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-400/50 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Mana Vert" class="w-4 h-4 shrink-0" />
-                  <span>G</span>
+                <button type="button" data-color="G" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-4 h-4 shrink-0" /> Vert
                 </button>
-                <button type="button" data-color="C" title="Incolore (C)" class="color-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-slate-100 border border-slate-500 opacity-75 transition">
-                  <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Mana Incolore" class="w-4 h-4 shrink-0" />
-                  <span>C</span>
+                <button type="button" data-color="C" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-4 h-4 shrink-0" /> Incolore
                 </button>
               </div>
             </div>
 
-            <!-- Sélection multiple de types + Commandant -->
-            <div class="pt-2 border-t border-slate-800/80 space-y-2">
-              <span class="text-xs font-semibold text-slate-300 block">Types de cartes (cumulables : OU entre les types cochés)</span>
-              <div id="multiTypeContainer" class="flex flex-wrap gap-1.5">
+            <div class="space-y-1.5">
+              <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
+              <div class="flex flex-wrap gap-1.5">
                 <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
                 <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
-                <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
-                <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
                 <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
                 <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
+                <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
+                <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
                 <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
                 <button type="button" data-type-toggle="land" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
               </div>
             </div>
-
-            <!-- Filtres avancés -->
-            <div class="pt-2 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              <div>
-                <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type (FR ou EN)</label>
-                <input id="subtypeFilterInput" type="text" placeholder="Ex : Elfe, Astartes, Dragon, Trésor..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none" />
-              </div>
-
-              <div>
-                <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">CCM</label>
-                <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                  <option value="">Tous</option>
-                  <option value="0">0</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6+">6+</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
-                <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                  <option value="">Toutes</option>
-                  <option value="common">Courante</option>
-                  <option value="uncommon">Peu courante</option>
-                  <option value="rare">Rare</option>
-                  <option value="mythic">Mythique</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé / Capacité</label>
-                <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                  <option value="">Tous</option>
-                  <option value="landfall">Toucheterre (Landfall)</option>
-                  <option value="double strike">Double initiative</option>
-                  <option value="flying">Vol</option>
-                  <option value="deathtouch">Contact mortel</option>
-                  <option value="lifelink">Lien de vie</option>
-                  <option value="haste">Célérité</option>
-                  <option value="trample">Piétinement</option>
-                  <option value="vigilance">Vigilance</option>
-                  <option value="hexproof">Défense talismanique</option>
-                  <option value="indestructible">Indestructible</option>
-                  <option value="first strike">Initiative</option>
-                  <option value="reach">Portée</option>
-                  <option value="menace">Menace</option>
-                  <option value="flash">Flash</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
-                <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 15" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none" />
-              </div>
-
-              <div>
-                <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Tri des résultats</label>
-                <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                  <option value="edhrec">Popularité EDHREC</option>
-                  <option value="cmc">CCM croissant</option>
-                  <option value="eur">Prix EUR croissant</option>
-                  <option value="released">Date récente</option>
-                  <option value="name">Nom (A-Z)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Extensions multiples -->
-            <div class="pt-2 border-t border-slate-800/80 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-300">Extensions (sélection multiple cumulable en OU)</span>
-                <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-amber-400 hover:text-amber-300 font-semibold">
-                  Effacer extensions
-                </button>
-              </div>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  id="setSearchFilterInput"
-                  type="text"
-                  placeholder="Filtrer les extensions (ex : Warhammer, 40K, Horizons, Innistrad...)"
-                  class="flex-1 bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none"
-                />
-                <select id="setFilterSelect" class="sm:w-72 bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                  <option value="">+ Ajouter une extension rapide...</option>
-                </select>
-              </div>
-              <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
-              <div id="setsMultiChecklist" class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 bg-arcane-950/75 border border-slate-800 rounded-xl p-2 text-xs">
-                <span class="text-slate-500 col-span-full px-1">Chargement des extensions Scryfall...</span>
-              </div>
-            </div>
-
-            <!-- Mécaniques & synergies cumulables -->
-            <div class="pt-2 border-t border-slate-800/80 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-300">Mécaniques &amp; synergies (cumulables)</span>
-                <button type="button" id="resetFiltersBtn" class="text-xs text-amber-400 hover:text-amber-300 font-semibold">
-                  Réinitialiser filtres
-                </button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="draw" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Pioche</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="cardAdvantage" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Card Advantage</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="token" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Jeton</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="counter" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Marqueurs</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="deathTrigger" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Effet de mort / Départ</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="tutor" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Tuteur (Tutor)</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="gameChanger" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>✦ Game Changer</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="extraLand" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Terrain supplémentaire</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="extraMana" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Mana supplémentaire</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="boardwipe" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Rase-table / Boardwipe</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="doubler" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Doubleur</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="copy" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Copie</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="ramp" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Ramp / Terrain</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="etb" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Arrivée en jeu (ETB)</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="sacrifice" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Sacrifice</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="reanimate" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Réanimation</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="removal" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Gestion (Removal)</span>
-                </label>
-                <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                  <input type="checkbox" data-mech-key="counterspell" class="mech-checkbox accent-amber-400 rounded" />
-                  <span>Contre-sort</span>
-                </label>
-              </div>
-            </div>
-
-            <div id="activeFiltersSummary" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
           </div>
 
-          <!-- Résultats -->
-          <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+          <!-- Filtres secondaires -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
+            <div>
+              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu</label>
+              <input id="subtypeFilterInput" type="text" placeholder="Ex : Elfe, Dragon, Trésor..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+            </div>
+            <div>
+              <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
+              <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+                <option value="">Tous</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6+">6 ou plus</option>
+              </select>
+            </div>
+            <div>
+              <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
+              <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+                <option value="">Toutes</option>
+                <option value="common">Commune</option>
+                <option value="uncommon">Unco</option>
+                <option value="rare">Rare</option>
+                <option value="mythic">Mythique</option>
+              </select>
+            </div>
+            <div>
+              <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
+              <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+                <option value="">Tous</option>
+                <option value="flying">Vol</option>
+                <option value="deathtouch">Contact mortel</option>
+                <option value="lifelink">Lien de vie</option>
+                <option value="trample">Piétinement</option>
+                <option value="haste">Célérité</option>
+                <option value="hexproof">Défense talismanique</option>
+                <option value="indestructible">Indestructible</option>
+                <option value="flash">Flash</option>
+                <option value="vigilance">Vigilance</option>
+                <option value="menace">Menace</option>
+                <option value="reach">Portée</option>
+              </select>
+            </div>
+            <div>
+              <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
+              <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+            </div>
+            <div>
+              <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
+              <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+                <option value="edhrec">Popularité EDHREC</option>
+                <option value="eur">Prix (€)</option>
+                <option value="cmc">Coût de mana</option>
+                <option value="released">Date de sortie</option>
+                <option value="name">Nom</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Extensions multiples -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-magic text-sm sm:text-base font-bold text-slate-200">Résultats de recherche</h3>
+              <span class="font-semibold text-slate-300">Extensions (sélection multiple possible)</span>
+              <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
+                Effacer les extensions
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                id="setSearchFilterInput"
+                type="text"
+                placeholder="Filtrer les extensions par nom ou code (ex : MH3, Fondations, Bloomburrow...)"
+                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+              />
+              <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
+                <option value="">+ Ajouter une extension rapide...</option>
+              </select>
+            </div>
+            <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="setsMultiChecklist" class="max-h-28 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
+          </div>
+
+          <!-- Mécaniques & Synergies -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <span class="text-xs font-semibold text-slate-300 block">Mécaniques &amp; synergies (cumulables)</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
+                <span>Pioche</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
+                <span>Card Advantage</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
+                <span>Jeton</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
+                <span>Marqueurs</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
+                <span>Effet de mort / Départ</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
+                <span>Tuteur</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
+                <span>Game Changer</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
+                <span>Terrain supplémentaire</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
+                <span>Mana supplémentaire</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
+                <span>Rase-table</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
+                <span>Doubleur</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
+                <span>Copie</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
+                <span>Ramp / Terrain</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
+                <span>Arrivée en jeu (ETB)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
+                <span>Sacrifice</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
+                <span>Réanimation</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
+                <span>Gestion (Removal)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
+                <span>Contre-sort</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Résultats de recherche -->
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Résultats de recherche</h2>
               <span id="searchResultsCount" class="text-xs text-slate-400"></span>
             </div>
-
-            <div id="searchResultsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-              <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-                Saisissez un terme ou choisissez des filtres puis cliquez sur Rechercher.
-              </div>
+            <div class="flex items-center gap-2 text-xs">
+              <button type="button" id="prevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                ← Préc.
+              </button>
+              <span id="pageIndicator" class="text-slate-300 font-semibold">Page 1</span>
+              <button type="button" id="nextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                Suiv. →
+              </button>
             </div>
+          </div>
 
-            <div class="flex items-center justify-between pt-2">
-              <button type="button" id="prevPageBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-arcane-950 border border-slate-800 text-slate-400 disabled:opacity-40">
-                ← Précédent
-              </button>
-              <span id="pageIndicator" class="text-xs text-slate-400">Page 1</span>
-              <button type="button" id="nextPageBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-arcane-950 border border-slate-800 text-slate-400 disabled:opacity-40">
-                Suivant →
-              </button>
+          <div id="searchResultsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
+              Lancez une recherche ci-dessus pour afficher les cartes en français.
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Colonne droite collante : Deck actif, Sélection de liste & Amélioration de deck (4 colonnes) -->
-        <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-          <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-            <!-- Sélection du deck actif -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex-1 min-w-[160px]">
-                <label for="builderDeckSelect" class="text-[11px] font-semibold text-slate-400 block mb-1">Deck actif</label>
-                <select id="builderDeckSelect" class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm font-semibold text-white outline-none"></select>
+      <!-- Colonne Droite collante : Deck actif, Liste cible & Amélioration de deck -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
+          <!-- Sélection Deck actif -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="builderDeckSelect" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Deck actif</label>
+              <div class="flex items-center gap-1">
+                <button type="button" id="builderRenameDeckBtn" title="Renommer ce deck" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">
+                  ✎ Renommer
+                </button>
+                <button type="button" id="newDeckQuickBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                  + Nouveau deck
+                </button>
               </div>
-              <button type="button" id="newDeckQuickBtn" class="mt-5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-                + Deck
-              </button>
             </div>
+            <select id="builderDeckSelect" class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white outline-none"></select>
+          </div>
 
-            <!-- Sélection de la liste cible sous le deck -->
-            <div class="bg-arcane-950/85 border border-sky-500/25 rounded-xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <label for="builderTargetWishlistSelect" class="text-[11px] font-bold text-sky-300">★ Liste cible (ajout rapide)</label>
-                <button type="button" id="builderQuickNewWishlistBtn" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 transition">
+          <!-- Sélection Liste cible juste sous la sélection du deck -->
+          <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2">
+              <label for="builderTargetWishlistSelect" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">★ Liste cible (bouton ★)</label>
+              <div class="flex items-center gap-1">
+                <button type="button" id="builderRenameWishlistBtn" title="Renommer cette liste" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 transition">
+                  ✎
+                </button>
+                <button type="button" id="builderQuickNewWishlistBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
                   + Liste
                 </button>
               </div>
-              <select id="builderTargetWishlistSelect" class="w-full bg-arcane-900 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none"></select>
             </div>
-
-            <div id="builderCommanderBox" class="bg-arcane-950/90 border border-amber-500/25 rounded-xl p-3 flex items-center justify-between gap-3"></div>
-            <div id="builderStatsRow" class="grid grid-cols-3 gap-2 text-center"></div>
-            <div id="deckCardsContainer" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
-
-            <!-- Section Amélioration de deck (Maybeboard) -->
-            <div id="builderMaybeboardBox" class="bg-arcane-950/85 border border-violet-500/30 rounded-xl p-3 space-y-2"></div>
-
-            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <label for="builderDeckGroupModeSelect" class="text-xs font-semibold text-slate-300">Trier la decklist par :</label>
-                <select id="builderDeckGroupModeSelect" class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-300 outline-none">
-                  <option value="type">Catégorie de carte (Créature, Artefact...)</option>
-                  <option value="role">Type de carte (Pioche, Gestion...)</option>
-                  <option value="custom">Personnalisé</option>
-                </select>
-              </div>
-
-              <form id="builderCustomCategoryForm" class="flex items-center gap-2">
-                <input
-                  id="builderCustomCategoryInput"
-                  type="text"
-                  placeholder="Nouvelle catégorie (ex : Rampe, Combo, Synergie...)"
-                  class="flex-1 min-w-0 bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
-                />
-                <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition shrink-0">
-                  + Catégorie
-                </button>
-              </form>
-            </div>
+            <select id="builderTargetWishlistSelect" class="w-full bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs font-semibold text-sky-200 outline-none"></select>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ONGLET 2 : MES DECKS -->
-    <section id="tab-decks" class="space-y-5">
-      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="font-magic text-lg sm:text-xl font-bold text-amber-300">Mes decks</h1>
-            <p class="text-xs text-slate-400">Cliquez sur un deck ci-dessous ou choisissez-le dans la liste pour afficher et modifier son contenu.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="openImportDeckTxtModalBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
-              📥 Importer deck TXT
-            </button>
-            <form id="createDeckForm" class="flex flex-wrap items-center gap-2">
-              <input
-                id="newDeckNameInput"
-                type="text"
-                placeholder="Nom du nouveau deck..."
-                class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
-              />
-              <select id="newDeckFormatSelect" class="bg-arcane-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 outline-none">
-                <option value="Commander">Commander (100)</option>
-                <option value="Standard">Standard (60)</option>
-                <option value="Modern">Modern (60)</option>
-                <option value="Libre">Libre</option>
+          <!-- Commandant -->
+          <div id="builderCommanderBox" class="flex items-center justify-between gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5"></div>
+
+          <!-- Statistiques du deck -->
+          <div id="builderStatsRow" class="grid grid-cols-3 gap-2 text-center"></div>
+
+          <!-- Section Amélioration de deck (Maybeboard) -->
+          <div id="builderMaybeboardBox" class="bg-arcane-950/90 border border-violet-500/30 rounded-xl p-2.5 space-y-1.5"></div>
+
+          <!-- Tri & Catégorie personnalisée -->
+          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2">
+              <label for="builderDeckGroupModeSelect" class="text-[11px] text-slate-400">Classement :</label>
+              <select id="builderDeckGroupModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-amber-300 outline-none">
+                <option value="type">Catégorie de carte</option>
+                <option value="role">Type / Rôle</option>
+                <option value="custom">Personnalisé</option>
               </select>
-              <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-                + Créer le deck
+            </div>
+            <form id="builderCustomCategoryForm" class="flex items-center gap-1.5">
+              <input
+                id="builderCustomCategoryInput"
+                type="text"
+                placeholder="Nouvelle catégorie perso..."
+                class="flex-1 bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none"
+              />
+              <button type="submit" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300">
+                + Cat.
               </button>
             </form>
           </div>
-        </div>
 
-        <div id="decksOverviewGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          <!-- Cartes du deck -->
+          <div id="deckCardsContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ONGLET 2 : MES DECKS -->
+    <section id="tab-decks" class="hidden space-y-5">
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">Mes decks</h2>
+          <p class="text-xs text-slate-400">Cliquez sur un deck pour l’ouvrir, importer une decklist TXT ou exporter en anglais.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="openImportDeckTxtModalBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+            📥 Importer deck TXT
+          </button>
+          <form id="createDeckForm" class="flex flex-wrap items-center gap-2">
+            <input
+              id="newDeckNameInput"
+              type="text"
+              placeholder="Nom du nouveau deck..."
+              class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+            />
+            <select id="newDeckFormatSelect" class="bg-arcane-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none">
+              <option value="Commander">Commander (100)</option>
+              <option value="Standard">Standard (60)</option>
+              <option value="Modern">Modern (60)</option>
+              <option value="Libre">Libre</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+              + Créer
+            </button>
+          </form>
+        </div>
       </div>
 
+      <div id="decksOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+
       <div id="dedicatedDeckView" class="space-y-4">
-        <div id="dedicatedDeckHeader" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"></div>
+        <div id="dedicatedDeckHeader" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3"></div>
         <div id="dedicatedDeckContent"></div>
       </div>
     </section>
 
-    <!-- ONGLET 3 : TOP COMMANDANT (EDHREC 2 ANS) -->
-    <section id="tab-top-commanders" class="hidden space-y-5">
-      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">👑 TOP COMMANDANT — Classement EDHREC (2 dernières années)</h2>
-            <p class="text-xs text-slate-400">Classement des commandants les plus joués sur les 2 dernières années, résolus en français avec prix en euros.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input
-              id="topCommanderFilterInput"
-              type="text"
-              placeholder="Filtrer par nom ou couleur (ex : Atraxa, Ur-Dragon, WUBRG)..."
-              class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none w-64"
-            />
-            <button type="button" id="reloadTopCommandersBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition">
-              ↻ Actualiser FR
-            </button>
-          </div>
+    <!-- ONGLET 3 : TOP COMMANDANT -->
+    <section id="tab-top-commanders" class="hidden space-y-4">
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">👑 TOP COMMANDANT (EDHREC — 2 dernières années)</h2>
+          <p class="text-xs text-slate-400">Les commandants les plus populaires affichés en français et ajoutables en un clic à votre deck actif.</p>
         </div>
-
-        <div id="topCommandersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+        <div class="flex items-center gap-2">
+          <input
+            id="topCommanderFilterInput"
+            type="text"
+            placeholder="Filtrer par nom ou couleur (WUBRG)..."
+            class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+          />
+          <button type="button" id="reloadTopCommandersBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
+            ↻ Actualiser
+          </button>
+        </div>
       </div>
+
+      <div id="topCommandersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
     </section>
 
     <!-- ONGLET 4 : LISTES & ACHATS -->
-    <section id="tab-wishlists" class="hidden space-y-5">
-      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">Listes &amp; Achats</h2>
-            <p class="text-xs text-slate-400">Organisez vos cartes à acheter ou à tester, et exportez-les en anglais.</p>
-          </div>
-          <form id="createWishlistForm" class="flex items-center gap-2">
-            <input
-              id="newWishlistNameInput"
-              type="text"
-              placeholder="Nom de la liste..."
-              class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
-            />
-            <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-              + Nouvelle liste
-            </button>
-          </form>
+    <section id="tab-wishlists" class="hidden space-y-4">
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="wishlistSelect" class="text-xs font-bold text-sky-300">Liste active :</label>
+          <select id="wishlistSelect" class="bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white outline-none"></select>
+          <button type="button" id="renameWishlistBtn" title="Renommer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 transition">
+            ✎ Renommer
+          </button>
+          <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
+            📋 Copier liste (EN)
+          </button>
+          <button type="button" id="downloadWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+            ⬇ Exporter .TXT (EN)
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="wishlistSelect" class="text-xs font-semibold text-slate-300">Liste active :</label>
-            <select id="wishlistSelect" class="bg-arcane-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none"></select>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
-              📋 Copier liste (EN)
-            </button>
-            <button type="button" id="downloadWishlistEnTxtBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-arcane-850 hover:bg-arcane-800 text-slate-200 border border-slate-700 transition">
-              ⬇ Exporter .TXT (EN)
-            </button>
-          </div>
-        </div>
-
-        <div id="wishlistCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+        <form id="createWishlistForm" class="flex items-center gap-2">
+          <input
+            id="newWishlistNameInput"
+            type="text"
+            placeholder="Nom d'une nouvelle liste..."
+            class="bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+          />
+          <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shrink-0">
+            + Nouvelle liste
+          </button>
+        </form>
       </div>
+
+      <div id="wishlistCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5"></div>
     </section>
+
   </main>
 
-  <!-- Modale Export Texte EN (Deck ou Liste) -->
+  <!-- Modale Export TXT (EN) -->
   <div id="exportTxtModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 id="exportTxtModalTitle" class="font-magic text-lg font-bold text-amber-300">Export texte en anglais</h3>
-          <p class="text-xs text-slate-400">Format universel (Moxfield, Archidekt, Cardmarket) avec noms officiels anglais.</p>
+          <h3 id="exportTxtModalTitle" class="font-magic text-lg font-bold text-amber-300">Export TXT (EN)</h3>
+          <p class="text-xs text-slate-400">Noms officiels anglais compatibles Moxfield, Archidekt et Cardmarket.</p>
         </div>
         <button type="button" id="closeExportTxtModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
       </div>
-      <textarea
-        id="exportTxtTextarea"
-        rows="12"
-        readonly
-        class="w-full bg-arcane-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 outline-none"
-      ></textarea>
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button type="button" id="copyExportTxtBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+      <textarea id="exportTxtTextarea" rows="12" readonly class="w-full bg-arcane-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 outline-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="copyExportTxtBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
           📋 Copier dans le presse-papiers
         </button>
-        <button type="button" id="downloadExportTxtBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+        <button type="button" id="downloadExportTxtBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
           ⬇ Télécharger .TXT
         </button>
       </div>
@@ -704,6 +706,36 @@
         <button type="button" id="closeCardModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
       </div>
       <div id="modalCardBody" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start"></div>
+    </div>
+  </div>
+
+  <!-- Modale Renommage (Deck ou Liste) -->
+  <div id="renameEntityModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="arcane-panel border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="renameEntityModalTitle" class="font-magic text-lg font-bold text-amber-300">Renommer</h3>
+          <p id="renameEntityModalSubtitle" class="text-xs text-slate-400">Entrez le nouveau nom souhaité.</p>
+        </div>
+        <button type="button" id="closeRenameEntityModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
+      </div>
+      <form id="renameEntityForm" class="space-y-4">
+        <input
+          id="renameEntityInput"
+          type="text"
+          maxlength="80"
+          placeholder="Nouveau nom..."
+          class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+        />
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelRenameEntityBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">
+            Annuler
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+            Enregistrer
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1005,48 +1037,57 @@
         dom.statusBanner = document.getElementById('statusBanner');
         dom.statusBannerInner = document.getElementById('statusBannerInner');
         dom.saveStatusBadge = document.getElementById('saveStatusBadge');
+        dom.linkPcFileBtn = document.getElementById('linkPcFileBtn');
+        dom.openPcFileBtn = document.getElementById('openPcFileBtn');
+        dom.pcSyncReconnectBar = document.getElementById('pcSyncReconnectBar');
+        dom.pcSyncReconnectText = document.getElementById('pcSyncReconnectText');
+        dom.reconnectPcFileConfirmBtn = document.getElementById('reconnectPcFileConfirmBtn');
+        dom.dismissPcReconnectBtn = document.getElementById('dismissPcReconnectBtn');
         dom.exportJsonBtn = document.getElementById('exportJsonBtn');
         dom.importJsonBtn = document.getElementById('importJsonBtn');
         dom.importJsonFileInput = document.getElementById('importJsonFileInput');
 
         dom.searchForm = document.getElementById('searchForm');
         dom.searchInput = document.getElementById('searchInput');
+        dom.resetFiltersBtn = document.getElementById('resetFiltersBtn');
         dom.colorMatchModeSelect = document.getElementById('colorMatchModeSelect');
         dom.subtypeFilterInput = document.getElementById('subtypeFilterInput');
         dom.cmcFilterSelect = document.getElementById('cmcFilterSelect');
         dom.rarityFilterSelect = document.getElementById('rarityFilterSelect');
         dom.keywordFilterSelect = document.getElementById('keywordFilterSelect');
-        dom.setSearchFilterInput = document.getElementById('setSearchFilterInput');
-        dom.setFilterSelect = document.getElementById('setFilterSelect');
-        dom.selectedSetsPills = document.getElementById('selectedSetsPills');
-        dom.setsMultiChecklist = document.getElementById('setsMultiChecklist');
-        dom.clearSelectedSetsBtn = document.getElementById('clearSelectedSetsBtn');
         dom.maxPriceInput = document.getElementById('maxPriceInput');
         dom.sortFilterSelect = document.getElementById('sortFilterSelect');
-        dom.resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        dom.setSearchFilterInput = document.getElementById('setSearchFilterInput');
+        dom.setFilterSelect = document.getElementById('setFilterSelect');
+        dom.clearSelectedSetsBtn = document.getElementById('clearSelectedSetsBtn');
+        dom.selectedSetsPills = document.getElementById('selectedSetsPills');
+        dom.setsMultiChecklist = document.getElementById('setsMultiChecklist');
         dom.activeFiltersSummary = document.getElementById('activeFiltersSummary');
+
         dom.searchResultsCount = document.getElementById('searchResultsCount');
-        dom.searchResultsGrid = document.getElementById('searchResultsGrid');
         dom.prevPageBtn = document.getElementById('prevPageBtn');
-        dom.nextPageBtn = document.getElementById('nextPageBtn');
         dom.pageIndicator = document.getElementById('pageIndicator');
+        dom.nextPageBtn = document.getElementById('nextPageBtn');
+        dom.searchResultsGrid = document.getElementById('searchResultsGrid');
 
         dom.builderDeckSelect = document.getElementById('builderDeckSelect');
+        dom.builderRenameDeckBtn = document.getElementById('builderRenameDeckBtn');
         dom.newDeckQuickBtn = document.getElementById('newDeckQuickBtn');
         dom.builderTargetWishlistSelect = document.getElementById('builderTargetWishlistSelect');
+        dom.builderRenameWishlistBtn = document.getElementById('builderRenameWishlistBtn');
         dom.builderQuickNewWishlistBtn = document.getElementById('builderQuickNewWishlistBtn');
         dom.builderCommanderBox = document.getElementById('builderCommanderBox');
         dom.builderStatsRow = document.getElementById('builderStatsRow');
-        dom.deckCardsContainer = document.getElementById('deckCardsContainer');
         dom.builderMaybeboardBox = document.getElementById('builderMaybeboardBox');
         dom.builderDeckGroupModeSelect = document.getElementById('builderDeckGroupModeSelect');
         dom.builderCustomCategoryForm = document.getElementById('builderCustomCategoryForm');
         dom.builderCustomCategoryInput = document.getElementById('builderCustomCategoryInput');
+        dom.deckCardsContainer = document.getElementById('deckCardsContainer');
 
+        dom.openImportDeckTxtModalBtn = document.getElementById('openImportDeckTxtModalBtn');
         dom.createDeckForm = document.getElementById('createDeckForm');
         dom.newDeckNameInput = document.getElementById('newDeckNameInput');
         dom.newDeckFormatSelect = document.getElementById('newDeckFormatSelect');
-        dom.openImportDeckTxtModalBtn = document.getElementById('openImportDeckTxtModalBtn');
         dom.decksOverviewGrid = document.getElementById('decksOverviewGrid');
         dom.dedicatedDeckHeader = document.getElementById('dedicatedDeckHeader');
         dom.dedicatedDeckContent = document.getElementById('dedicatedDeckContent');
@@ -1055,21 +1096,21 @@
         dom.reloadTopCommandersBtn = document.getElementById('reloadTopCommandersBtn');
         dom.topCommandersGrid = document.getElementById('topCommandersGrid');
 
-        dom.createWishlistForm = document.getElementById('createWishlistForm');
-        dom.newWishlistNameInput = document.getElementById('newWishlistNameInput');
         dom.wishlistSelect = document.getElementById('wishlistSelect');
+        dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
         dom.copyWishlistEnTxtBtn = document.getElementById('copyWishlistEnTxtBtn');
         dom.downloadWishlistEnTxtBtn = document.getElementById('downloadWishlistEnTxtBtn');
+        dom.createWishlistForm = document.getElementById('createWishlistForm');
+        dom.newWishlistNameInput = document.getElementById('newWishlistNameInput');
         dom.wishlistCardsGrid = document.getElementById('wishlistCardsGrid');
 
-        dom.exportTxtModal = document.getElementById('exportTxtModal');
-        dom.exportTxtModalTitle = document.getElementById('exportTxtModalTitle');
-        dom.exportTxtTextarea = document.getElementById('exportTxtTextarea');
-        dom.closeExportTxtModalBtn = document.getElementById('closeExportTxtModalBtn');
-        dom.copyExportTxtBtn = document.getElementById('copyExportTxtBtn');
-        dom.downloadExportTxtBtn = document.getElementById('downloadExportTxtBtn');
-
-        dom.importDeckTxtModal = document.getElementById('importDeckTxtModal');
+        dom.renameEntityModal = document.getElementById('renameEntityModal');
+        dom.renameEntityModalTitle = document.getElementById('renameEntityModalTitle');
+        dom.renameEntityModalSubtitle = document.getElementById('renameEntityModalSubtitle');
+        dom.closeRenameEntityModalBtn = document.getElementById('closeRenameEntityModalBtn');
+        dom.renameEntityForm = document.getElementById('renameEntityForm');
+        dom.renameEntityInput = document.getElementById('renameEntityInput');
+        dom.cancelRenameEntityBtn = document.getElementById('cancelRenameEntityBtn');
         dom.closeImportDeckTxtModalBtn = document.getElementById('closeImportDeckTxtModalBtn');
         dom.importDeckTargetSelect = document.getElementById('importDeckTargetSelect');
         dom.importNewDeckNameWrapper = document.getElementById('importNewDeckNameWrapper');
@@ -1085,8 +1126,8 @@
         dom.cardDetailModal = document.getElementById('cardDetailModal');
         dom.modalCardTitle = document.getElementById('modalCardTitle');
         dom.modalCardType = document.getElementById('modalCardType');
-        dom.modalCardBody = document.getElementById('modalCardBody');
         dom.closeCardModalBtn = document.getElementById('closeCardModalBtn');
+        dom.modalCardBody = document.getElementById('modalCardBody');
 
         dom.hoverZoom = document.getElementById('cardHoverZoom');
         dom.hoverZoomImg = document.getElementById('hoverZoomImg');
@@ -1094,40 +1135,334 @@
         dom.hoverZoomPrice = document.getElementById('hoverZoomPrice');
       }
 
+      let toastTimer = null;
       function showToast(message, type = 'info') {
         if (!dom.statusBanner || !dom.statusBannerInner) return;
         const styles = {
-          info: 'bg-arcane-900 text-amber-200 border-amber-500/35',
           success: 'bg-emerald-950/90 text-emerald-200 border-emerald-500/40',
-          error: 'bg-rose-950/90 text-rose-200 border-rose-500/40'
+          error: 'bg-rose-950/90 text-rose-200 border-rose-500/40',
+          info: 'bg-slate-900/95 text-amber-200 border-amber-500/40'
         };
-        dom.statusBannerInner.className = `flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm border ${styles[type] || styles.info}`;
-        dom.statusBannerInner.innerHTML = `
-          <span>${escapeHtml(message)}</span>
-          <button type="button" id="dismissBannerBtn" class="text-xs opacity-75 hover:opacity-100 font-bold">✕</button>
-        `;
+        dom.statusBannerInner.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border ${styles[type] || styles.info}`;
+        dom.statusBannerInner.textContent = message;
         dom.statusBanner.classList.remove('hidden');
-        const dismiss = document.getElementById('dismissBannerBtn');
-        if (dismiss) dismiss.addEventListener('click', () => dom.statusBanner.classList.add('hidden'));
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => dom.statusBanner.classList.add('hidden'), 4200);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.statusBanner.classList.add('hidden');
+        }, 3800);
+      }
+
+      let renameContext = null;
+
+      function openRenameModal(kind, entityId) {
+        if (!dom.renameEntityModal || !dom.renameEntityInput) return;
+        const cleanId = String(entityId || '');
+        if (kind === 'deck') {
+          const deck = state.decks.find((d) => String(d.id) === cleanId);
+          if (!deck) return;
+          renameContext = { kind: 'deck', id: deck.id };
+          if (dom.renameEntityModalTitle) dom.renameEntityModalTitle.textContent = 'Renommer le deck';
+          if (dom.renameEntityModalSubtitle) dom.renameEntityModalSubtitle.textContent = `Nom actuel : « ${deck.name} »`;
+          dom.renameEntityInput.value = deck.name;
+        } else if (kind === 'wishlist') {
+          const wish = state.wishlists.find((w) => String(w.id) === cleanId);
+          if (!wish) return;
+          renameContext = { kind: 'wishlist', id: wish.id };
+          if (dom.renameEntityModalTitle) dom.renameEntityModalTitle.textContent = 'Renommer la liste';
+          if (dom.renameEntityModalSubtitle) dom.renameEntityModalSubtitle.textContent = `Nom actuel : « ${wish.name} »`;
+          dom.renameEntityInput.value = wish.name;
+        } else {
+          return;
+        }
+        dom.renameEntityModal.classList.remove('hidden');
+        setTimeout(() => {
+          dom.renameEntityInput.focus();
+          dom.renameEntityInput.select();
+        }, 30);
+      }
+
+      function applyRenameFromModal(rawNewName) {
+        if (!renameContext) return;
+        const cleanName = String(rawNewName || '').trim();
+        if (!cleanName) {
+          showToast('Le nom ne peut pas être vide.', 'error');
+          return;
+        }
+        if (renameContext.kind === 'deck') {
+          const deck = state.decks.find((d) => String(d.id) === String(renameContext.id));
+          if (deck) {
+            deck.name = cleanName;
+            deck.updatedAt = Date.now();
+            saveState();
+            renderAll();
+            showToast(`Deck renommé en « ${cleanName} »`, 'success');
+          }
+        } else if (renameContext.kind === 'wishlist') {
+          const wish = state.wishlists.find((w) => String(w.id) === String(renameContext.id));
+          if (wish) {
+            wish.name = cleanName;
+            saveState();
+            renderAll();
+            showToast(`Liste renommée en « ${cleanName} »`, 'success');
+          }
+        }
+        renameContext = null;
+        if (dom.renameEntityModal) dom.renameEntityModal.classList.add('hidden');
+      }
+
+      const pcSync = {
+        fileHandle: null,
+        fileName: '',
+        writeTimer: null,
+        isWriting: false
+      };
+
+      const PC_HANDLE_DB_NAME = 'palpadeck_fs_handles_v1';
+      const PC_HANDLE_STORE = 'handles';
+
+      function openHandleDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB indisponible'));
+            return;
+          }
+          const req = indexedDB.open(PC_HANDLE_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PC_HANDLE_STORE)) {
+              db.createObjectStore(PC_HANDLE_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveStoredFileHandle(handle) {
+        try {
+          const db = await openHandleDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(PC_HANDLE_STORE, 'readwrite');
+            tx.objectStore(PC_HANDLE_STORE).put(handle, 'primary_backup_file');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (e) {
+          // Ignore si stockage handle non supporté
+        }
+      }
+
+      async function getStoredFileHandle() {
+        try {
+          const db = await openHandleDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(PC_HANDLE_STORE, 'readonly');
+            const req = tx.objectStore(PC_HANDLE_STORE).get('primary_backup_file');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function buildFullBackupPayload() {
+        return {
+          decks: state.decks,
+          activeDeckId: state.activeDeckId,
+          dedicatedDeckId: state.dedicatedDeckId,
+          wishlists: state.wishlists,
+          activeWishlistId: state.activeWishlistId,
+          colorMatchMode: state.colorMatchMode,
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      function updatePcSyncUi(statusText = null, isError = false) {
+        if (dom.linkPcFileBtn) {
+          if (pcSync.fileHandle) {
+            dom.linkPcFileBtn.textContent = `🟢 Synchro : ${pcSync.fileName || 'Fichier PC'}`;
+            dom.linkPcFileBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 transition';
+          } else {
+            dom.linkPcFileBtn.textContent = '🔗 Lier fichier PC';
+            dom.linkPcFileBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition';
+          }
+        }
+        if (dom.saveStatusBadge && statusText) {
+          dom.saveStatusBadge.textContent = statusText;
+          dom.saveStatusBadge.className = isError
+            ? 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-medium'
+            : 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium';
+        }
+      }
+
+      async function writeStateToLinkedPcFile() {
+        if (!pcSync.fileHandle) return;
+        if (pcSync.isWriting) {
+          schedulePcFileSync();
+          return;
+        }
+        pcSync.isWriting = true;
+        try {
+          const writable = await pcSync.fileHandle.createWritable();
+          await writable.write(JSON.stringify(buildFullBackupPayload(), null, 2));
+          await writable.close();
+          updatePcSyncUi(`Synchro PC ✓ (${pcSync.fileName})`);
+        } catch (err) {
+          console.error('Erreur écriture fichier PC :', err);
+          updatePcSyncUi('Synchro PC en pause', true);
+        } finally {
+          pcSync.isWriting = false;
+        }
+      }
+
+      function schedulePcFileSync() {
+        if (!pcSync.fileHandle) return;
+        clearTimeout(pcSync.writeTimer);
+        pcSync.writeTimer = setTimeout(() => {
+          writeStateToLinkedPcFile();
+        }, 350);
+      }
+
+      async function applyParsedBackupObject(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        let updated = false;
+        if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+          state.decks = parsed.decks.map((d, i) => sanitizeDeck(d, i + 1));
+          const activeStr = String(parsed.activeDeckId || '');
+          const dedStr = String(parsed.dedicatedDeckId || '');
+          state.activeDeckId = state.decks.some((d) => String(d.id) === activeStr) ? activeStr : state.decks[0].id;
+          state.dedicatedDeckId = state.decks.some((d) => String(d.id) === dedStr) ? dedStr : state.activeDeckId;
+          updated = true;
+        }
+        if (Array.isArray(parsed.wishlists) && parsed.wishlists.length > 0) {
+          state.wishlists = parsed.wishlists.map((w, i) => ({
+            id: String(w?.id || ('wish_' + i)),
+            name: (w?.name && String(w.name).trim()) || `Liste #${i + 1}`,
+            cards: Array.isArray(w?.cards) ? w.cards.map((c) => serializeCardForDeck(c, c.qty || 1)) : []
+          }));
+          const wishStr = String(parsed.activeWishlistId || '');
+          state.activeWishlistId = state.wishlists.some((w) => String(w.id) === wishStr) ? wishStr : state.wishlists[0].id;
+          updated = true;
+        }
+        return updated;
+      }
+
+      async function linkNewOrExistingPcFile() {
+        if (!window.showSaveFilePicker) {
+          showToast('Votre navigateur ne supporte pas la sauvegarde directe sur disque (utilisez Chrome, Edge, Brave ou Opera).', 'error');
+          return;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'palpadeck-mes-decks.json',
+            types: [
+              {
+                description: 'Fichier sauvegarde PALPADECK (.json)',
+                accept: { 'application/json': ['.json'] }
+              }
+            ]
+          });
+          pcSync.fileHandle = handle;
+          pcSync.fileName = handle.name || 'palpadeck-mes-decks.json';
+          await saveStoredFileHandle(handle);
+          if (dom.pcSyncReconnectBar) dom.pcSyncReconnectBar.classList.add('hidden');
+          await writeStateToLinkedPcFile();
+          showToast(`🟢 Synchronisation automatique activée vers « ${pcSync.fileName} » !`, 'success');
+        } catch (err) {
+          if (err?.name !== 'AbortError') {
+            showToast('Impossible de lier le fichier sur le PC.', 'error');
+          }
+        }
+      }
+
+      async function openAndLinkPcFile() {
+        if (!window.showOpenFilePicker) {
+          if (dom.importJsonFileInput) dom.importJsonFileInput.click();
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [
+              {
+                description: 'Fichier sauvegarde PALPADECK (.json)',
+                accept: { 'application/json': ['.json'] }
+              }
+            ]
+          });
+          if (!handle) return;
+          const file = await handle.getFile();
+          const text = await file.text();
+          const parsed = JSON.parse(text || '{}');
+          const ok = await applyParsedBackupObject(parsed);
+          if (!ok) {
+            showToast('Le fichier sélectionné ne contient pas de decks valides.', 'error');
+            return;
+          }
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            pcSync.fileHandle = handle;
+            pcSync.fileName = handle.name || file.name;
+            await saveStoredFileHandle(handle);
+          }
+          if (dom.pcSyncReconnectBar) dom.pcSyncReconnectBar.classList.add('hidden');
+          saveState();
+          renderAll();
+          updatePcSyncUi(pcSync.fileHandle ? `Synchro PC ✓ (${pcSync.fileName})` : 'Sauvegardé');
+          showToast(`✅ Decks chargés depuis « ${file.name} » et synchro auto activée !`, 'success');
+        } catch (err) {
+          if (err?.name !== 'AbortError') {
+            showToast('Erreur lors de l’ouverture du fichier PC.', 'error');
+          }
+        }
+      }
+
+      async function checkPreviousPcFileHandle() {
+        const storedHandle = await getStoredFileHandle();
+        if (!storedHandle) return;
+        try {
+          const perm = await storedHandle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            pcSync.fileHandle = storedHandle;
+            pcSync.fileName = storedHandle.name || 'palpadeck-mes-decks.json';
+            updatePcSyncUi(`Synchro PC ✓ (${pcSync.fileName})`);
+            return;
+          }
+          if (dom.pcSyncReconnectBar && dom.pcSyncReconnectText) {
+            dom.pcSyncReconnectText.textContent = `🔗 Fichier PC détecté (« ${storedHandle.name || 'palpadeck-mes-decks.json'} »). Cliquez pour réactiver la sauvegarde automatique :`;
+            dom.pcSyncReconnectBar.classList.remove('hidden');
+          }
+          if (dom.reconnectPcFileConfirmBtn) {
+            dom.reconnectPcFileConfirmBtn.onclick = async () => {
+              try {
+                const reqPerm = await storedHandle.requestPermission({ mode: 'readwrite' });
+                if (reqPerm === 'granted') {
+                  pcSync.fileHandle = storedHandle;
+                  pcSync.fileName = storedHandle.name || 'palpadeck-mes-decks.json';
+                  dom.pcSyncReconnectBar.classList.add('hidden');
+                  await writeStateToLinkedPcFile();
+                  showToast(`🟢 Synchro automatique réactivée avec « ${pcSync.fileName} » !`, 'success');
+                }
+              } catch (e) {
+                showToast('Permission refusée pour le fichier PC.', 'error');
+              }
+            };
+          }
+        } catch (e) {
+          // Ignore si handle expiré
+        }
       }
 
       function saveState() {
         try {
-          const payload = {
-            decks: state.decks,
-            activeDeckId: state.activeDeckId,
-            dedicatedDeckId: state.dedicatedDeckId,
-            wishlists: state.wishlists,
-            activeWishlistId: state.activeWishlistId,
-            colorMatchMode: state.colorMatchMode
-          };
+          const payload = buildFullBackupPayload();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          if (dom.saveStatusBadge) {
+          if (dom.saveStatusBadge && !pcSync.fileHandle) {
             dom.saveStatusBadge.textContent = 'Sauvegardé';
             dom.saveStatusBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium';
           }
+          schedulePcFileSync();
         } catch (err) {
           console.error('Erreur sauvegarde :', err);
         }
@@ -2123,7 +2458,7 @@
         const mechLabels = {
           draw: 'Pioche', cardAdvantage: 'Card Advantage', token: 'Jeton',
           counter: 'Marqueurs', deathTrigger: 'Effet de mort / Départ', tutor: 'Tuteur',
-          extraLand: 'Terrain supplémentaire', extraMana: 'Mana supplémentaire',
+          gameChanger: 'Game Changer', extraLand: 'Terrain supplémentaire', extraMana: 'Mana supplémentaire',
           boardwipe: 'Rase-table', doubler: 'Doubleur', copy: 'Copie', ramp: 'Ramp / Terrain',
           etb: 'Arrivée en jeu (ETB)', sacrifice: 'Sacrifice', reanimate: 'Réanimation',
           removal: 'Gestion (Removal)', counterspell: 'Contre-sort'
@@ -2481,6 +2816,7 @@
                 <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
                   <span class="font-semibold text-slate-300">${total}${target ? ` / ${target}` : ''} cartes • <span class="text-emerald-300">${eur.toFixed(2)} €</span></span>
                   <div class="flex items-center gap-1.5">
+                    <button type="button" data-rename-deck-id="${escapeHtml(d.id)}" title="Renommer ce deck" class="px-2 py-1 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">✎</button>
                     <button type="button" data-select-ded-deck="${escapeHtml(d.id)}" class="px-2.5 py-1 rounded-lg font-bold ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} transition">
                       ${isSelected ? '✓ Actif' : 'Ouvrir'}
                     </button>
@@ -2495,6 +2831,13 @@
             cardEl.addEventListener('click', (e) => {
               if (e.target.closest('button')) return;
               selectDedicatedDeck(cardEl.getAttribute('data-card-select-deck'));
+            });
+          });
+
+          dom.decksOverviewGrid.querySelectorAll('[data-rename-deck-id]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openRenameModal('deck', btn.getAttribute('data-rename-deck-id'));
             });
           });
 
@@ -2539,6 +2882,9 @@
               <select id="dedicatedDeckQuickSelect" class="bg-arcane-950 border border-amber-500/40 focus:border-amber-400 rounded-xl px-3 py-1.5 font-magic text-base sm:text-lg font-bold text-amber-300 outline-none">
                 ${deckSelectOptions}
               </select>
+              <button type="button" id="dedicatedRenameDeckBtn" title="Renommer ce deck" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 transition">
+                ✎ Renommer
+              </button>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 font-semibold">${escapeHtml(current.format)}</span>
             </div>
             <p class="text-xs text-slate-400">
@@ -2562,6 +2908,11 @@
         const quickSel = document.getElementById('dedicatedDeckQuickSelect');
         if (quickSel) {
           quickSel.addEventListener('change', () => selectDedicatedDeck(quickSel.value));
+        }
+
+        const dedRenameBtn = document.getElementById('dedicatedRenameDeckBtn');
+        if (dedRenameBtn) {
+          dedRenameBtn.addEventListener('click', () => openRenameModal('deck', current.id));
         }
 
         const exportDeckBtn = document.getElementById('exportDeckEnTxtBtn');
@@ -3655,6 +4006,13 @@
           });
         }
 
+        if (dom.builderRenameDeckBtn) {
+          dom.builderRenameDeckBtn.addEventListener('click', () => {
+            const d = getActiveDeck();
+            if (d) openRenameModal('deck', d.id);
+          });
+        }
+
         if (dom.newDeckQuickBtn) {
           dom.newDeckQuickBtn.addEventListener('click', () => {
             const d = createDefaultDeck(`Deck #${state.decks.length + 1}`, 'Commander');
@@ -3672,6 +4030,13 @@
             state.activeWishlistId = dom.builderTargetWishlistSelect.value;
             saveState();
             renderWishlistsTab();
+          });
+        }
+
+        if (dom.builderRenameWishlistBtn) {
+          dom.builderRenameWishlistBtn.addEventListener('click', () => {
+            const w = getActiveWishlist();
+            if (w) openRenameModal('wishlist', w.id);
           });
         }
 
@@ -3851,13 +4216,55 @@
           });
         }
 
+        if (dom.renameWishlistBtn) {
+          dom.renameWishlistBtn.addEventListener('click', () => {
+            const w = getActiveWishlist();
+            if (w) openRenameModal('wishlist', w.id);
+          });
+        }
+
+        if (dom.renameEntityForm && dom.renameEntityInput) {
+          dom.renameEntityForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            applyRenameFromModal(dom.renameEntityInput.value);
+          });
+        }
+
+        if (dom.closeRenameEntityModalBtn && dom.renameEntityModal) {
+          dom.closeRenameEntityModalBtn.addEventListener('click', () => {
+            renameContext = null;
+            dom.renameEntityModal.classList.add('hidden');
+          });
+          dom.renameEntityModal.addEventListener('click', (e) => {
+            if (e.target === dom.renameEntityModal) {
+              renameContext = null;
+              dom.renameEntityModal.classList.add('hidden');
+            }
+          });
+        }
+
+        if (dom.cancelRenameEntityBtn && dom.renameEntityModal) {
+          dom.cancelRenameEntityBtn.addEventListener('click', () => {
+            renameContext = null;
+            dom.renameEntityModal.classList.add('hidden');
+          });
+        }
+
+        if (dom.linkPcFileBtn) {
+          dom.linkPcFileBtn.addEventListener('click', linkNewOrExistingPcFile);
+        }
+
+        if (dom.openPcFileBtn) {
+          dom.openPcFileBtn.addEventListener('click', openAndLinkPcFile);
+        }
+
+        if (dom.dismissPcReconnectBtn && dom.pcSyncReconnectBar) {
+          dom.dismissPcReconnectBtn.addEventListener('click', () => dom.pcSyncReconnectBar.classList.add('hidden'));
+        }
+
         if (dom.exportJsonBtn) {
           dom.exportJsonBtn.addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify({
-              decks: state.decks,
-              wishlists: state.wishlists,
-              exportedAt: new Date().toISOString()
-            }, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(buildFullBackupPayload(), null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -3874,18 +4281,10 @@
             const file = dom.importJsonFileInput.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
               try {
                 const parsed = JSON.parse(String(reader.result || '{}'));
-                if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
-                  state.decks = parsed.decks.map((d, i) => sanitizeDeck(d, i + 1));
-                  state.activeDeckId = state.decks[0].id;
-                  state.dedicatedDeckId = state.decks[0].id;
-                }
-                if (Array.isArray(parsed.wishlists) && parsed.wishlists.length > 0) {
-                  state.wishlists = parsed.wishlists;
-                  state.activeWishlistId = state.wishlists[0].id;
-                }
+                await applyParsedBackupObject(parsed);
                 saveState();
                 renderAll();
                 showToast('Sauvegarde restaurée avec succès', 'success');
@@ -3909,6 +4308,7 @@
       document.addEventListener('DOMContentLoaded', () => {
         cacheDom();
         loadState();
+        checkPreviousPcFileHandle();
         loadScryfallSets();
         switchMainTab(state.activeTab);
         bindEvents();
