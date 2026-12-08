@@ -718,7 +718,7 @@
       <div class="flex items-start justify-between gap-3 shrink-0">
         <div>
           <h3 id="artPickerModalTitle" class="font-magic text-lg font-bold text-amber-300">🎨 Choisir une illustration</h3>
-          <p id="artPickerModalSubtitle" class="text-xs text-slate-400">Toutes les éditions / illustrations disponibles pour cette carte.</p>
+          <p id="artPickerModalSubtitle" class="text-xs text-slate-400">Toutes les éditions / illustrations disponibles pour cette carte (FR en priorité).</p>
         </div>
         <button type="button" id="closeArtPickerModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
       </div>
@@ -922,6 +922,8 @@
         { rank: 19, enName: 'Ulalek, Fused Atrocity', colors: 'WUBRG', decks: '18 400+ decks' },
         { rank: 20, enName: 'Muldrotha, the Gravetide', colors: 'UBG', decks: '17 900+ decks' }
       ];
+
+      const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
       function createDefaultDeck(name = 'Deck Commander', format = 'Commander') {
         return {
@@ -1898,7 +1900,7 @@
       }
 
       async function fetchAllPrintingsForCardArt(card) {
-        const results = [];
+        const allRawPrintings = [];
         const seenIds = new Set();
 
         const pushCards = (arr) => {
@@ -1908,21 +1910,61 @@
             const img = extractCardImage(c);
             if (!img || String(img).includes('placehold.co')) return;
             seenIds.add(c.id);
-            results.push(c);
+            allRawPrintings.push(c);
           });
         };
 
         const collectPages = async (initialUrl) => {
           let nextUrl = initialUrl;
           let guard = 0;
-          while (nextUrl && guard < 10) {
+          while (nextUrl && guard < 12) {
             guard += 1;
             const res = await fetch(nextUrl);
             if (!res.ok) break;
             const data = await res.json();
             pushCards(data.data);
             nextUrl = data.has_more && data.next_page ? data.next_page : null;
-            if (nextUrl) await sleepMs(80);
+            if (nextUrl) await sleepMs(75);
+          }
+        };
+
+        const frCardsByKey = new Map();
+        const indexFrCard = (frCard) => {
+          if (!frCard || frCard.lang !== 'fr') return;
+          const img = extractCardImage(frCard);
+          if (!img || String(img).includes('placehold.co')) return;
+          if (frCard.illustration_id) {
+            frCardsByKey.set(`art_${frCard.illustration_id}`, frCard);
+          }
+          const setCode = String(frCard.set || '').toLowerCase();
+          const num = String(frCard.collector_number || '').toLowerCase();
+          if (setCode && num) {
+            frCardsByKey.set(`setnum_${setCode}_${num}`, frCard);
+          }
+          if (setCode) {
+            const existingSetCard = frCardsByKey.get(`set_${setCode}`);
+            if (!existingSetCard || String(frCard.collector_number || '').length <= String(existingSetCard.collector_number || '').length) {
+              frCardsByKey.set(`set_${setCode}`, frCard);
+            }
+          }
+        };
+
+        const collectFrPages = async (initialUrl) => {
+          let nextUrl = initialUrl;
+          let guard = 0;
+          while (nextUrl && guard < 12) {
+            guard += 1;
+            const res = await fetch(nextUrl);
+            if (!res.ok) break;
+            const data = await res.json();
+            if (Array.isArray(data.data)) {
+              data.data.forEach((c) => {
+                indexFrCard(c);
+                pushCards([c]);
+              });
+            }
+            nextUrl = data.has_more && data.next_page ? data.next_page : null;
+            if (nextUrl) await sleepMs(75);
           }
         };
 
@@ -1981,25 +2023,57 @@
           }
 
           if (oracleId) {
+            // 1) Requête dédiée uniquement aux éditions françaises de cette carte
+            await collectFrPages(
+              `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId} lang:fr`)}&unique=prints&order=released&include_extras=true`
+            );
+            // 2) Requête globale de toutes les impressions pour ne rater aucune illustration
             await collectPages(
               `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId}`)}&unique=prints&order=released&include_extras=true`
             );
           }
 
-          if (results.length === 0) {
+          if (allRawPrintings.length === 0) {
             for (const cand of candidateNames) {
+              await collectFrPages(
+                `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${cand}" lang:fr`)}&unique=prints&order=released&include_extras=true`
+              );
               await collectPages(
                 `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`!"${cand}"`)}&unique=prints&order=released&include_extras=true`
               );
-              if (results.length > 0) break;
+              if (allRawPrintings.length > 0) break;
             }
+          }
+
+          // Indexe toutes les cartes FR récupérées et tente d'associer chaque illustration à une version FR
+          allRawPrintings.forEach((c) => {
+            if (c.lang === 'fr') indexFrCard(c);
+          });
+
+          const frByOracleList = Array.from(frCardsByKey.values());
+          if (oracleId && frByOracleList.length > 0) {
+            allRawPrintings.forEach((p, idx) => {
+              if (p.lang === 'fr') return;
+              const setCode = String(p.set || '').toLowerCase();
+              const num = String(p.collector_number || '').toLowerCase();
+              const byArt = p.illustration_id ? frCardsByKey.get(`art_${p.illustration_id}`) : null;
+              const bySetNum = setCode && num ? frCardsByKey.get(`setnum_${setCode}_${num}`) : null;
+              const bySet = setCode ? frCardsByKey.get(`set_${setCode}`) : null;
+              const matchedFr = byArt || bySetNum || bySet;
+              if (matchedFr) {
+                allRawPrintings[idx] = {
+                  ...matchedFr,
+                  prices: matchedFr.prices?.eur ? matchedFr.prices : p.prices
+                };
+              }
+            });
           }
         } catch (e) {
           // Repli sur l'illustration actuelle si nécessaire
         }
 
-        if (results.length === 0 && card?.imageUrl && !String(card.imageUrl).includes('placehold.co')) {
-          results.push({
+        if (allRawPrintings.length === 0 && card?.imageUrl && !String(card.imageUrl).includes('placehold.co')) {
+          allRawPrintings.push({
             id: card.scryfallId || card.id || 'current_art',
             name: card.name || card.displayName,
             printed_name: card.displayName,
@@ -2011,25 +2085,59 @@
           });
         }
 
-        return results;
+        // Regroupe par illustration/édition afin de privilégier la version française (lang === 'fr') dès qu'elle existe.
+        const slotMap = new Map();
+        allRawPrintings.forEach((p) => {
+          const artKey = p.illustration_id
+            ? `art_${p.illustration_id}`
+            : `set_${String(p.set || '').toLowerCase()}_${String(p.collector_number || p.id)}`;
+          const existing = slotMap.get(artKey);
+          if (!existing) {
+            slotMap.set(artKey, p);
+            return;
+          }
+          const existingIsFr = existing.lang === 'fr';
+          const nextIsFr = p.lang === 'fr';
+          if (nextIsFr && !existingIsFr) {
+            slotMap.set(artKey, {
+              ...p,
+              prices: p.prices?.eur ? p.prices : existing.prices
+            });
+          } else if (existingIsFr && !nextIsFr && !existing.prices?.eur && p.prices?.eur) {
+            slotMap.set(artKey, {
+              ...existing,
+              prices: p.prices
+            });
+          }
+        });
+
+        const prioritized = Array.from(slotMap.values());
+        prioritized.sort((a, b) => {
+          const aFr = a.lang === 'fr' ? 0 : 1;
+          const bFr = b.lang === 'fr' ? 0 : 1;
+          return aFr - bFr;
+        });
+
+        return prioritized;
       }
 
       async function openCardArtPickerModal(deck, cardObj, targetSpec) {
         if (!dom.cardArtPickerModal || !dom.artPickerGrid || !deck || !cardObj) return;
         const title = cardObj.displayName || cardObj.name || 'Carte';
         if (dom.artPickerModalTitle) dom.artPickerModalTitle.textContent = `🎨 Illustrations — ${title}`;
-        if (dom.artPickerModalSubtitle) dom.artPickerModalSubtitle.textContent = `Deck : « ${deck.name} » • Cliquez sur une illustration pour l’appliquer.`;
+        if (dom.artPickerModalSubtitle) dom.artPickerModalSubtitle.textContent = `Deck : « ${deck.name} » • Versions FR prioritaires dès qu'elles existent.`;
         if (dom.artPickerStatusBar) dom.artPickerStatusBar.textContent = 'Chargement de toutes les illustrations disponibles sur Scryfall...';
         dom.artPickerGrid.innerHTML = `
           <div class="col-span-full text-center py-10 text-xs sm:text-sm text-amber-300">
-            Recherche de toutes les impressions et illustrations...
+            Recherche des illustrations (priorité FR)...
           </div>
         `;
         dom.cardArtPickerModal.classList.remove('hidden');
 
         const printings = await fetchAllPrintingsForCardArt(cardObj);
+        const frCount = printings.filter((p) => p.lang === 'fr').length;
         if (dom.artPickerStatusBar) {
-          dom.artPickerStatusBar.textContent = `${printings.length} illustration(s) / édition(s) disponible(s)`;
+          dom.artPickerStatusBar.textContent = `${printings.length} illustration(s) disponible(s) dont ${frCount} en français`;
         }
 
         if (printings.length === 0) {
@@ -2048,7 +2156,8 @@
             ? FRENCH_SET_NAMES[String(p.set).toLowerCase()]
             : (p.set_name || setCode);
           const numStr = p.collector_number ? `#${p.collector_number}` : '';
-          const langBadge = p.lang ? String(p.lang).toUpperCase() : 'EN';
+          const isFr = p.lang === 'fr';
+          const langBadge = isFr ? 'FR' : (p.lang ? String(p.lang).toUpperCase() : 'EN');
           const eurVal = p.prices?.eur ? parseFloat(p.prices.eur) : (p.prices?.usd ? parseFloat(p.prices.usd) * 0.92 : null);
           const priceStr = typeof eurVal === 'number' && !Number.isNaN(eurVal) ? `${eurVal.toFixed(2)} €` : '';
           const isCurrentArt = cardObj.imageUrl && img === cardObj.imageUrl;
@@ -2061,8 +2170,8 @@
                 class="relative block w-full rounded-lg overflow-hidden bg-arcane-900 text-left"
               >
                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)} ${escapeHtml(setCode)}" loading="lazy" class="w-full h-auto block" />
-                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold text-amber-300 border border-amber-400/30">${escapeHtml(langBadge)}</span>
-                ${isCurrentArt ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-extrabold">ACTUEL</span>' : ''}
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold ${isFr ? 'text-emerald-300 border border-emerald-400/40' : 'text-sky-300 border border-sky-400/30'}">${escapeHtml(langBadge)}</span>
+                ${isCurrentArt ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-extrabold">ACTUEL</span>' : ''}
               </button>
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-1 text-[10px] text-slate-300">
@@ -4066,8 +4175,6 @@
 
         return entries;
       }
-
-      const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
       async function resolveCardForTxtImport(rawName) {
         const fullName = String(rawName || '').trim();
