@@ -98,7 +98,7 @@
               Sauvegardé
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Constructeur de Decklists Magic • Scryfall FR &amp; TOP COMMANDANT</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Constructeur de Decklists Magic • Scryfall FR, DECK PRECON &amp; Synergies</p>
         </div>
       </div>
 
@@ -109,8 +109,11 @@
         <button type="button" data-main-tab="decks" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           Mes decks
         </button>
-        <button type="button" data-main-tab="top-commanders" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
-          👑 TOP COMMANDANT
+        <button type="button" data-main-tab="precons" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          📦 DECK PRECON
+        </button>
+        <button type="button" data-main-tab="community-decks" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          💡 Synergies Commandant
         </button>
         <button type="button" data-main-tab="wishlists" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           Listes &amp; Achats
@@ -548,30 +551,197 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : TOP COMMANDANT -->
-    <section id="tab-top-commanders" class="hidden space-y-4">
-      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">👑 TOP COMMANDANT (EDHREC — 2 dernières années)</h2>
-          <p class="text-xs text-slate-400">Les commandants les plus populaires affichés en français et ajoutables en un clic à votre deck actif.</p>
+    <!-- ONGLET 3 : DECK PRECON (Tous les decks préconstruits Magic) -->
+    <section id="tab-precons" class="hidden space-y-4">
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">📦 DECK PRECON — Decks Préconstruits Officiels</h2>
+            <p class="text-xs text-slate-400">Parcourez les précons avec leur <strong class="text-amber-200">Commandant</strong>, leur <strong class="text-amber-200">identité couleur</strong> et recherchez une carte précise incluse dans le deck (FR ou EN).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="preconTypeFilterSelect" class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-amber-300 font-semibold outline-none">
+              <option value="Commander Deck">Commander Précons (EDH)</option>
+              <option value="ALL">Tous les précons Magic</option>
+              <option value="Planeswalker Deck">Planeswalker Decks</option>
+              <option value="Challenger Deck">Challenger Decks</option>
+              <option value="Starter">Starter / Duel Decks</option>
+            </select>
+            <button type="button" id="reloadPreconsBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
+              ↻ Actualiser
+            </button>
+          </div>
         </div>
+
+        <!-- Recherche par nom/commandant + Recherche par carte contenue + Filtre couleurs -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-slate-800/80">
+          <div class="md:col-span-4">
+            <label for="preconSearchInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Nom du précon, commandant ou extension</label>
+            <input
+              id="preconSearchInput"
+              type="text"
+              placeholder="Ex : Veloci-ramp-tor, Pantlaza, Warhammer, MH3..."
+              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+            />
+          </div>
+          <div class="md:col-span-4">
+            <label for="preconCardSearchInput" class="text-[11px] font-semibold text-sky-300 block mb-1">🔍 Contient la carte (FR ou EN)</label>
+            <input
+              id="preconCardSearchInput"
+              type="text"
+              placeholder="Ex : anneau, sol ring, cyclonic, tour de commandement..."
+              class="w-full bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+            />
+          </div>
+          <div class="md:col-span-4">
+            <span class="text-[11px] font-semibold text-slate-300 block mb-1">Identité couleur du deck</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-precon-color="W" title="Blanc" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-amber-300 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="W" class="w-4 h-4" />
+              </button>
+              <button type="button" data-precon-color="U" title="Bleu" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-sky-300 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="U" class="w-4 h-4" />
+              </button>
+              <button type="button" data-precon-color="B" title="Noir" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-purple-400 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="B" class="w-4 h-4" />
+              </button>
+              <button type="button" data-precon-color="R" title="Rouge" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-rose-400 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="R" class="w-4 h-4" />
+              </button>
+              <button type="button" data-precon-color="G" title="Vert" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-emerald-400 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="G" class="w-4 h-4" />
+              </button>
+              <button type="button" data-precon-color="C" title="Incolore" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-slate-400 opacity-75 transition inline-flex items-center gap-1">
+                <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="C" class="w-4 h-4" />
+              </button>
+              <button type="button" id="clearPreconFiltersBtn" class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline">
+                Effacer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="preconsStatusBar" class="text-xs text-slate-400"></div>
+      </div>
+
+      <!-- Grille paginée des decks préconstruits -->
+      <div id="preconsListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+
+      <!-- Pagination de la liste des précons -->
+      <div id="preconsPaginationBar" class="hidden arcane-panel border border-slate-800/90 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
+        <span id="preconsPageSummary" class="text-slate-300 font-medium"></span>
         <div class="flex items-center gap-2">
-          <input
-            id="topCommanderFilterInput"
-            type="text"
-            placeholder="Filtrer par nom ou couleur (WUBRG)..."
-            class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
-          />
-          <button type="button" id="reloadTopCommandersBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
-            ↻ Actualiser
+          <button type="button" id="preconPrevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+            ← Préc.
+          </button>
+          <span id="preconPageIndicator" class="text-amber-300 font-bold">Page 1 / 1</span>
+          <button type="button" id="preconNextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+            Suiv. →
           </button>
         </div>
       </div>
 
-      <div id="topCommandersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+      <!-- Visionneuse complète du précon sélectionné + Import en 1 clic dans Mes decks -->
+      <div id="preconDetailWorkspace" class="hidden space-y-4">
+        <div id="preconDetailHeader" class="arcane-panel border border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3"></div>
+        <div id="preconDetailCardsContainer" class="space-y-4"></div>
+      </div>
     </section>
 
-    <!-- ONGLET 4 : LISTES & ACHATS -->
+    <!-- ONGLET 4 : SYNERGIES COMMANDANT (EDHREC) -->
+    <section id="tab-community-decks" class="hidden space-y-4">
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">💡 Synergies &amp; Améliorations par Commandant (EDHREC)</h2>
+            <p class="text-xs text-slate-400">Sélectionnez le deck cible à améliorer, choisissez votre Commandant en visuel, puis filtrez les synergies par catégorie et par page.</p>
+          </div>
+
+          <!-- Sélecteur Deck actif & Liste cible directement dans l'onglet -->
+          <div class="flex flex-wrap items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex items-center gap-1.5">
+              <label for="communityActiveDeckSelect" class="text-[11px] font-bold text-amber-400 shrink-0">Deck cible :</label>
+              <select id="communityActiveDeckSelect" class="bg-arcane-900 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1 text-xs font-semibold text-white outline-none max-w-[180px]"></select>
+            </div>
+            <button type="button" id="communityLoadDeckCmdBtn" title="Charger le commandant du deck sélectionné" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 transition">
+              👑 Commandant du deck
+            </button>
+            <div class="flex items-center gap-1.5">
+              <label for="communityTargetWishlistSelect" class="text-[11px] font-bold text-sky-300 shrink-0">Liste :</label>
+              <select id="communityTargetWishlistSelect" class="bg-arcane-900 border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1 text-xs font-semibold text-sky-200 outline-none max-w-[150px]"></select>
+            </div>
+          </div>
+        </div>
+
+        <form id="communityExploreForm" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5 pt-2 border-t border-slate-800/80">
+          <div class="flex-1">
+            <label for="communityCommanderInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Rechercher un Commandant (FR ou EN)</label>
+            <input
+              id="communityCommanderInput"
+              type="text"
+              placeholder="Ex : The Ur-Dragon, Atraxa, Urza, Krenko, Yuriko, Lathril..."
+              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+            />
+          </div>
+          <div class="w-full sm:w-44">
+            <label for="communityBudgetInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Prix max / carte (€)</label>
+            <input
+              id="communityBudgetInput"
+              type="number"
+              step="0.5"
+              min="0"
+              placeholder="Illimité"
+              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+            />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+            🔍 Chercher le commandant
+          </button>
+        </form>
+
+        <!-- Raccourcis rapides -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-slate-400 font-semibold mr-1">Exemples :</span>
+          <button type="button" data-quick-comm-cmd="The Ur-Dragon" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">L'Ur-Dragon</button>
+          <button type="button" data-quick-comm-cmd="Atraxa" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">Atraxa (choix multiple)</button>
+          <button type="button" data-quick-comm-cmd="Urza" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">Urza (choix multiple)</button>
+          <button type="button" data-quick-comm-cmd="Krenko" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">Krenko</button>
+          <button type="button" data-quick-comm-cmd="Yuriko" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">Yuriko</button>
+        </div>
+      </div>
+
+      <!-- Sélecteur visuel si plusieurs commandants correspondent au nom cherché -->
+      <div id="communityCommanderCandidatesBox" class="hidden arcane-panel border border-sky-500/40 rounded-2xl p-4 sm:p-5 space-y-3"></div>
+
+      <!-- Fiche du commandant sélectionné -->
+      <div id="communityCommanderHeader" class="hidden arcane-panel border border-amber-500/35 rounded-2xl p-4 sm:p-5"></div>
+
+      <!-- Boutons de catégorie (Toutes, Créatures, Artefacts...) & Pagination -->
+      <div id="communityCategoryControls" class="hidden arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div id="communityCategoryTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+          <span id="communityResultsSummary" class="text-slate-300 font-medium"></span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="commPrevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              ← Préc.
+            </button>
+            <span id="commPageIndicator" class="text-amber-300 font-bold">Page 1 / 1</span>
+            <button type="button" id="commNextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              Suiv. →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des cartes de synergie paginées -->
+      <div id="communityResultsContainer" class="space-y-4">
+        <div class="arcane-panel border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
+          Recherchez un Commandant ci-dessus (ou cliquez sur <strong class="text-amber-300">👑 Commandant du deck</strong>) pour filtrer ses meilleures synergies par catégorie et par page.
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 5 : LISTES & ACHATS -->
     <section id="tab-wishlists" class="hidden space-y-4">
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <div class="space-y-1">
@@ -794,6 +964,15 @@
     (function () {
       'use strict';
 
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       const STORAGE_KEY = 'palpadeck_multi_state_v4';
       const LEGACY_STORAGE_KEYS = ['palpadeck_multi_state_v3', 'palpadeck_multi_state_v2', 'palpadeck_multi_state_v1'];
 
@@ -903,27 +1082,19 @@
         'Terrains'
       ];
 
-      const EDHREC_TOP_COMMANDERS_2Y = [
-        { rank: 1, enName: 'The Ur-Dragon', colors: 'WUBRG', decks: '34 800+ decks' },
-        { rank: 2, enName: "Atraxa, Praetors' Voice", colors: 'WUBG', decks: '32 100+ decks' },
-        { rank: 3, enName: 'Yuriko, the Tiger\'s Shadow', colors: 'UB', decks: '29 400+ decks' },
-        { rank: 4, enName: 'Lathril, Blade of the Elves', colors: 'BG', decks: '27 900+ decks' },
-        { rank: 5, enName: 'Isshin, Two Heavens as One', colors: 'WBR', decks: '26 500+ decks' },
-        { rank: 6, enName: 'Krenko, Mob Boss', colors: 'R', decks: '25 800+ decks' },
-        { rank: 7, enName: 'Miirym, Sentinel Wyrm', colors: 'URG', decks: '25 200+ decks' },
-        { rank: 8, enName: 'Kenrith, the Returned King', colors: 'WUBRG', decks: '24 600+ decks' },
-        { rank: 9, enName: 'Edgar Markov', colors: 'WBR', decks: '24 100+ decks' },
-        { rank: 10, enName: 'Sauron, the Dark Lord', colors: 'UBR', decks: '23 400+ decks' },
-        { rank: 11, enName: 'Pantlaza, Sun-Favored', colors: 'WRG', decks: '22 700+ decks' },
-        { rank: 12, enName: 'Nekusar, the Mindrazer', colors: 'UBR', decks: '21 900+ decks' },
-        { rank: 13, enName: 'Jodah, the Unifier', colors: 'WUBRG', decks: '21 500+ decks' },
-        { rank: 14, enName: 'Kaalia of the Vast', colors: 'WBR', decks: '21 100+ decks' },
-        { rank: 15, enName: 'Teysa Karlov', colors: 'WB', decks: '20 400+ decks' },
-        { rank: 16, enName: 'Giada, Font of Hope', colors: 'W', decks: '19 800+ decks' },
-        { rank: 17, enName: 'Chatterfang, Squirrel General', colors: 'BG', decks: '19 300+ decks' },
-        { rank: 18, enName: 'Sisay, Weatherlight Captain', colors: 'WUBRG', decks: '18 900+ decks' },
-        { rank: 19, enName: 'Ulalek, Fused Atrocity', colors: 'WUBRG', decks: '18 400+ decks' },
-        { rank: 20, enName: 'Muldrotha, the Gravetide', colors: 'UBG', decks: '17 900+ decks' }
+      const FALLBACK_POPULAR_PRECONS = [
+        { code: 'VelociRampTor_LCC', name: 'Veloci-ramp-tor', releaseDate: '2023-11-17', type: 'Commander Deck', setCode: 'LCC', setName: 'Lost Caverns of Ixalan Commander' },
+        { code: 'EldraziUnbound_CMM', name: 'Eldrazi Unbound', releaseDate: '2023-08-04', type: 'Commander Deck', setCode: 'CMM', setName: 'Commander Masters' },
+        { code: 'EldraziIncursion_M3C', name: 'Eldrazi Incursion', releaseDate: '2024-06-14', type: 'Commander Deck', setCode: 'M3C', setName: 'Modern Horizons 3 Commander' },
+        { code: 'EndlessPunishment_DSC', name: 'Endless Punishment', releaseDate: '2024-09-27', type: 'Commander Deck', setCode: 'DSC', setName: 'Duskmourn: House of Horror Commander' },
+        { code: 'AnimatedArmy_BLC', name: 'Animated Army', releaseDate: '2024-08-02', type: 'Commander Deck', setCode: 'BLC', setName: 'Bloomburrow Commander' },
+        { code: 'SquirreledAway_BLC', name: 'Squirreled Away', releaseDate: '2024-08-02', type: 'Commander Deck', setCode: 'BLC', setName: 'Bloomburrow Commander' },
+        { code: 'ExplorersOfTheDeep_LCC', name: 'Explorers of the Deep', releaseDate: '2023-11-17', type: 'Commander Deck', setCode: 'LCC', setName: 'Lost Caverns of Ixalan Commander' },
+        { code: 'NecronDynasties_40K', name: 'Necron Dynasties', releaseDate: '2022-10-07', type: 'Commander Deck', setCode: '40K', setName: 'Warhammer 40,000 Commander' },
+        { code: 'RidersOfRohan_LTC', name: 'Riders of Rohan', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
+        { code: 'FoodAndFellowship_LTC', name: 'Food and Fellowship', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
+        { code: 'DraconicDissent_CLB', name: 'Draconic Dissent', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' },
+        { code: 'PartyTime_CLB', name: 'Party Time', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' }
       ];
 
       const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -998,6 +1169,9 @@
           scryfallId: card.scryfallId || card.id || '',
           oracle_id: card.oracle_id || '',
           lang: card.lang || 'fr',
+          set: card.set ? String(card.set).toLowerCase() : '',
+          setName: card.setName || card.set_name || '',
+          collectorNumber: card.collectorNumber || card.collector_number || '',
           name: card.name || displayName,
           displayName,
           qty: Math.max(1, Number(qty) || 1),
@@ -1040,15 +1214,6 @@
       function getCardmarketUrl(card) {
         const q = encodeURIComponent(card?.name || card?.displayName || '');
         return `https://www.cardmarket.com/fr/Magic/Products/Search?searchString=${q}`;
-      }
-
-      function escapeHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
       }
 
       const defaultDeck = createDefaultDeck('Mon Deck Commander', 'Commander');
@@ -1094,9 +1259,29 @@
         totalCards: 0,
         hasMore: false,
         searchResults: [],
-        topCommandersResolved: [],
-        topCommandersLoading: false,
-        topCommandersFilter: '',
+        preconsCatalog: [],
+        preconsCatalogLoading: false,
+        preconTypeFilter: 'Commander Deck',
+        preconSearchFilter: '',
+        preconCardSearchFilter: '',
+        preconSelectedColors: [],
+        preconIndexCache: {},
+        preconFrToEnNames: [],
+        preconFrResolveTimer: null,
+        preconIndexWorkerRunning: false,
+        preconPage: 1,
+        preconPageSize: 16,
+        selectedPreconMeta: null,
+        selectedPreconResolved: null,
+        selectedPreconLoading: false,
+        communityCommanderCandidates: [],
+        communityCommander: null,
+        communityBudget: '',
+        communityCategoryGroups: [],
+        communitySelectedCategory: 'ALL',
+        communityPage: 1,
+        communityPageSize: 24,
+        communityLoading: false,
         decks: [defaultDeck],
         activeDeckId: defaultDeck.id,
         dedicatedDeckId: defaultDeck.id,
@@ -1166,9 +1351,37 @@
         dom.dedicatedDeckHeader = document.getElementById('dedicatedDeckHeader');
         dom.dedicatedDeckContent = document.getElementById('dedicatedDeckContent');
 
-        dom.topCommanderFilterInput = document.getElementById('topCommanderFilterInput');
-        dom.reloadTopCommandersBtn = document.getElementById('reloadTopCommandersBtn');
-        dom.topCommandersGrid = document.getElementById('topCommandersGrid');
+        dom.preconTypeFilterSelect = document.getElementById('preconTypeFilterSelect');
+        dom.preconSearchInput = document.getElementById('preconSearchInput');
+        dom.preconCardSearchInput = document.getElementById('preconCardSearchInput');
+        dom.clearPreconFiltersBtn = document.getElementById('clearPreconFiltersBtn');
+        dom.reloadPreconsBtn = document.getElementById('reloadPreconsBtn');
+        dom.preconsStatusBar = document.getElementById('preconsStatusBar');
+        dom.preconsListGrid = document.getElementById('preconsListGrid');
+        dom.preconsPaginationBar = document.getElementById('preconsPaginationBar');
+        dom.preconsPageSummary = document.getElementById('preconsPageSummary');
+        dom.preconPrevPageBtn = document.getElementById('preconPrevPageBtn');
+        dom.preconPageIndicator = document.getElementById('preconPageIndicator');
+        dom.preconNextPageBtn = document.getElementById('preconNextPageBtn');
+        dom.preconDetailWorkspace = document.getElementById('preconDetailWorkspace');
+        dom.preconDetailHeader = document.getElementById('preconDetailHeader');
+        dom.preconDetailCardsContainer = document.getElementById('preconDetailCardsContainer');
+
+        dom.communityActiveDeckSelect = document.getElementById('communityActiveDeckSelect');
+        dom.communityLoadDeckCmdBtn = document.getElementById('communityLoadDeckCmdBtn');
+        dom.communityTargetWishlistSelect = document.getElementById('communityTargetWishlistSelect');
+        dom.communityExploreForm = document.getElementById('communityExploreForm');
+        dom.communityCommanderInput = document.getElementById('communityCommanderInput');
+        dom.communityBudgetInput = document.getElementById('communityBudgetInput');
+        dom.communityCommanderCandidatesBox = document.getElementById('communityCommanderCandidatesBox');
+        dom.communityCommanderHeader = document.getElementById('communityCommanderHeader');
+        dom.communityCategoryControls = document.getElementById('communityCategoryControls');
+        dom.communityCategoryTabs = document.getElementById('communityCategoryTabs');
+        dom.communityResultsSummary = document.getElementById('communityResultsSummary');
+        dom.commPrevPageBtn = document.getElementById('commPrevPageBtn');
+        dom.commPageIndicator = document.getElementById('commPageIndicator');
+        dom.commNextPageBtn = document.getElementById('commNextPageBtn');
+        dom.communityResultsContainer = document.getElementById('communityResultsContainer');
 
         dom.wishlistSelect = document.getElementById('wishlistSelect');
         dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
@@ -1906,6 +2119,15 @@
         targetCard.scryfallId = printingCard.id || targetCard.scryfallId;
         targetCard.oracle_id = printingCard.oracle_id || targetCard.oracle_id;
         targetCard.lang = printingCard.lang || targetCard.lang;
+        if (printingCard.set) {
+          targetCard.set = String(printingCard.set).toLowerCase();
+        }
+        if (printingCard.set_name) {
+          targetCard.setName = printingCard.set_name;
+        }
+        if (printingCard.collector_number) {
+          targetCard.collectorNumber = String(printingCard.collector_number);
+        }
         if (nextImg && !String(nextImg).includes('placehold.co')) {
           targetCard.imageUrl = nextImg;
         }
@@ -1920,21 +2142,26 @@
         }
       }
 
-      function applyPrintingFromPicker(deck, targetSpec, printingCard) {
-        if (!deck || !targetSpec || !printingCard) return;
-        if (targetSpec.kind === 'commander_main' && deck.commander) {
-          applyArtPrintingToCard(deck.commander, printingCard);
-        } else if (targetSpec.kind === 'commander_partner' && deck.partnerCommander) {
-          applyArtPrintingToCard(deck.partnerCommander, printingCard);
+      function applyPrintingFromPicker(containerObj, targetSpec, printingCard) {
+        if (!containerObj || !targetSpec || !printingCard) return;
+        if (targetSpec.kind === 'commander_main' && containerObj.commander) {
+          applyArtPrintingToCard(containerObj.commander, printingCard);
+        } else if (targetSpec.kind === 'commander_partner' && containerObj.partnerCommander) {
+          applyArtPrintingToCard(containerObj.partnerCommander, printingCard);
         } else if (targetSpec.kind === 'card' && targetSpec.cardId) {
-          const found = (deck.cards || []).find((c) => String(c.id) === String(targetSpec.cardId));
+          const found = (containerObj.cards || []).find((c) => String(c.id) === String(targetSpec.cardId));
+          if (found) applyArtPrintingToCard(found, printingCard);
+        } else if (targetSpec.kind === 'wishlist_card' && targetSpec.cardId) {
+          const found = (containerObj.cards || []).find((c) => String(c.id) === String(targetSpec.cardId));
           if (found) applyArtPrintingToCard(found, printingCard);
         }
-        deck.updatedAt = Date.now();
+        if (targetSpec.kind !== 'wishlist_card') {
+          containerObj.updatedAt = Date.now();
+        }
         saveState();
         renderAll();
         if (dom.cardArtPickerModal) dom.cardArtPickerModal.classList.add('hidden');
-        const setLabel = printingCard.set ? ` (${String(printingCard.set).toUpperCase()})` : '';
+        const setLabel = printingCard.set ? ` (${String(printingCard.set).toUpperCase()}${printingCard.collector_number ? ' #' + printingCard.collector_number : ''})` : '';
         showToast(`🎨 Illustration mise à jour${setLabel}`, 'success');
       }
 
@@ -2156,11 +2383,12 @@
         return prioritized;
       }
 
-      async function openCardArtPickerModal(deck, cardObj, targetSpec) {
-        if (!dom.cardArtPickerModal || !dom.artPickerGrid || !deck || !cardObj) return;
+      async function openCardArtPickerModal(containerObj, cardObj, targetSpec) {
+        if (!dom.cardArtPickerModal || !dom.artPickerGrid || !containerObj || !cardObj) return;
         const title = cardObj.displayName || cardObj.name || 'Carte';
+        const contextLabel = targetSpec?.kind === 'wishlist_card' ? 'Liste' : 'Deck';
         if (dom.artPickerModalTitle) dom.artPickerModalTitle.textContent = `🎨 Illustrations — ${title}`;
-        if (dom.artPickerModalSubtitle) dom.artPickerModalSubtitle.textContent = `Deck : « ${deck.name} » • Versions FR prioritaires dès qu'elles existent.`;
+        if (dom.artPickerModalSubtitle) dom.artPickerModalSubtitle.textContent = `${contextLabel} : « ${containerObj.name} » • Versions FR prioritaires dès qu'elles existent.`;
         if (dom.artPickerStatusBar) dom.artPickerStatusBar.textContent = 'Chargement de toutes les illustrations disponibles sur Scryfall...';
         dom.artPickerGrid.innerHTML = `
           <div class="col-span-full text-center py-10 text-xs sm:text-sm text-amber-300">
@@ -2170,9 +2398,8 @@
         dom.cardArtPickerModal.classList.remove('hidden');
 
         const printings = await fetchAllPrintingsForCardArt(cardObj);
-        const frCount = printings.filter((p) => p.lang === 'fr').length;
         if (dom.artPickerStatusBar) {
-          dom.artPickerStatusBar.textContent = `${printings.length} illustration(s) disponible(s) dont ${frCount} en français`;
+          dom.artPickerStatusBar.textContent = `${printings.length} illustration(s) / édition(s) disponible(s)`;
         }
 
         if (printings.length === 0) {
@@ -2228,7 +2455,7 @@
         dom.artPickerGrid.querySelectorAll('[data-pick-art-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const p = printings[Number(btn.getAttribute('data-pick-art-idx'))];
-            if (p) applyPrintingFromPicker(deck, targetSpec, p);
+            if (p) applyPrintingFromPicker(containerObj, targetSpec, p);
           });
         });
       }
@@ -2900,6 +3127,9 @@
               <button type="button" id="modalAddToMaybeBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 border border-violet-400/40">
                 + Amélioration deck
               </button>
+              <button type="button" id="modalOpenSynergiesBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40">
+                💡 Synergies EDHREC
+              </button>
               <a href="${escapeHtml(getCardmarketUrl(card))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40">
                 Voir sur Cardmarket
               </a>
@@ -2929,6 +3159,14 @@
           maybeBtn.addEventListener('click', () => {
             addCardToMaybeboard(card);
             dom.cardDetailModal.classList.add('hidden');
+          });
+        }
+
+        const synBtn = document.getElementById('modalOpenSynergiesBtn');
+        if (synBtn) {
+          synBtn.addEventListener('click', () => {
+            dom.cardDetailModal.classList.add('hidden');
+            openSynergiesForCard(card);
           });
         }
 
@@ -3107,13 +3345,13 @@
           if (deck.commander || deck.partnerCommander) {
             const cmd1Html = deck.commander ? `
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" data-sidebar-open-cmd="main" class="flex items-center gap-2.5 min-w-0 text-left group">
                   <img src="${escapeHtml(deck.commander.imageUrl)}" alt="${escapeHtml(deck.commander.displayName)}" class="w-10 h-14 object-cover rounded-lg border border-amber-400/50 shrink-0" />
                   <div class="min-w-0">
                     <p class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">👑 Commandant 1</p>
-                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(deck.commander.displayName)}</p>
+                    <p class="text-xs sm:text-sm font-bold text-white group-hover:text-amber-300 truncate">${escapeHtml(deck.commander.displayName)}</p>
                   </div>
-                </div>
+                </button>
                 <button type="button" data-clear-cmd-slot="main" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0">
                   Retirer
                 </button>
@@ -3126,13 +3364,13 @@
 
             const cmd2Html = deck.partnerCommander ? `
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" data-sidebar-open-cmd="partner" class="flex items-center gap-2.5 min-w-0 text-left group">
                   <img src="${escapeHtml(deck.partnerCommander.imageUrl)}" alt="${escapeHtml(deck.partnerCommander.displayName)}" class="w-10 h-14 object-cover rounded-lg border border-amber-300/60 shrink-0" />
                   <div class="min-w-0">
                     <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">👑 2e Commandant / Partenaire</p>
-                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(deck.partnerCommander.displayName)}</p>
+                    <p class="text-xs sm:text-sm font-bold text-white group-hover:text-amber-300 truncate">${escapeHtml(deck.partnerCommander.displayName)}</p>
                   </div>
-                </div>
+                </button>
                 <button type="button" data-clear-cmd-slot="partner" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0">
                   Retirer
                 </button>
@@ -3143,6 +3381,13 @@
             dom.builderCommanderBox.innerHTML = `${cmd1Html}${cmd2Html}`;
             dom.builderCommanderBox.querySelectorAll('[data-clear-cmd-slot]').forEach((btn) => {
               btn.addEventListener('click', () => clearDeckCommanderSlot(deck, btn.getAttribute('data-clear-cmd-slot') || 'main'));
+            });
+            dom.builderCommanderBox.querySelectorAll('[data-sidebar-open-cmd]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const slot = btn.getAttribute('data-sidebar-open-cmd');
+                const cardObj = slot === 'partner' ? deck.partnerCommander : deck.commander;
+                if (cardObj) openCardDetailModal(cardObj);
+              });
             });
           } else {
             dom.builderCommanderBox.className = 'flex items-center justify-between gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5';
@@ -3187,7 +3432,7 @@
               <div class="space-y-1 max-h-28 overflow-y-auto pr-1">
                 ${maybeList.map((mc) => `
                   <div class="flex items-center justify-between gap-1.5 bg-arcane-900/90 border border-slate-800 rounded-lg px-2 py-1 text-[11px]">
-                    <span class="truncate text-slate-200">${mc.qty}x ${escapeHtml(mc.displayName)}</span>
+                    <button type="button" data-sidebar-maybe-open="${escapeHtml(mc.id)}" class="truncate text-left text-slate-200 hover:text-amber-300 flex-1">${mc.qty}x ${escapeHtml(mc.displayName)}</button>
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" data-maybe-to-deck="${escapeHtml(mc.id)}" class="px-1.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[10px]">+ Deck</button>
                       <button type="button" data-maybe-del="${escapeHtml(mc.id)}" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px]">✕</button>
@@ -3197,6 +3442,13 @@
               </div>
             `}
           `;
+          dom.builderMaybeboardBox.querySelectorAll('[data-sidebar-maybe-open]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cid = btn.getAttribute('data-sidebar-maybe-open');
+              const found = maybeList.find((c) => String(c.id) === String(cid));
+              if (found) openCardDetailModal(found);
+            });
+          });
           dom.builderMaybeboardBox.querySelectorAll('[data-maybe-to-deck]').forEach((btn) => {
             btn.addEventListener('click', () => moveMaybeboardCardToMain(deck, btn.getAttribute('data-maybe-to-deck')));
           });
@@ -3510,8 +3762,8 @@
             <button type="button" id="exportDeckEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
               📤 Exporter TXT (EN)
             </button>
-            <button type="button" id="openTopFromDeckBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 transition">
-              👑 TOP COMMANDANT
+            <button type="button" id="openPreconsFromDeckBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 transition">
+              📦 DECK PRECON
             </button>
             <button type="button" id="openDeckInBuilderBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
               + Ajouter des cartes (Atelier)
@@ -3536,9 +3788,9 @@
           });
         }
 
-        const topBtn = document.getElementById('openTopFromDeckBtn');
-        if (topBtn) {
-          topBtn.addEventListener('click', () => switchMainTab('top-commanders'));
+        const preconBtn = document.getElementById('openPreconsFromDeckBtn');
+        if (preconBtn) {
+          preconBtn.addEventListener('click', () => switchMainTab('precons'));
         }
 
         const openBuilderBtn = document.getElementById('openDeckInBuilderBtn');
@@ -3743,6 +3995,7 @@
                   <div class="bg-arcane-950/95 border border-violet-500/30 rounded-xl p-2 flex flex-col justify-between gap-2">
                     <button
                       type="button"
+                      data-ded-maybe-open-id="${escapeHtml(mc.id)}"
                       data-hover-img="${escapeHtml(mc.imageUrl)}"
                       data-hover-title="${escapeHtml(mc.displayName)}"
                       data-hover-price="${escapeHtml(formatEurPrice(mc))}"
@@ -3878,6 +4131,14 @@
           });
         });
 
+        dom.dedicatedDeckContent.querySelectorAll('[data-ded-maybe-open-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.getAttribute('data-ded-maybe-open-id');
+            const found = (current.maybeboard || []).find((c) => String(c.id) === String(cid));
+            if (found) openCardDetailModal(found);
+          });
+        });
+
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-maybe-to-main]').forEach((btn) => {
           btn.addEventListener('click', () => moveMaybeboardCardToMain(current, btn.getAttribute('data-ded-maybe-to-main')));
         });
@@ -3901,161 +4162,1687 @@
         bindHoverPreview(dom.dedicatedDeckContent);
       }
 
-      async function resolveTopCommandersFrench(forceRefresh = false) {
-        if (state.topCommandersLoading) return;
-        if (!forceRefresh && state.topCommandersResolved.length === EDHREC_TOP_COMMANDERS_2Y.length) {
-          renderTopCommandersTab();
-          return;
+      const MANA_COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
+
+      function renderManaIdentityIcons(colorsArr, sizeClass = 'w-4 h-4') {
+        const raw = Array.isArray(colorsArr) ? colorsArr : [];
+        const norm = MANA_COLOR_ORDER.filter((c) => raw.includes(c));
+        const finalList = norm.length > 0 ? norm : (raw.includes('C') || raw.length === 0 ? ['C'] : []);
+        return finalList
+          .map((sym) => `<img src="https://svgs.scryfall.io/card-symbols/${sym}.svg" alt="${sym}" title="${sym}" class="${sizeClass} inline-block shrink-0" />`)
+          .join('');
+      }
+
+      function normalizePreconCardSearchStr(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+
+      async function fetchMtgjsonDeckJsonWithMirrors(fileName) {
+        const cleanFile = encodeURIComponent(String(fileName || '').trim());
+        if (!cleanFile) return null;
+
+        const candidateUrls = [
+          `https://mtgjson.com/api/v5/decks/${cleanFile}.json`,
+          `https://raw.githubusercontent.com/mtgjson/mtgjson-website/main/public/api/v5/decks/${cleanFile}.json`
+        ];
+
+        for (const u of candidateUrls) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7500);
+            const res = await fetch(u, { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+              const payload = await res.json();
+              if (payload && (payload.data || payload.mainBoard || payload.commander)) {
+                return payload.data || payload;
+              }
+            }
+          } catch (e) {
+            // Miroir suivant
+          }
         }
 
-        state.topCommandersLoading = true;
-        if (dom.topCommandersGrid) {
-          dom.topCommandersGrid.innerHTML = `
-            <div class="col-span-full text-center py-12 text-xs sm:text-sm text-amber-300">
-              Résolution des commandants EDHREC (2 dernières années) en français sur Scryfall...
-            </div>
-          `;
+        const viaProxy = await fetchJsonViaCorsFallback(`https://mtgjson.com/api/v5/decks/${cleanFile}.json`);
+        if (viaProxy && (viaProxy.data || viaProxy.mainBoard || viaProxy.commander)) {
+          return viaProxy.data || viaProxy;
         }
+        return null;
+      }
 
-        const resolvedList = [];
+      const preconCmdBatchQueue = [];
+      let preconCmdBatchTimer = null;
+      let preconCmdBatchRunning = false;
+
+      function schedulePreconCommandersResolution(preconMeta) {
+        if (!preconMeta || !preconMeta.fileName) return;
+        const entry = state.preconIndexCache[preconMeta.fileName];
+        if (!entry || entry.cmdResolved || entry.cmdQueued) return;
+        entry.cmdQueued = true;
+        preconCmdBatchQueue.push(preconMeta.fileName);
+
+        clearTimeout(preconCmdBatchTimer);
+        preconCmdBatchTimer = setTimeout(() => {
+          flushPreconCommandersBatchQueue();
+        }, 140);
+      }
+
+      async function flushPreconCommandersBatchQueue() {
+        if (preconCmdBatchRunning || preconCmdBatchQueue.length === 0) return;
+        preconCmdBatchRunning = true;
+
         try {
-          for (let i = 0; i < EDHREC_TOP_COMMANDERS_2Y.length; i += 5) {
-            const batch = EDHREC_TOP_COMMANDERS_2Y.slice(i, i + 5);
-            const batchResults = await Promise.all(
-              batch.map(async (entry) => {
-                let cardData = null;
-                try {
-                  const namedRes = await fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(entry.enName)}`);
-                  if (namedRes.ok) {
-                    const enCard = await namedRes.json();
-                    if (enCard?.oracle_id) {
-                      const frRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${enCard.oracle_id} lang:fr`)}&unique=cards`);
-                      if (frRes.ok) {
-                        const frData = await frRes.json();
-                        if (Array.isArray(frData.data) && frData.data.length > 0) {
-                          const frCard = frData.data[0];
-                          cardData = {
-                            ...frCard,
-                            prices: frCard.prices?.eur ? frCard.prices : enCard.prices
-                          };
-                        }
+          while (preconCmdBatchQueue.length > 0) {
+            const batchFileNames = preconCmdBatchQueue.splice(0, 20);
+            const entriesToResolve = batchFileNames
+              .map((fn) => state.preconIndexCache[fn])
+              .filter((e) => e && !e.cmdResolved);
+
+            if (entriesToResolve.length === 0) continue;
+
+            const identifiers = [];
+            const seenKeys = new Set();
+
+            entriesToResolve.forEach((entry) => {
+              const firstCmdName = (entry.commanderEnNames[0] || '').split('//')[0].trim();
+              const firstCmdId = entry.commanderScryfallId || '';
+              if (firstCmdId) {
+                const k = `id:${firstCmdId}`;
+                if (!seenKeys.has(k)) {
+                  seenKeys.add(k);
+                  identifiers.push({ id: firstCmdId });
+                }
+              } else if (firstCmdName) {
+                const k = `name:${firstCmdName.toLowerCase()}`;
+                if (!seenKeys.has(k)) {
+                  seenKeys.add(k);
+                  identifiers.push({ name: firstCmdName });
+                }
+              }
+            });
+
+            if (identifiers.length > 0) {
+              try {
+                const scryRes = await fetch('https://api.scryfall.com/cards/collection', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ identifiers })
+                });
+                if (scryRes.ok) {
+                  const scryPayload = await scryRes.json();
+                  const foundCards = Array.isArray(scryPayload.data) ? scryPayload.data : [];
+                  const frCards = await prioritizeFrenchPrintings(foundCards);
+
+                  const byId = new Map();
+                  const byLowName = new Map();
+                  frCards.forEach((c) => {
+                    if (c.id) byId.set(String(c.id).toLowerCase(), c);
+                    const enLow = String(c.name || '').split('//')[0].trim().toLowerCase();
+                    if (enLow) byLowName.set(enLow, c);
+                  });
+
+                  entriesToResolve.forEach((entry) => {
+                    const firstCmdName = (entry.commanderEnNames[0] || '').split('//')[0].trim().toLowerCase();
+                    const firstCmdId = String(entry.commanderScryfallId || '').toLowerCase();
+                    const matched = (firstCmdId && byId.get(firstCmdId)) || (firstCmdName && byLowName.get(firstCmdName)) || null;
+                    if (matched) {
+                      entry.commanderImageUrl = extractCardImage(matched);
+                      if (matched.printed_name) {
+                        entry.commanderFrNames[0] = matched.printed_name;
+                      }
+                      if (Array.isArray(matched.color_identity) && matched.color_identity.length > 0) {
+                        entry.colorIdentity = MANA_COLOR_ORDER.filter((col) => matched.color_identity.includes(col));
                       }
                     }
-                    if (!cardData) cardData = enCard;
-                  }
-                } catch (e) {
-                  // Ignore
+                    entry.cmdResolved = true;
+                  });
                 }
+              } catch (e) {
+                entriesToResolve.forEach((entry) => { entry.cmdResolved = true; });
+              }
+            } else {
+              entriesToResolve.forEach((entry) => { entry.cmdResolved = true; });
+            }
 
-                return {
-                  ...entry,
-                  card: cardData,
-                  displayName: cardData?.printed_name || cardData?.name || entry.enName,
-                  imageUrl: cardData ? extractCardImage(cardData) : 'https://placehold.co/244x340/131929/fbbf24?text=Commandant',
-                  eurPrice: cardData?.prices?.eur
-                    ? parseFloat(cardData.prices.eur)
-                    : (cardData?.prices?.usd ? parseFloat(cardData.prices.usd) * 0.92 : null)
-                };
-              })
-            );
-            resolvedList.push(...batchResults);
+            if (state.activeTab === 'precons') {
+              renderPreconsTab();
+            }
+            if (preconCmdBatchQueue.length > 0) await sleepMs(120);
           }
-
-          state.topCommandersResolved = resolvedList;
         } finally {
-          state.topCommandersLoading = false;
-          renderTopCommandersTab();
+          preconCmdBatchRunning = false;
         }
       }
 
-      function renderTopCommandersTab() {
-        if (!dom.topCommandersGrid) return;
-        const list = state.topCommandersResolved.length > 0
-          ? state.topCommandersResolved
-          : EDHREC_TOP_COMMANDERS_2Y.map((e) => ({
-              ...e,
-              card: null,
-              displayName: e.enName,
-              imageUrl: 'https://placehold.co/244x340/131929/fbbf24?text=Chargement...',
-              eurPrice: null
-            }));
+      async function hydratePreconSummaryFromMtgjson(preconMeta) {
+        if (!preconMeta || !preconMeta.fileName) return null;
+        if (state.preconIndexCache[preconMeta.fileName]) {
+          schedulePreconCommandersResolution(preconMeta);
+          return state.preconIndexCache[preconMeta.fileName];
+        }
+        try {
+          const d = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName);
+          if (!d) return null;
+          let cmds = Array.isArray(d.commander) ? d.commander : [];
+          if (cmds.length === 0 && Array.isArray(d.displayCommander) && d.displayCommander.length > 0) {
+            cmds = d.displayCommander;
+          }
+          const main = Array.isArray(d.mainBoard) ? d.mainBoard : [];
+          const side = Array.isArray(d.sideBoard) ? d.sideBoard : [];
 
-        const filter = (state.topCommandersFilter || '').toLowerCase().trim();
-        const filtered = list.filter((item) => {
-          if (!filter) return true;
-          return item.displayName.toLowerCase().includes(filter) ||
-            item.enName.toLowerCase().includes(filter) ||
-            item.colors.toLowerCase().includes(filter);
-        });
+          if (cmds.length === 0 && String(preconMeta.type || '').toLowerCase().includes('commander')) {
+            const foilLegendary = main.find((c) => {
+              const t = String(c?.type || '').toLowerCase();
+              return (t.includes('legendary') && (t.includes('creature') || t.includes('planeswalker'))) && (c?.isFoil || c?.isEtched);
+            }) || main.find((c) => {
+              const t = String(c?.type || '').toLowerCase();
+              return t.includes('legendary') && t.includes('creature');
+            });
+            if (foilLegendary) cmds = [foilLegendary];
+          }
 
-        dom.topCommandersGrid.innerHTML = filtered.map((item, idx) => {
-          const priceStr = typeof item.eurPrice === 'number' && !Number.isNaN(item.eurPrice) ? `${item.eurPrice.toFixed(2)} €` : '';
-          const cmUrl = getCardmarketUrl({ name: item.enName });
-          return `
-            <div class="arcane-panel border border-slate-800/90 hover:border-amber-400/60 rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold">#${item.rank}</span>
-                <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(item.decks)}</span>
-              </div>
+          const cmdNamesEn = cmds.map((c) => String(c.name || '').trim()).filter(Boolean);
+          const firstCmdId = cmds[0]?.identifiers?.scryfallId || '';
+          const colorSet = new Set();
+          cmds.forEach((c) => {
+            if (Array.isArray(c.colorIdentity)) c.colorIdentity.forEach((col) => colorSet.add(col));
+          });
+          if (colorSet.size === 0) {
+            main.forEach((c) => {
+              if (Array.isArray(c.colorIdentity)) c.colorIdentity.forEach((col) => colorSet.add(col));
+            });
+          }
 
-              <button
-                type="button"
-                data-top-preview-idx="${idx}"
-                data-hover-img="${escapeHtml(item.imageUrl)}"
-                data-hover-title="${escapeHtml(item.displayName)}"
-                data-hover-price="${escapeHtml(priceStr)}"
-                class="block w-full rounded-xl overflow-hidden bg-arcane-900"
-              >
-                <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.displayName)}" loading="lazy" class="w-full h-auto block" />
-              </button>
+          const orderedColors = MANA_COLOR_ORDER.filter((c) => colorSet.has(c));
+          const finalColors = orderedColors.length > 0 ? orderedColors : ['C'];
 
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-1 text-xs">
-                  <span class="font-bold text-white truncate">${escapeHtml(item.displayName)}</span>
-                  <span class="font-bold text-emerald-300 shrink-0">${escapeHtml(priceStr)}</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-top-set-cmd-idx="${idx}" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-                    👑 Commandant
-                  </button>
-                  <button type="button" data-top-add-deck-idx="${idx}" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-                    + Deck
-                  </button>
-                  <a href="${escapeHtml(cmUrl)}" target="_blank" rel="noopener noreferrer" title="Cardmarket" class="py-1.5 px-2 rounded-lg text-[10px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
-                    CM
-                  </a>
-                </div>
-              </div>
+          const cardEntries = [];
+          const seenLow = new Set();
+          [...cmds, ...main, ...side].forEach((c) => {
+            const en = String(c?.name || '').trim();
+            if (!en) return;
+            const low = normalizePreconCardSearchStr(en);
+            if (!seenLow.has(low)) {
+              seenLow.add(low);
+              cardEntries.push({ en, low });
+            }
+          });
+
+          const entry = {
+            loaded: true,
+            commanderEnNames: cmdNamesEn,
+            commanderFrNames: [...cmdNamesEn],
+            commanderScryfallId: firstCmdId,
+            commanderImageUrl: '',
+            colorIdentity: finalColors,
+            cards: cardEntries,
+            cmdResolved: cmdNamesEn.length === 0,
+            cmdQueued: false
+          };
+
+          state.preconIndexCache[preconMeta.fileName] = entry;
+          schedulePreconCommandersResolution(preconMeta);
+          return entry;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function ensurePreconsIndexedForFilter(itemsToIndex) {
+        if (state.preconIndexWorkerRunning) return;
+        const missing = (itemsToIndex || []).filter((p) => !state.preconIndexCache[p.fileName]);
+        if (missing.length === 0) return;
+
+        state.preconIndexWorkerRunning = true;
+        try {
+          for (let i = 0; i < missing.length; i += 6) {
+            if (state.activeTab !== 'precons') break;
+            const batch = missing.slice(i, i + 6);
+            await Promise.all(batch.map((p) => hydratePreconSummaryFromMtgjson(p)));
+            if (dom.preconsStatusBar) {
+              const indexedCount = Object.keys(state.preconIndexCache).length;
+              const totalCount = state.preconsCatalog.length;
+              dom.preconsStatusBar.innerHTML = `Indexation des commandants, couleurs &amp; cartes des précons : <strong class="text-amber-300">${Math.min(indexedCount, totalCount)} / ${totalCount}</strong>...`;
+            }
+            renderPreconsTab();
+            await sleepMs(70);
+          }
+        } finally {
+          state.preconIndexWorkerRunning = false;
+          renderPreconsTab();
+        }
+      }
+
+      async function resolveFrenchCardQueryForPrecons(rawQuery) {
+        const clean = String(rawQuery || '').trim();
+        if (clean.length < 3) {
+          state.preconFrToEnNames = [];
+          renderPreconsTab();
+          return;
+        }
+        try {
+          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`"${clean}"`)}&unique=cards&order=edhrec&page=1`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const cards = Array.isArray(data.data) ? data.data.slice(0, 35) : [];
+            const enNames = cards
+              .map((c) => normalizePreconCardSearchStr(String(c.name || '').split('//')[0]))
+              .filter(Boolean);
+            state.preconFrToEnNames = [...new Set(enNames)];
+            renderPreconsTab();
+          }
+        } catch (e) {
+          // Repli sur correspondance directe
+        }
+      }
+
+      async function loadPreconsCatalog(forceRefresh = false) {
+        if (state.preconsCatalogLoading) return;
+        if (!forceRefresh && state.preconsCatalog.length > 0) {
+          renderPreconsTab();
+          return;
+        }
+
+        state.preconsCatalogLoading = true;
+        if (dom.preconsStatusBar) {
+          dom.preconsStatusBar.textContent = 'Chargement du catalogue complet des decks préconstruits Magic (MTGJSON)...';
+        }
+        if (dom.preconsListGrid) {
+          dom.preconsListGrid.innerHTML = `
+            <div class="col-span-full text-center py-12 text-xs sm:text-sm text-amber-300">
+              Chargement des decks préconstruits officiels Magic...
             </div>
           `;
-        }).join('');
+        }
 
-        dom.topCommandersGrid.querySelectorAll('[data-top-preview-idx]').forEach((btn) => {
+        try {
+          const res = await fetch('https://mtgjson.com/api/v5/DeckList.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const payload = await res.json();
+          const rawList = Array.isArray(payload?.data) ? payload.data : [];
+
+          const mapped = rawList
+            .filter((d) => d && d.fileName && d.name)
+            .map((d) => {
+              const setCode = String(d.code || '').toUpperCase();
+              const frSet = FRENCH_SET_NAMES[String(d.code || '').toLowerCase()] || d.setName || setCode;
+              return {
+                fileName: String(d.fileName),
+                name: String(d.name),
+                releaseDate: String(d.releaseDate || ''),
+                type: String(d.type || 'Precon'),
+                setCode,
+                setName: frSet
+              };
+            })
+            .sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''));
+
+          state.preconsCatalog = mapped.length > 0 ? mapped : FALLBACK_POPULAR_PRECONS.map((p) => ({
+            fileName: p.code,
+            name: p.name,
+            releaseDate: p.releaseDate,
+            type: p.type,
+            setCode: p.setCode,
+            setName: FRENCH_SET_NAMES[p.setCode.toLowerCase()] || p.setName
+          }));
+        } catch (err) {
+          state.preconsCatalog = FALLBACK_POPULAR_PRECONS.map((p) => ({
+            fileName: p.code,
+            name: p.name,
+            releaseDate: p.releaseDate,
+            type: p.type,
+            setCode: p.setCode,
+            setName: FRENCH_SET_NAMES[p.setCode.toLowerCase()] || p.setName
+          }));
+        } finally {
+          state.preconsCatalogLoading = false;
+          state.preconPage = 1;
+          renderPreconsTab();
+        }
+      }
+
+      async function selectAndResolvePrecon(preconMeta) {
+        if (!preconMeta || state.selectedPreconLoading) return;
+        state.selectedPreconMeta = preconMeta;
+        state.selectedPreconResolved = null;
+        state.selectedPreconLoading = true;
+
+        if (dom.preconDetailWorkspace) dom.preconDetailWorkspace.classList.remove('hidden');
+        if (dom.preconDetailHeader) {
+          dom.preconDetailHeader.innerHTML = `
+            <div class="space-y-1">
+              <h3 class="font-magic text-base sm:text-lg font-bold text-amber-300">📦 ${escapeHtml(preconMeta.name)}</h3>
+              <p class="text-xs text-slate-300">Téléchargement de la decklist et résolution des visuels en français sur Scryfall...</p>
+            </div>
+          `;
+        }
+        if (dom.preconDetailCardsContainer) {
+          dom.preconDetailCardsContainer.innerHTML = `
+            <div class="arcane-panel border border-slate-800 rounded-2xl p-10 text-center text-xs sm:text-sm text-amber-300">
+              Chargement des cartes du précon « ${escapeHtml(preconMeta.name)} »...
+            </div>
+          `;
+        }
+        if (dom.preconDetailWorkspace) {
+          dom.preconDetailWorkspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        try {
+          const deckData = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName);
+          if (!deckData) throw new Error('Données MTGJSON introuvables pour ' + preconMeta.fileName);
+
+          let rawCommanders = Array.isArray(deckData.commander) ? deckData.commander : [];
+          if (rawCommanders.length === 0 && Array.isArray(deckData.displayCommander) && deckData.displayCommander.length > 0) {
+            rawCommanders = deckData.displayCommander;
+          }
+          const rawMainBoard = Array.isArray(deckData.mainBoard) ? deckData.mainBoard : [];
+          const rawSideBoard = Array.isArray(deckData.sideBoard) ? deckData.sideBoard : [];
+
+          if (rawCommanders.length === 0 && String(preconMeta.type || '').toLowerCase().includes('commander')) {
+            const foilCmdIdx = rawMainBoard.findIndex((c) => {
+              const t = String(c?.type || '').toLowerCase();
+              return t.includes('legendary') && (t.includes('creature') || t.includes('planeswalker')) && (c?.isFoil || c?.isEtched);
+            });
+            if (foilCmdIdx !== -1) {
+              rawCommanders = [rawMainBoard[foilCmdIdx]];
+              rawMainBoard.splice(foilCmdIdx, 1);
+            }
+          }
+
+          const normalizeMatchKey = (rawStr) => String(rawStr || '')
+            .toLowerCase()
+            .replace(/[\u2018\u2019`´]/g, "'")
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const allItems = [
+            ...rawCommanders.map((c) => ({
+              section: 'commander',
+              name: String(c?.name || '').trim(),
+              scryfallId: c?.identifiers?.scryfallId || '',
+              count: Number(c?.count) || 1
+            })),
+            ...rawMainBoard.map((c) => ({
+              section: 'main',
+              name: String(c?.name || '').trim(),
+              scryfallId: c?.identifiers?.scryfallId || '',
+              count: Number(c?.count) || 1
+            })),
+            ...rawSideBoard.map((c) => ({
+              section: 'maybeboard',
+              name: String(c?.name || '').trim(),
+              scryfallId: c?.identifiers?.scryfallId || '',
+              count: Number(c?.count) || 1
+            }))
+          ].filter((item) => item.name);
+
+          const scryfallById = new Map();
+          const scryfallByLowName = new Map();
+
+          const registerResolvedCard = (card, origNameHint = '') => {
+            if (!card) return;
+            if (card.id) scryfallById.set(String(card.id).toLowerCase(), card);
+            const enFull = normalizeMatchKey(card.name);
+            const enFront = normalizeMatchKey(String(card.name || '').split('//')[0]);
+            const frFull = normalizeMatchKey(card.printed_name);
+            const frFront = normalizeMatchKey(String(card.printed_name || '').split('//')[0]);
+            if (enFull) scryfallByLowName.set(enFull, card);
+            if (enFront) scryfallByLowName.set(enFront, card);
+            if (frFull) scryfallByLowName.set(frFull, card);
+            if (frFront) scryfallByLowName.set(frFront, card);
+            if (origNameHint) {
+              const hintLow = normalizeMatchKey(origNameHint);
+              const hintFront = normalizeMatchKey(origNameHint.split('//')[0]);
+              if (hintLow) scryfallByLowName.set(hintLow, card);
+              if (hintFront) scryfallByLowName.set(hintFront, card);
+            }
+          };
+
+          const uniqueEntries = [];
+          const seenEntryKeys = new Set();
+          allItems.forEach((it) => {
+            const key = it.scryfallId ? `id:${it.scryfallId.toLowerCase()}` : `name:${normalizeMatchKey(it.name)}`;
+            if (!seenEntryKeys.has(key)) {
+              seenEntryKeys.add(key);
+              uniqueEntries.push(it);
+            }
+          });
+
+          for (let i = 0; i < uniqueEntries.length; i += 70) {
+            const chunk = uniqueEntries.slice(i, i + 70);
+            try {
+              const identifiers = chunk.map((it) => {
+                if (it.scryfallId) return { id: it.scryfallId };
+                return { name: it.name.split('//')[0].trim() };
+              });
+              const scryRes = await fetch('https://api.scryfall.com/cards/collection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers })
+              });
+              if (scryRes.ok) {
+                const scryPayload = await scryRes.json();
+                const scryList = Array.isArray(scryPayload.data) ? scryPayload.data : [];
+                const frList = await prioritizeFrenchPrintings(scryList);
+                frList.forEach((card) => {
+                  registerResolvedCard(card);
+                });
+              }
+            } catch (e) {
+              // Repli partiel ci-dessous
+            }
+            if (i + 70 < uniqueEntries.length) await sleepMs(90);
+          }
+
+          const findResolvedForItem = (item) => {
+            if (item.scryfallId) {
+              const byId = scryfallById.get(item.scryfallId.toLowerCase());
+              if (byId) return byId;
+            }
+            const lowFull = normalizeMatchKey(item.name);
+            const lowFront = normalizeMatchKey(item.name.split('//')[0]);
+            return scryfallByLowName.get(lowFull) || scryfallByLowName.get(lowFront) || null;
+          };
+
+          const missingItems = uniqueEntries.filter((it) => !findResolvedForItem(it));
+          if (missingItems.length > 0) {
+            try {
+              const nameOnlyIdentifiers = missingItems.map((it) => ({ name: it.name.split('//')[0].trim() }));
+              const retryRes = await fetch('https://api.scryfall.com/cards/collection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers: nameOnlyIdentifiers.slice(0, 70) })
+              });
+              if (retryRes.ok) {
+                const retryPayload = await retryRes.json();
+                const retryList = await prioritizeFrenchPrintings(Array.isArray(retryPayload.data) ? retryPayload.data : []);
+                retryList.forEach((card) => registerResolvedCard(card));
+              }
+            } catch (e) {
+              // Repli individuel ci-dessous
+            }
+          }
+
+          const stillMissing = uniqueEntries.filter((it) => !findResolvedForItem(it));
+          for (const missingIt of stillMissing) {
+            try {
+              const resolvedSingle = await resolveCardForTxtImport(missingIt.name);
+              if (resolvedSingle) {
+                registerResolvedCard(resolvedSingle, missingIt.name);
+              }
+            } catch (e) {
+              // Ignore si introuvable
+            }
+            await sleepMs(85);
+          }
+
+          const resolvedCommanders = [];
+          const resolvedMain = [];
+          const resolvedSide = [];
+
+          for (const item of allItems) {
+            const foundScry = findResolvedForItem(item);
+            const serialized = foundScry
+              ? serializeCardForDeck(foundScry, item.count)
+              : serializeCardForDeck({ name: item.name, displayName: item.name }, item.count);
+
+            const normSameCardKey = normalizeMatchKey(serialized.name || item.name);
+
+            if (item.section === 'commander') {
+              const exCmd = resolvedCommanders.find((c) => normalizeMatchKey(c.name) === normSameCardKey);
+              if (exCmd) exCmd.qty += serialized.qty;
+              else resolvedCommanders.push(serialized);
+            } else if (item.section === 'maybeboard') {
+              const exSide = resolvedSide.find((c) => normalizeMatchKey(c.name) === normSameCardKey);
+              if (exSide) exSide.qty += serialized.qty;
+              else resolvedSide.push(serialized);
+            } else {
+              const existing = resolvedMain.find((c) => normalizeMatchKey(c.name) === normSameCardKey);
+              if (existing) existing.qty += serialized.qty;
+              else resolvedMain.push(serialized);
+            }
+          }
+
+          state.selectedPreconResolved = {
+            meta: preconMeta,
+            commanders: resolvedCommanders,
+            cards: resolvedMain,
+            sideboard: resolvedSide
+          };
+        } catch (err) {
+          showToast(`Impossible de charger le détail du précon « ${preconMeta.name} ».`, 'error');
+          state.selectedPreconResolved = null;
+        } finally {
+          state.selectedPreconLoading = false;
+          renderPreconsTab();
+        }
+      }
+
+      function importResolvedPreconIntoMyDecks(resolvedPrecon) {
+        if (!resolvedPrecon || !resolvedPrecon.meta) return;
+        const isCommanderFormat = String(resolvedPrecon.meta.type || '').toLowerCase().includes('commander') || resolvedPrecon.commanders.length > 0;
+        const newDeck = createDefaultDeck(
+          resolvedPrecon.meta.name,
+          isCommanderFormat ? 'Commander' : 'Libre'
+        );
+
+        if (resolvedPrecon.commanders[0]) {
+          newDeck.commander = serializeCardForDeck(resolvedPrecon.commanders[0], 1);
+        }
+        if (resolvedPrecon.commanders[1]) {
+          newDeck.partnerCommander = serializeCardForDeck(resolvedPrecon.commanders[1], 1);
+        }
+        resolvedPrecon.commanders.slice(2).forEach((extraCmd) => {
+          newDeck.cards.push(serializeCardForDeck(extraCmd, extraCmd.qty || 1));
+        });
+
+        newDeck.cards.push(...resolvedPrecon.cards.map((c) => serializeCardForDeck(c, c.qty || 1)));
+        newDeck.maybeboard = (resolvedPrecon.sideboard || []).map((c) => serializeCardForDeck(c, c.qty || 1));
+        newDeck.updatedAt = Date.now();
+
+        state.decks.push(newDeck);
+        state.activeDeckId = newDeck.id;
+        state.dedicatedDeckId = newDeck.id;
+        saveState();
+        switchMainTab('decks');
+        renderAll();
+        showToast(`✅ Précon « ${newDeck.name} » importé dans Mes decks !`, 'success');
+      }
+
+      function renderPreconsTab() {
+        if (!dom.preconsListGrid) return;
+        const catalog = Array.isArray(state.preconsCatalog) ? state.preconsCatalog : [];
+        const typeFilter = state.preconTypeFilter || 'Commander Deck';
+        const qFilter = normalizePreconCardSearchStr(state.preconSearchFilter || '');
+        const cardQueryNorm = normalizePreconCardSearchStr(state.preconCardSearchFilter || '');
+        const selectedColors = Array.isArray(state.preconSelectedColors) ? state.preconSelectedColors : [];
+        const frResolvedEnList = Array.isArray(state.preconFrToEnNames) ? state.preconFrToEnNames : [];
+
+        document.querySelectorAll('.precon-color-btn').forEach((btn) => {
+          const col = btn.getAttribute('data-precon-color');
+          const active = selectedColors.includes(col);
+          btn.classList.toggle('opacity-75', !active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-amber-300', active);
+          btn.classList.toggle('bg-amber-500/20', active);
+        });
+        if (dom.clearPreconFiltersBtn) {
+          const hasAnyFilter = Boolean(qFilter || cardQueryNorm || selectedColors.length > 0);
+          dom.clearPreconFiltersBtn.classList.toggle('hidden', !hasAnyFilter);
+        }
+
+        const typeMatchingPrecons = catalog.filter((p) => {
+          if (typeFilter === 'ALL') return true;
+          if (typeFilter === 'Starter') {
+            const tLow = p.type.toLowerCase();
+            return tLow.includes('starter') || tLow.includes('duel') || tLow.includes('intro');
+          }
+          return p.type === typeFilter;
+        });
+
+        const filtered = typeMatchingPrecons.filter((p) => {
+          const cached = state.preconIndexCache[p.fileName];
+
+          if (qFilter) {
+            const cmdJoined = cached
+              ? normalizePreconCardSearchStr([...cached.commanderFrNames, ...cached.commanderEnNames].join(' '))
+              : '';
+            const matchMeta =
+              normalizePreconCardSearchStr(p.name).includes(qFilter) ||
+              normalizePreconCardSearchStr(p.setName).includes(qFilter) ||
+              normalizePreconCardSearchStr(p.setCode).includes(qFilter) ||
+              p.releaseDate.includes(qFilter) ||
+              cmdJoined.includes(qFilter);
+            if (!matchMeta) return false;
+          }
+
+          if (selectedColors.length > 0) {
+            if (!cached) return false;
+            const deckCols = Array.isArray(cached.colorIdentity) ? cached.colorIdentity : [];
+            const hasC = selectedColors.includes('C');
+            const wubrgSel = selectedColors.filter((c) => c !== 'C');
+            if (hasC && wubrgSel.length === 0) {
+              if (!(deckCols.length === 1 && deckCols[0] === 'C')) return false;
+            } else {
+              const allPresent = wubrgSel.every((c) => deckCols.includes(c));
+              if (!allPresent) return false;
+            }
+          }
+
+          if (cardQueryNorm) {
+            if (!cached) return false;
+            const matchedCard = (cached.cards || []).some((c) => {
+              if (c.low.includes(cardQueryNorm)) return true;
+              return frResolvedEnList.some((enTarget) => c.low.includes(enTarget) || enTarget.includes(c.low));
+            });
+            if (!matchedCard) return false;
+          }
+
+          return true;
+        });
+
+        if (dom.preconsStatusBar && !state.preconIndexWorkerRunning) {
+          dom.preconsStatusBar.innerHTML = `<strong class="text-amber-300">${filtered.length}</strong> deck(s) préconstruit(s) trouvé(s) — Cliquez sur un précon pour voir sa liste complète et l'importer dans <strong class="text-white">Mes decks</strong>.`;
+        }
+
+        const pageSize = state.preconPageSize || 16;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (state.preconPage > totalPages) state.preconPage = totalPages;
+        if (state.preconPage < 1) state.preconPage = 1;
+
+        const startIdx = (state.preconPage - 1) * pageSize;
+        const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+        if (cardQueryNorm || selectedColors.length > 0 || qFilter) {
+          ensurePreconsIndexedForFilter(typeMatchingPrecons);
+        } else {
+          const uncachedVisible = pageItems.filter((p) => !state.preconIndexCache[p.fileName]);
+          if (uncachedVisible.length > 0) {
+            Promise.all(uncachedVisible.map((p) => hydratePreconSummaryFromMtgjson(p))).then(() => {
+              if (state.activeTab === 'precons') renderPreconsTab();
+            });
+          }
+        }
+
+        if (pageItems.length === 0) {
+          dom.preconsListGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
+              ${state.preconIndexWorkerRunning
+                ? 'Analyse des listes de précons en cours pour trouver les cartes correspondantes...'
+                : 'Aucun deck préconstruit ne correspond à ces critères.'}
+            </div>
+          `;
+        } else {
+          dom.preconsListGrid.innerHTML = pageItems.map((p, idx) => {
+            const isSelected = state.selectedPreconMeta && state.selectedPreconMeta.fileName === p.fileName;
+            const cached = state.preconIndexCache[p.fileName];
+            const cmdDisplay = cached && cached.commanderFrNames.length > 0
+              ? cached.commanderFrNames.join(' + ')
+              : '';
+            const manaHtml = cached
+              ? renderManaIdentityIcons(cached.colorIdentity, 'w-4 h-4')
+              : '<span class="text-[10px] text-slate-500">...</span>';
+
+            let matchedCardBadges = '';
+            if (cardQueryNorm && cached) {
+              const matchingCards = (cached.cards || [])
+                .filter((c) => c.low.includes(cardQueryNorm) || frResolvedEnList.some((enTarget) => c.low.includes(enTarget) || enTarget.includes(c.low)))
+                .slice(0, 2);
+              if (matchingCards.length > 0) {
+                matchedCardBadges = `
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    ${matchingCards.map((mc) => `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/35 text-[10px] font-semibold truncate">✓ ${escapeHtml(mc.en)}</span>`).join('')}
+                  </div>
+                `;
+              }
+            }
+
+            return `
+              <div
+                data-precon-idx="${idx}"
+                ${cached?.commanderImageUrl ? `data-hover-img="${escapeHtml(cached.commanderImageUrl)}" data-hover-title="${escapeHtml(cmdDisplay || p.name)}" data-hover-price="${escapeHtml(p.setCode || '')}"` : ''}
+                class="precon-card-item cursor-pointer arcane-panel border ${isSelected ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-slate-800/90 hover:border-amber-400/50'} rounded-2xl p-4 flex flex-col justify-between gap-3 transition"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-bold">${escapeHtml(p.setCode || 'MTG')}</span>
+                    <div class="flex items-center gap-1" title="Identité couleur">${manaHtml}</div>
+                  </div>
+                  <h3 class="font-magic text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(p.name)}</h3>
+                  ${cmdDisplay ? `
+                    <div class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800/90 rounded-xl p-1.5">
+                      ${cached.commanderImageUrl ? `<img src="${escapeHtml(cached.commanderImageUrl)}" alt="${escapeHtml(cmdDisplay)}" class="w-8 h-11 object-cover rounded-md border border-amber-400/40 shrink-0" />` : ''}
+                      <div class="min-w-0">
+                        <p class="text-[9px] uppercase tracking-wider text-amber-400 font-bold">👑 Commandant</p>
+                        <p class="text-[11px] font-semibold text-slate-200 truncate" title="${escapeHtml(cmdDisplay)}">${escapeHtml(cmdDisplay)}</p>
+                      </div>
+                    </div>
+                  ` : `
+                    <p class="text-[11px] text-slate-500 italic">${cached ? 'Deck sans commandant dédié' : 'Chargement du commandant...'}</p>
+                  `}
+                  <p class="text-[11px] text-slate-400 truncate" title="${escapeHtml(p.setName)}">${escapeHtml(p.setName)} • ${escapeHtml(p.releaseDate || '')}</p>
+                  ${matchedCardBadges}
+                </div>
+                <div class="flex items-center justify-end pt-2 border-t border-slate-800/80">
+                  <button type="button" data-open-precon-idx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} transition">
+                    ${isSelected ? '✓ Affiché' : '👁️ Voir la liste'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          dom.preconsListGrid.querySelectorAll('.precon-card-item').forEach((el) => {
+            el.addEventListener('click', () => {
+              const p = pageItems[Number(el.getAttribute('data-precon-idx'))];
+              if (p) selectAndResolvePrecon(p);
+            });
+          });
+
+          bindHoverPreview(dom.preconsListGrid);
+        }
+
+        if (dom.preconsPaginationBar) {
+          dom.preconsPaginationBar.classList.toggle('hidden', filtered.length <= pageSize);
+          if (dom.preconsPageSummary) {
+            dom.preconsPageSummary.textContent = `Affichage ${filtered.length === 0 ? 0 : startIdx + 1}–${Math.min(startIdx + pageSize, filtered.length)} sur ${filtered.length} précon(s)`;
+          }
+          if (dom.preconPageIndicator) {
+            dom.preconPageIndicator.textContent = `Page ${state.preconPage} / ${totalPages}`;
+          }
+          if (dom.preconPrevPageBtn) dom.preconPrevPageBtn.disabled = state.preconPage <= 1;
+          if (dom.preconNextPageBtn) dom.preconNextPageBtn.disabled = state.preconPage >= totalPages;
+        }
+
+        const resolved = state.selectedPreconResolved;
+        if (!resolved || !dom.preconDetailWorkspace || !dom.preconDetailHeader || !dom.preconDetailCardsContainer) return;
+
+        dom.preconDetailWorkspace.classList.remove('hidden');
+        const allResolvedCards = [...resolved.commanders, ...resolved.cards];
+        const totalPreconCards = allResolvedCards.reduce((s, c) => s + (Number(c.qty) || 1), 0);
+        const totalPreconEur = sumCardsPrice(allResolvedCards);
+
+        dom.preconDetailHeader.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">📦 ${escapeHtml(resolved.meta.setCode)}</span>
+              <h3 class="font-magic text-base sm:text-xl font-bold text-white">${escapeHtml(resolved.meta.name)}</h3>
+            </div>
+            <p class="text-xs text-slate-400">
+              ${escapeHtml(resolved.meta.setName)} • ${totalPreconCards} cartes • ${resolved.commanders.length > 0 ? `👑 ${resolved.commanders.map((c) => escapeHtml(c.displayName)).join(' + ')}` : ''} • Valeur est. : <span class="text-emerald-300 font-bold">${totalPreconEur.toFixed(2)} €</span>
+            </p>
+          </div>
+          <button type="button" id="importSelectedPreconToDecksBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition shrink-0">
+            📥 Créer ce deck dans Mes decks
+          </button>
+        `;
+
+        const importBtn = document.getElementById('importSelectedPreconToDecksBtn');
+        if (importBtn) {
+          importBtn.addEventListener('click', () => importResolvedPreconIntoMyDecks(resolved));
+        }
+
+        const groups = {};
+        resolved.cards.forEach((c) => {
+          const cat = c.category || getMainCardCategory(c.typeLine);
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(c);
+        });
+
+        const blocksHtml = [];
+
+        if (resolved.commanders.length > 0) {
+          blocksHtml.push(`
+            <div class="arcane-panel border border-amber-500/35 rounded-2xl p-4 space-y-3">
+              <h4 class="font-magic text-sm font-bold text-amber-300">👑 Commandant(s) du précon</h4>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+                ${resolved.commanders.map((cmdCard, idx) => `
+                  <div class="bg-arcane-950/95 border border-amber-400/50 rounded-xl p-2 flex flex-col justify-between gap-2">
+                    <button
+                      type="button"
+                      data-precon-open-cmd-idx="${idx}"
+                      data-hover-img="${escapeHtml(cmdCard.imageUrl)}"
+                      data-hover-title="${escapeHtml(cmdCard.displayName)}"
+                      data-hover-price="${escapeHtml(formatEurPrice(cmdCard))}"
+                      class="block w-full rounded-lg overflow-hidden bg-arcane-900"
+                    >
+                      <img src="${escapeHtml(cmdCard.imageUrl)}" alt="${escapeHtml(cmdCard.displayName)}" loading="lazy" class="w-full h-auto block" />
+                    </button>
+                    <div class="flex items-center justify-between gap-1 text-[11px]">
+                      <span class="font-bold text-white truncate">👑 ${escapeHtml(cmdCard.displayName)}</span>
+                      <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(formatEurPrice(cmdCard) || '—')}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        TYPE_ORDER.forEach((cat) => {
+          const list = groups[cat];
+          if (!list || list.length === 0) return;
+          const catEur = sumCardsPrice(list);
+          blocksHtml.push(`
+            <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-magic text-sm font-bold text-slate-200">${escapeHtml(TYPE_LABELS[cat] || cat)}</h4>
+                <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+                ${list.map((c) => `
+                  <div class="bg-arcane-950/95 border border-slate-800 rounded-xl p-2 flex flex-col justify-between gap-2">
+                    <button
+                      type="button"
+                      data-precon-open-card-id="${escapeHtml(c.id)}"
+                      data-hover-img="${escapeHtml(c.imageUrl)}"
+                      data-hover-title="${escapeHtml(c.displayName)}"
+                      data-hover-price="${escapeHtml(formatEurPrice(c))}"
+                      class="block w-full rounded-lg overflow-hidden bg-arcane-900"
+                    >
+                      <img src="${escapeHtml(c.imageUrl)}" alt="${escapeHtml(c.displayName)}" loading="lazy" class="w-full h-auto block" />
+                    </button>
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-1 text-[11px]">
+                        <span class="font-semibold text-slate-200 truncate"><span class="text-amber-400 font-bold">${c.qty}x</span> ${escapeHtml(c.displayName)}</span>
+                        <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(formatCardLineEurPrice(c) || '—')}</span>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-precon-add-deck-id="${escapeHtml(c.id)}" class="flex-1 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-bold">+ Deck</button>
+                        <button type="button" data-precon-add-wish-id="${escapeHtml(c.id)}" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-[10px] font-bold">★</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `);
+        });
+
+        dom.preconDetailCardsContainer.innerHTML = blocksHtml.join('');
+
+        dom.preconDetailCardsContainer.querySelectorAll('[data-precon-open-cmd-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const item = filtered[Number(btn.getAttribute('data-top-preview-idx'))];
-            if (item?.card) openCardDetailModal(item.card);
+            const cmdCard = resolved.commanders[Number(btn.getAttribute('data-precon-open-cmd-idx'))];
+            if (cmdCard) openCardDetailModal(cmdCard);
           });
         });
 
-        dom.topCommandersGrid.querySelectorAll('[data-top-set-cmd-idx]').forEach((btn) => {
+        dom.preconDetailCardsContainer.querySelectorAll('[data-precon-open-card-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const item = filtered[Number(btn.getAttribute('data-top-set-cmd-idx'))];
-            if (!item) return;
-            const payload = item.card || { name: item.enName, displayName: item.displayName, imageUrl: item.imageUrl, eurPrice: item.eurPrice };
-            setCardAsCommander(payload, getActiveDeck());
+            const cid = btn.getAttribute('data-precon-open-card-id');
+            const found = resolved.cards.find((c) => String(c.id) === String(cid));
+            if (found) openCardDetailModal(found);
           });
         });
 
-        dom.topCommandersGrid.querySelectorAll('[data-top-add-deck-idx]').forEach((btn) => {
+        dom.preconDetailCardsContainer.querySelectorAll('[data-precon-add-deck-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const item = filtered[Number(btn.getAttribute('data-top-add-deck-idx'))];
-            if (!item) return;
-            const payload = item.card || { name: item.enName, displayName: item.displayName, imageUrl: item.imageUrl, eurPrice: item.eurPrice };
-            addCardToDeck(payload, getActiveDeck());
+            const cid = btn.getAttribute('data-precon-add-deck-id');
+            const found = resolved.cards.find((c) => String(c.id) === String(cid));
+            if (found) addCardToDeck(found, getActiveDeck());
           });
         });
 
-        bindHoverPreview(dom.topCommandersGrid);
+        dom.preconDetailCardsContainer.querySelectorAll('[data-precon-add-wish-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.getAttribute('data-precon-add-wish-id');
+            const found = resolved.cards.find((c) => String(c.id) === String(cid));
+            if (found) addCardToWishlist(found);
+          });
+        });
+
+        bindHoverPreview(dom.preconDetailCardsContainer);
+      }
+
+      function slugifyEdhrecName(enName) {
+        return String(enName || '')
+          .split('//')[0]
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/['’,]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      async function fetchJsonViaCorsFallback(targetUrl) {
+        try {
+          const directRes = await fetch(targetUrl);
+          if (directRes.ok) {
+            return await directRes.json();
+          }
+        } catch (e) {
+          // CORS bloqué directement, passage aux relais
+        }
+
+        const proxies = [
+          (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+          (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+          (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`
+        ];
+
+        for (const makeProxyUrl of proxies) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            const res = await fetch(makeProxyUrl(targetUrl), { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const text = await res.text();
+            if (!text || text.trim().startsWith('<')) continue;
+            const parsed = JSON.parse(text);
+            if (parsed && typeof parsed === 'object') return parsed;
+          } catch (e) {
+            // Relais suivant
+          }
+        }
+        return null;
+      }
+
+      const EDHREC_SECTION_LABELS = {
+        highsynergycards: '🔥 Haute Synergie',
+        topcards: '⭐ Cartes Phares (Top Cards)',
+        newcards: '🆕 Nouvelles Cartes',
+        gamechangers: '⚡ Game Changers',
+        creatures: 'Créatures',
+        instants: 'Éphémères',
+        sorceries: 'Rituels',
+        utilityartifacts: 'Artefacts Utilitaires',
+        artifacts: 'Artefacts',
+        enchantments: 'Enchantements',
+        planeswalkers: 'Planeswalkers',
+        utilitylands: 'Terrains Utilitaires',
+        manaartifacts: 'Cailloux à Mana',
+        lands: 'Terrains'
+      };
+
+      function buildSynergyClausesFromCommander(cmdCard) {
+        const oracle = String(cmdCard?.oracle_text || cmdCard?.enOracleText || '').toLowerCase();
+        const typeLine = String(cmdCard?.type_line || '').toLowerCase();
+        const clauses = [];
+
+        if (/dragon/.test(oracle) || /dragon/.test(typeLine)) {
+          clauses.push('(t:dragon or o:dragon)');
+        }
+        if (/elf/.test(oracle) || /elf/.test(typeLine)) clauses.push('(t:elf or o:elf)');
+        if (/goblin/.test(oracle) || /goblin/.test(typeLine)) clauses.push('(t:goblin or o:goblin)');
+        if (/zombie/.test(oracle) || /zombie/.test(typeLine)) clauses.push('(t:zombie or o:zombie)');
+        if (/vampire/.test(oracle) || /vampire/.test(typeLine)) clauses.push('(t:vampire or o:vampire)');
+        if (/dinosaur/.test(oracle) || /dinosaur/.test(typeLine)) clauses.push('(t:dinosaur or o:dinosaur)');
+        if (/sliver/.test(oracle) || /sliver/.test(typeLine)) clauses.push('(t:sliver or o:sliver)');
+        if (/ninja/.test(oracle) || /ninja/.test(typeLine)) clauses.push('(t:ninja or kw:ninjutsu or o:unblocked)');
+        if (/angel/.test(oracle) || /angel/.test(typeLine)) clauses.push('(t:angel or o:angel)');
+        if (/knight/.test(oracle) || /knight/.test(typeLine)) clauses.push('(t:knight or o:knight)');
+        if (/wizard/.test(oracle) || /wizard/.test(typeLine)) clauses.push('(t:wizard or o:wizard)');
+
+        if (/proliferate|\+1\/\+1 counter|oil counter|poison counter|experience counter/.test(oracle)) {
+          clauses.push('(o:proliferate or o:"+1/+1 counter" or o:"put a" o:counter)');
+        }
+        if (/create.*token|populate/.test(oracle)) {
+          clauses.push('(o:"create" o:token or o:populate)');
+        }
+        if (/whenever .* dies|sacrifice a|sacrifice another/.test(oracle)) {
+          clauses.push('(o:"whenever a creature dies" or o:sacrifice or o:"when this creature dies")');
+        }
+        if (/enters|blink|exile target .* return/.test(oracle)) {
+          clauses.push('(o:"enters" or o:"exile target" o:"return")');
+        }
+        if (/graveyard|mill|reanimate|return target .* from your graveyard/.test(oracle)) {
+          clauses.push('(o:"from your graveyard" or o:mill or o:surveil)');
+        }
+        if (/instant or sorcery|noncreature spell|cast a spell/.test(oracle)) {
+          clauses.push('(o:"instant or sorcery" or o:"noncreature spell" or t:instant or t:sorcery)');
+        }
+        if (/artifact|treasure|clue|food|equipment/.test(oracle)) {
+          clauses.push('(t:artifact or o:treasure or o:"artifact you control")');
+        }
+        if (/enchantment|aura|constellation/.test(oracle)) {
+          clauses.push('(t:enchantment or o:constellation)');
+        }
+        if (/landfall|whenever a land enters|additional land/.test(oracle)) {
+          clauses.push('(o:landfall or o:"whenever a land enters" or o:"additional land")');
+        }
+        if (/attack/.test(oracle)) {
+          clauses.push('(o:"whenever" o:"attacks" or o:"combat damage")');
+        }
+
+        return clauses.length > 0 ? `(${clauses.join(' or ')})` : '';
+      }
+
+      async function fetchEdhrecTopSynergiesByCategory(cmdCard, maxPriceNum = null) {
+        const enCmdName = String(cmdCard?.name || '').split('//')[0].trim();
+        const slug = slugifyEdhrecName(enCmdName);
+        if (!slug) return { sections: [], source: 'none', totalDecks: null };
+
+        const edhJsonUrl = `https://json.edhrec.com/pages/commanders/${encodeURIComponent(slug)}.json`;
+        const data = await fetchJsonViaCorsFallback(edhJsonUrl);
+        const cardlists = data?.container?.json_dict?.cardlists;
+        if (!Array.isArray(cardlists) || cardlists.length === 0) {
+          return { sections: [], source: 'none', totalDecks: null };
+        }
+
+        const totalDecks = data?.container?.json_dict?.card?.num_decks || data?.num_decks_avg || null;
+
+        const sectionBuckets = [];
+        const uniqueCardNames = new Set();
+
+        for (const listObj of cardlists) {
+          if (!Array.isArray(listObj.cardviews) || listObj.cardviews.length === 0) continue;
+          const rawTag = String(listObj.tag || listObj.header || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const label = EDHREC_SECTION_LABELS[rawTag] || listObj.header || 'Synergies';
+          const key = rawTag || label;
+
+          const items = [];
+          for (const cv of listObj.cardviews) {
+            const cName = String(cv?.name || '').trim();
+            if (!cName) continue;
+            const low = cName.split('//')[0].trim().toLowerCase();
+            if (low === enCmdName.toLowerCase()) continue;
+
+            const inclusionPct = typeof cv.inclusion === 'number' && typeof cv.potential_decks === 'number' && cv.potential_decks > 0
+              ? Math.round((cv.inclusion / cv.potential_decks) * 100)
+              : null;
+            const synergyPct = typeof cv.synergy === 'number' ? Math.round(cv.synergy * 100) : null;
+
+            uniqueCardNames.add(cName);
+            items.push({
+              name: cName,
+              lowName: low,
+              inclusionPct,
+              synergyPct
+            });
+          }
+
+          if (items.length > 0) {
+            sectionBuckets.push({ category: key, label, items });
+          }
+        }
+
+        const allNamesArr = Array.from(uniqueCardNames).slice(0, 280);
+        if (allNamesArr.length === 0) return { sections: [], source: 'none', totalDecks };
+
+        const scryfallByLowName = new Map();
+        for (let i = 0; i < allNamesArr.length; i += 70) {
+          const chunk = allNamesArr.slice(i, i + 70);
+          try {
+            const identifiers = chunk.map((n) => ({ name: n.split('//')[0].trim() }));
+            const res = await fetch('https://api.scryfall.com/cards/collection', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identifiers })
+            });
+            if (res.ok) {
+              const payload = await res.json();
+              const scryList = Array.isArray(payload.data) ? payload.data : [];
+              const frList = await prioritizeFrenchPrintings(scryList);
+              frList.forEach((c) => {
+                const enLow = String(c.name || '').split('//')[0].trim().toLowerCase();
+                scryfallByLowName.set(enLow, c);
+              });
+            }
+          } catch (e) {
+            // Repli partiel
+          }
+          if (i + 70 < allNamesArr.length) await sleepMs(80);
+        }
+
+        const sections = [];
+        for (const bucket of sectionBuckets) {
+          const resolvedCards = [];
+          for (const item of bucket.items) {
+            const scryCard = scryfallByLowName.get(item.lowName);
+            if (!scryCard) continue;
+            if (typeof maxPriceNum === 'number' && !Number.isNaN(maxPriceNum) && maxPriceNum > 0) {
+              const p = getCardNumericEur(scryCard);
+              if (p !== null && p > maxPriceNum) continue;
+            }
+            resolvedCards.push({
+              ...scryCard,
+              _edhrecInclusionPct: item.inclusionPct,
+              _edhrecSynergyPct: item.synergyPct
+            });
+          }
+
+          if (resolvedCards.length > 0) {
+            sections.push({
+              category: bucket.category,
+              label: bucket.label,
+              cards: resolvedCards
+            });
+          }
+        }
+
+        return { sections, source: 'edhrec', totalDecks };
+      }
+
+      async function searchCommanderCandidates(rawSearch) {
+        const clean = String(rawSearch || '').trim().replace(/"/g, '');
+        if (!clean) return [];
+
+        const rawFound = [];
+        const seenOracle = new Set();
+
+        const pushUniqueCandidates = (cardsArr) => {
+          if (!Array.isArray(cardsArr)) return;
+          cardsArr.forEach((c) => {
+            const key = c?.oracle_id || c?.name;
+            if (!key || seenOracle.has(key)) return;
+            seenOracle.add(key);
+            rawFound.push(c);
+          });
+        };
+
+        const runScrySearch = async (q) => {
+          try {
+            const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=edhrec&page=1`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = await res.json();
+            pushUniqueCandidates(data.data);
+          } catch (e) {
+            // Ignore erreur réseau ponctuelle
+          }
+        };
+
+        const tokens = clean.split(/\s+/).filter(Boolean);
+        const tokenPattern = tokens.join(' ');
+        const regexPattern = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+
+        await runScrySearch(`is:commander (${tokenPattern})`);
+        if (rawFound.length < 6 && regexPattern) {
+          await runScrySearch(`is:commander name:/${regexPattern}/`);
+        }
+
+        if (rawFound.length < 4 && clean.length >= 2) {
+          try {
+            const acRes = await fetch(`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(clean)}`);
+            if (acRes.ok) {
+              const acData = await acRes.json();
+              const suggestions = Array.isArray(acData.data) ? acData.data.slice(0, 8) : [];
+              if (suggestions.length > 0) {
+                const exactOrClause = suggestions.map((s) => `!"${s.replace(/"/g, '')}"`).join(' or ');
+                await runScrySearch(`is:commander (${exactOrClause})`);
+              }
+            }
+          } catch (e) {
+            // Repli fuzzy
+          }
+        }
+
+        if (rawFound.length === 0) {
+          try {
+            const fuzzyRes = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(clean)}`);
+            if (fuzzyRes.ok) {
+              const fuzzyCard = await fuzzyRes.json();
+              if (fuzzyCard?.name) {
+                const firstWord = String(fuzzyCard.name).split(/[\s,]+/)[0].replace(/[^a-zA-Z0-9'-]/g, '');
+                if (firstWord && firstWord.length >= 3) {
+                  await runScrySearch(`is:commander "${firstWord}"`);
+                }
+                pushUniqueCandidates([fuzzyCard]);
+              }
+            }
+          } catch (e) {
+            // Repli élargi
+          }
+        }
+
+        if (rawFound.length === 0) {
+          await runScrySearch(`((t:legendary t:creature) or t:planeswalker) (${tokenPattern})`);
+          if (rawFound.length === 0 && regexPattern) {
+            await runScrySearch(`((t:legendary t:creature) or t:planeswalker) name:/${regexPattern}/`);
+          }
+        }
+
+        if (rawFound.length === 0) return [];
+        const sliced = rawFound.slice(0, 18);
+        return await prioritizeFrenchPrintings(sliced);
+      }
+
+      async function openSynergiesForCard(cardObj) {
+        if (!cardObj) return;
+        let fullScryCard = cardObj;
+        try {
+          if (cardObj.oracle_id && cardObj.lang === 'fr') {
+            const enRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${cardObj.oracle_id} lang:en`)}&unique=cards`);
+            if (enRes.ok) {
+              const enData = await enRes.json();
+              if (Array.isArray(enData.data) && enData.data[0]) {
+                fullScryCard = {
+                  ...enData.data[0],
+                  printed_name: cardObj.displayName || cardObj.printed_name || enData.data[0].name,
+                  printed_type_line: cardObj.typeLine || cardObj.printed_type_line || enData.data[0].type_line,
+                  image_uris: cardObj.imageUrl ? { normal: cardObj.imageUrl } : enData.data[0].image_uris,
+                  prices: enData.data[0].prices
+                };
+              }
+            }
+          } else if (!cardObj.color_identity && (cardObj.name || cardObj.displayName)) {
+            const qName = String(cardObj.name || cardObj.displayName).split('//')[0].trim();
+            const namedRes = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(qName)}`);
+            if (namedRes.ok) {
+              const namedData = await namedRes.json();
+              fullScryCard = {
+                ...namedData,
+                printed_name: cardObj.displayName || cardObj.printed_name || namedData.name,
+                image_uris: cardObj.imageUrl ? { normal: cardObj.imageUrl } : namedData.image_uris
+              };
+            }
+          }
+        } catch (e) {
+          // Repli sur l'objet existant
+        }
+
+        const displayTitle = fullScryCard.printed_name || fullScryCard.displayName || fullScryCard.name || '';
+        if (dom.communityCommanderInput) dom.communityCommanderInput.value = displayTitle;
+        state.communityCommanderCandidates = [fullScryCard];
+        switchMainTab('community-decks');
+        await selectCommanderForSynergyAnalysis(fullScryCard);
+      }
+
+      async function selectCommanderForSynergyAnalysis(cmdCard) {
+        if (!cmdCard) return;
+        state.communityCommander = cmdCard;
+        state.communitySelectedCategory = 'ALL';
+        state.communityPage = 1;
+        state.communityLoading = true;
+        state.communityBudget = String(dom.communityBudgetInput?.value || '').trim();
+
+        const displayName = cmdCard.printed_name || cmdCard.name;
+        if (dom.communityCategoryControls) dom.communityCategoryControls.classList.add('hidden');
+        if (dom.communityResultsContainer) {
+          dom.communityResultsContainer.innerHTML = `
+            <div class="arcane-panel border border-slate-800 rounded-2xl p-10 text-center text-xs sm:text-sm text-amber-300">
+              Chargement des données EDHREC &amp; traduction en français pour <strong class="text-white">${escapeHtml(displayName)}</strong>...
+            </div>
+          `;
+        }
+        renderCommunityDecksTab();
+
+        try {
+          const maxP = parseFloat(state.communityBudget);
+          const validMaxP = !Number.isNaN(maxP) && maxP > 0 ? maxP : null;
+
+          const edhResult = await fetchEdhrecTopSynergiesByCategory(cmdCard, validMaxP);
+          let sections = edhResult.sections || [];
+          state.communityDataSource = edhResult.source === 'edhrec' ? 'EDHREC officiel' : 'Scryfall (tri EDHREC)';
+          state.communityTotalDecks = edhResult.totalDecks || null;
+
+          if (sections.length === 0) {
+            const enCmdName = String(cmdCard.name || '').split('//')[0].trim();
+            const colorsArr = Array.isArray(cmdCard.color_identity) ? cmdCard.color_identity : [];
+            const idClause = colorsArr.length > 0 ? `id<=${colorsArr.join('')}` : 'id:c';
+            const synergyClause = buildSynergyClausesFromCommander(cmdCard);
+            const budgetClause = validMaxP ? ` eur<=${validMaxP}` : '';
+            const excludeSelf = ` -"${enCmdName}"`;
+
+            const categoryQueries = [
+              { category: 'HighSynergy', label: '🔥 Haute Synergie', q: `${idClause} game:paper ${synergyClause || 'edhrec<1500'}${budgetClause}${excludeSelf}` },
+              { category: 'Creature', label: 'Créatures', q: `${idClause} game:paper t:creature ${synergyClause}${budgetClause}${excludeSelf}` },
+              { category: 'Artifact', label: 'Artefacts', q: `${idClause} game:paper t:artifact ${synergyClause}${budgetClause}${excludeSelf}` },
+              { category: 'Enchantment', label: 'Enchantements', q: `${idClause} game:paper t:enchantment ${synergyClause}${budgetClause}${excludeSelf}` },
+              { category: 'Instant', label: 'Éphémères', q: `${idClause} game:paper t:instant ${synergyClause}${budgetClause}${excludeSelf}` },
+              { category: 'Sorcery', label: 'Rituels', q: `${idClause} game:paper t:sorcery ${synergyClause}${budgetClause}${excludeSelf}` },
+              { category: 'Planeswalker', label: 'Planeswalkers', q: `${idClause} game:paper t:planeswalker${budgetClause}${excludeSelf}` },
+              { category: 'Land', label: 'Terrains', q: `${idClause} game:paper t:land -t:basic${budgetClause}${excludeSelf}` }
+            ];
+
+            for (const item of categoryQueries) {
+              try {
+                let res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(item.q)}&order=edhrec&page=1`);
+                if (!res.ok && synergyClause) {
+                  const broaderQ = item.q.replace(synergyClause, '').replace(/\s+/g, ' ').trim();
+                  res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(broaderQ)}&order=edhrec&page=1`);
+                }
+                if (res.ok) {
+                  const data = await res.json();
+                  const rawCards = Array.isArray(data.data) ? data.data.slice(0, 36) : [];
+                  if (rawCards.length > 0) {
+                    const frCards = await prioritizeFrenchPrintings(rawCards);
+                    sections.push({
+                      category: item.category,
+                      label: item.label,
+                      cards: frCards
+                    });
+                  }
+                }
+              } catch (e) {
+                // Catégorie suivante
+              }
+              await sleepMs(80);
+            }
+          }
+
+          state.communityCategoryGroups = sections;
+        } finally {
+          state.communityLoading = false;
+          renderCommunityDecksTab();
+        }
+      }
+
+      async function exploreCommunityCommander(rawCmdName, budgetRaw = '') {
+        const cleanInput = String(rawCmdName || '').trim();
+        if (!cleanInput) {
+          showToast('Entrez le nom d’un commandant.', 'error');
+          return;
+        }
+        if (state.communityLoading) return;
+        state.communityLoading = true;
+        state.communityBudget = String(budgetRaw || '').trim();
+        state.communityCommanderCandidates = [];
+        state.communityCommander = null;
+        state.communityCategoryGroups = [];
+        state.communitySelectedCategory = 'ALL';
+        state.communityPage = 1;
+
+        if (dom.communityCommanderCandidatesBox) dom.communityCommanderCandidatesBox.classList.add('hidden');
+        if (dom.communityCommanderHeader) dom.communityCommanderHeader.classList.add('hidden');
+        if (dom.communityCategoryControls) dom.communityCategoryControls.classList.add('hidden');
+        if (dom.communityResultsContainer) {
+          dom.communityResultsContainer.innerHTML = `
+            <div class="arcane-panel border border-slate-800 rounded-2xl p-10 text-center text-xs sm:text-sm text-amber-300">
+              Recherche des commandants correspondant à « ${escapeHtml(cleanInput)} » en français...
+            </div>
+          `;
+        }
+
+        try {
+          const candidates = await searchCommanderCandidates(cleanInput);
+          state.communityLoading = false;
+
+          if (candidates.length === 0) {
+            if (dom.communityResultsContainer) {
+              dom.communityResultsContainer.innerHTML = `
+                <div class="arcane-panel border border-rose-500/40 rounded-2xl p-8 text-center text-xs sm:text-sm text-rose-300">
+                  Aucun commandant trouvé pour « ${escapeHtml(cleanInput)} ». Vérifiez l’orthographe (FR ou EN).
+                </div>
+              `;
+            }
+            return;
+          }
+
+          state.communityCommanderCandidates = candidates;
+
+          if (candidates.length === 1) {
+            await selectCommanderForSynergyAnalysis(candidates[0]);
+            return;
+          }
+
+          if (dom.communityResultsContainer) {
+            dom.communityResultsContainer.innerHTML = `
+              <div class="arcane-panel border border-dashed border-slate-800 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-300">
+                👆 Cliquez sur la carte du Commandant souhaité ci-dessus pour choisir sa catégorie et parcourir les pages de synergies.
+              </div>
+            `;
+          }
+          renderCommunityDecksTab();
+        } finally {
+          state.communityLoading = false;
+        }
+      }
+
+      function renderCommunityDecksTab() {
+        const activeDeck = getActiveDeck();
+        if (dom.communityActiveDeckSelect && activeDeck) {
+          dom.communityActiveDeckSelect.innerHTML = state.decks.map((d) => `
+            <option value="${escapeHtml(d.id)}" ${String(d.id) === String(activeDeck.id) ? 'selected' : ''}>${escapeHtml(d.name)}</option>
+          `).join('');
+        }
+        if (dom.communityTargetWishlistSelect) {
+          dom.communityTargetWishlistSelect.innerHTML = state.wishlists.map((w) => `
+            <option value="${escapeHtml(w.id)}" ${String(w.id) === String(state.activeWishlistId) ? 'selected' : ''}>${escapeHtml(w.name)}</option>
+          `).join('');
+        }
+        if (dom.communityLoadDeckCmdBtn) {
+          const hasDeckCmd = Boolean(activeDeck?.commander);
+          dom.communityLoadDeckCmdBtn.classList.toggle('opacity-50', !hasDeckCmd);
+          dom.communityLoadDeckCmdBtn.title = hasDeckCmd
+            ? `Analyser le commandant de « ${activeDeck.name} » (${activeDeck.commander.displayName})`
+            : 'Le deck sélectionné n’a pas encore de commandant';
+        }
+
+        if (dom.communityCommanderCandidatesBox) {
+          const cands = Array.isArray(state.communityCommanderCandidates) ? state.communityCommanderCandidates : [];
+          if (cands.length > 1) {
+            dom.communityCommanderCandidatesBox.classList.remove('hidden');
+            dom.communityCommanderCandidatesBox.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-magic text-sm sm:text-base font-bold text-sky-300">🎯 Plusieurs commandants trouvés (${cands.length}) — Lequel cherchez-vous ?</h3>
+                  <p class="text-xs text-slate-400">Cliquez sur le visuel du commandant exact pour afficher ses boutons de catégories.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                ${cands.map((cand, idx) => {
+                  const cTitle = cand.printed_name || cand.name;
+                  const cImg = extractCardImage(cand);
+                  const cPrice = formatEurPrice(cand);
+                  const isSelected = state.communityCommander && (state.communityCommander.oracle_id === cand.oracle_id || state.communityCommander.id === cand.id);
+                  return `
+                    <button
+                      type="button"
+                      data-select-cand-idx="${idx}"
+                      data-hover-img="${escapeHtml(cImg)}"
+                      data-hover-title="${escapeHtml(cTitle)}"
+                      data-hover-price="${escapeHtml(cPrice)}"
+                      class="text-left bg-arcane-950/95 border ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-800 hover:border-sky-400/70'} rounded-xl p-2 flex flex-col justify-between gap-2 transition"
+                    >
+                      <div class="relative w-full rounded-lg overflow-hidden bg-arcane-900">
+                        <img src="${escapeHtml(cImg)}" alt="${escapeHtml(cTitle)}" loading="lazy" class="w-full h-auto block" />
+                        ${isSelected ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-extrabold">SÉLECTIONNÉ</span>' : ''}
+                      </div>
+                      <div class="space-y-0.5 w-full">
+                        <div class="flex items-center justify-between gap-1 text-[11px]">
+                          <span class="font-bold text-white truncate">${escapeHtml(cTitle)}</span>
+                          <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(cPrice)}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 truncate">${escapeHtml(cand.printed_type_line || cand.type_line || '')}</p>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+            dom.communityCommanderCandidatesBox.querySelectorAll('[data-select-cand-idx]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const chosen = cands[Number(btn.getAttribute('data-select-cand-idx'))];
+                if (chosen) selectCommanderForSynergyAnalysis(chosen);
+              });
+            });
+            bindHoverPreview(dom.communityCommanderCandidatesBox);
+          } else {
+            dom.communityCommanderCandidatesBox.classList.add('hidden');
+          }
+        }
+
+        const cmd = state.communityCommander;
+        if (!cmd || !dom.communityCommanderHeader || !dom.communityResultsContainer) return;
+
+        const displayName = cmd.printed_name || cmd.name;
+        const img = extractCardImage(cmd);
+        const typeLine = cmd.printed_type_line || cmd.type_line || '';
+        const priceStr = formatEurPrice(cmd);
+
+        dom.communityCommanderHeader.classList.remove('hidden');
+        dom.communityCommanderHeader.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(displayName)}" class="w-16 sm:w-20 h-auto rounded-xl border border-amber-400/50 shrink-0" />
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">👑 Commandant analysé</span>
+                  ${priceStr ? `<span class="text-xs font-bold text-emerald-300">${escapeHtml(priceStr)}</span>` : ''}
+                </div>
+                <h3 class="font-magic text-base sm:text-lg font-bold text-white">${escapeHtml(displayName)}</h3>
+                <p class="text-xs text-slate-400">${escapeHtml(typeLine)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="commSetSelectedAsCmdBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                👑 Commandant de « ${escapeHtml(activeDeck?.name || 'Deck')} »
+              </button>
+              <button type="button" id="commAddSelectedToWishBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+                ★ Liste cible
+              </button>
+            </div>
+          </div>
+        `;
+
+        const setCmdBtn = document.getElementById('commSetSelectedAsCmdBtn');
+        if (setCmdBtn) {
+          setCmdBtn.addEventListener('click', () => setCardAsCommander(cmd, getActiveDeck()));
+        }
+        const addWishBtn = document.getElementById('commAddSelectedToWishBtn');
+        if (addWishBtn) {
+          addWishBtn.addEventListener('click', () => addCardToWishlist(cmd));
+        }
+
+        if (state.communityLoading) return;
+
+        const groups = Array.isArray(state.communityCategoryGroups) ? state.communityCategoryGroups : [];
+        const allCardsMerged = [];
+        const seenMergedIds = new Set();
+        groups.forEach((g) => {
+          (g.cards || []).forEach((c) => {
+            const key = c.oracle_id || c.name;
+            if (key && !seenMergedIds.has(key)) {
+              seenMergedIds.add(key);
+              allCardsMerged.push(c);
+            }
+          });
+        });
+
+        if (state.communitySelectedCategory !== 'ALL' && !groups.some((g) => g.category === state.communitySelectedCategory)) {
+          state.communitySelectedCategory = 'ALL';
+        }
+
+        const activeCardsList = state.communitySelectedCategory === 'ALL'
+          ? allCardsMerged
+          : (groups.find((g) => g.category === state.communitySelectedCategory)?.cards || []);
+
+        const pageSize = state.communityPageSize || 24;
+        const totalItems = activeCardsList.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+        if (state.communityPage > totalPages) state.communityPage = totalPages;
+        if (state.communityPage < 1) state.communityPage = 1;
+
+        const startIdx = (state.communityPage - 1) * pageSize;
+        const pagedCards = activeCardsList.slice(startIdx, startIdx + pageSize);
+
+        if (dom.communityCategoryControls && dom.communityCategoryTabs) {
+          dom.communityCategoryControls.classList.remove('hidden');
+
+          const catButtons = [
+            { key: 'ALL', label: 'Toutes', count: allCardsMerged.length },
+            ...groups.map((g) => ({ key: g.category, label: g.label, count: (g.cards || []).length }))
+          ];
+
+          dom.communityCategoryTabs.innerHTML = catButtons.map((b) => {
+            const isActive = state.communitySelectedCategory === b.key;
+            return `
+              <button
+                type="button"
+                data-comm-cat-key="${escapeHtml(b.key)}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isActive ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20' : 'bg-arcane-950 text-slate-300 border border-slate-800 hover:border-amber-400/50 hover:text-white'}"
+              >
+                ${escapeHtml(b.label)} <span class="opacity-80">(${b.count})</span>
+              </button>
+            `;
+          }).join('');
+
+          dom.communityCategoryTabs.querySelectorAll('[data-comm-cat-key]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.communitySelectedCategory = btn.getAttribute('data-comm-cat-key') || 'ALL';
+              state.communityPage = 1;
+              renderCommunityDecksTab();
+            });
+          });
+
+          const activeCatLabel = catButtons.find((b) => b.key === state.communitySelectedCategory)?.label || 'Toutes';
+          const sourceBadge = state.communityDataSource
+            ? ` • Source : <span class="text-sky-300 font-semibold">${escapeHtml(state.communityDataSource)}</span>`
+            : '';
+          if (dom.communityResultsSummary) {
+            dom.communityResultsSummary.innerHTML = `Catégorie : <strong class="text-amber-300">${escapeHtml(activeCatLabel)}</strong> (${totalItems} carte(s))${sourceBadge} • Ajout vers <strong class="text-white">« ${escapeHtml(activeDeck?.name || '')} »</strong>`;
+          }
+          if (dom.commPageIndicator) {
+            dom.commPageIndicator.textContent = `Page ${state.communityPage} / ${totalPages}`;
+          }
+          if (dom.commPrevPageBtn) {
+            dom.commPrevPageBtn.disabled = state.communityPage <= 1;
+          }
+          if (dom.commNextPageBtn) {
+            dom.commNextPageBtn.disabled = state.communityPage >= totalPages;
+          }
+        }
+
+        dom.communityResultsContainer.innerHTML = `
+          <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+              ${pagedCards.map((card, cIdx) => {
+                const title = card.printed_name || card.name;
+                const cImg = extractCardImage(card);
+                const cPrice = formatEurPrice(card);
+                const cmUrl = getCardmarketUrl(card);
+                const isEnOnly = card.lang !== 'fr';
+                return `
+                  <div class="bg-arcane-950/90 border border-slate-800/90 hover:border-amber-400/50 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+                    <button
+                      type="button"
+                      data-comm-page-idx="${cIdx}"
+                      data-hover-img="${escapeHtml(cImg)}"
+                      data-hover-title="${escapeHtml(title)}"
+                      data-hover-price="${escapeHtml(cPrice)}"
+                      class="comm-card-preview relative block w-full rounded-lg overflow-hidden bg-arcane-900"
+                    >
+                      <img src="${escapeHtml(cImg)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+                      ${typeof card._edhrecSynergyPct === 'number' && card._edhrecSynergyPct > 0 ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/90 text-[9px] font-extrabold text-amber-300 border border-amber-400/40">+${card._edhrecSynergyPct}% syn.</span>` : (typeof card._edhrecInclusionPct === 'number' ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/90 text-[9px] font-extrabold text-amber-300 border border-amber-400/40">${card._edhrecInclusionPct}%</span>` : '')}
+                      ${isEnOnly ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold text-sky-300 border border-sky-400/40">EN</span>' : ''}
+                    </button>
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-1 text-[11px]">
+                        <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                        <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(cPrice || '—')}</span>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-comm-add-maybe-idx="${cIdx}" title="Ajouter aux améliorations du deck actif" class="flex-1 py-1 px-1.5 rounded-lg text-[10px] font-bold bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 border border-violet-400/40 transition">
+                          + Amél.
+                        </button>
+                        <button type="button" data-comm-add-deck-idx="${cIdx}" title="Ajouter au deck principal" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                          + Deck
+                        </button>
+                        <button type="button" data-comm-add-wish-idx="${cIdx}" title="Ajouter à la liste cible" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+                          ★
+                        </button>
+                        <a href="${escapeHtml(cmUrl)}" target="_blank" rel="noopener noreferrer" title="Cardmarket" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
+                          CM
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        dom.communityResultsContainer.querySelectorAll('.comm-card-preview').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = pagedCards[Number(btn.getAttribute('data-comm-page-idx'))];
+            if (card) openCardDetailModal(card);
+          });
+        });
+
+        dom.communityResultsContainer.querySelectorAll('[data-comm-add-maybe-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = pagedCards[Number(btn.getAttribute('data-comm-add-maybe-idx'))];
+            if (card) addCardToMaybeboard(card, getActiveDeck());
+          });
+        });
+
+        dom.communityResultsContainer.querySelectorAll('[data-comm-add-deck-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = pagedCards[Number(btn.getAttribute('data-comm-add-deck-idx'))];
+            if (card) addCardToDeck(card, getActiveDeck());
+          });
+        });
+
+        dom.communityResultsContainer.querySelectorAll('[data-comm-add-wish-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = pagedCards[Number(btn.getAttribute('data-comm-add-wish-idx'))];
+            if (card) addCardToWishlist(card);
+          });
+        });
+
+        bindHoverPreview(dom.communityResultsContainer);
       }
 
       function getEnglishCardExportName(card) {
@@ -4153,14 +5940,62 @@
       async function buildEnglishWishlistTxt(wish) {
         if (!wish) return '';
         const enNames = await resolveEnglishCardNamesBatch(wish.cards || []);
-        return (wish.cards || [])
-          .map((c) => {
-            const k = String(c.id || c.name || '');
-            const enName = enNames[k] || getEnglishCardExportName(c);
-            return enName ? `${Number(c.qty) || 1} ${enName}` : '';
-          })
-          .filter(Boolean)
-          .join('\n');
+        const lines = [];
+
+        for (const c of (wish.cards || [])) {
+          const k = String(c.id || c.name || '');
+          const enName = enNames[k] || getEnglishCardExportName(c);
+          if (!enName) continue;
+
+          const qty = Number(c.qty) || 1;
+          let setCode = c.set ? String(c.set).toLowerCase() : '';
+          let setName = c.setName || '';
+          let collectorNum = c.collectorNumber ? String(c.collectorNumber) : '';
+
+          if ((!setCode || !setName) && c.scryfallId) {
+            try {
+              const res = await fetch(`https://api.scryfall.com/cards/${encodeURIComponent(c.scryfallId)}`);
+              if (res.ok) {
+                const scryData = await res.json();
+                if (scryData?.set) {
+                  setCode = String(scryData.set).toLowerCase();
+                  c.set = setCode;
+                }
+                if (scryData?.set_name) {
+                  setName = scryData.set_name;
+                  c.setName = setName;
+                }
+                if (scryData?.collector_number) {
+                  collectorNum = String(scryData.collector_number);
+                  c.collectorNumber = collectorNum;
+                }
+              }
+            } catch (e) {
+              // Repli sur les données locales
+            }
+          }
+
+          if (!setName && setCode && Array.isArray(state.allSets)) {
+            const foundSet = state.allSets.find((s) => s.code === setCode);
+            if (foundSet?.enName) {
+              setName = foundSet.enName;
+              c.setName = setName;
+            }
+          }
+
+          if (setName) {
+            const cleanCmSetName = String(setName)
+              .replace(/^Commander:\s*/i, '')
+              .trim();
+            lines.push(`${qty} ${enName} (${cleanCmSetName})`);
+          } else if (setCode) {
+            lines.push(`${qty} ${enName} (${setCode.toUpperCase()})`);
+          } else {
+            lines.push(`${qty} ${enName}`);
+          }
+        }
+
+        return lines.join('\n');
       }
 
       let currentExportFilename = 'palpadeck-export-en.txt';
@@ -4540,6 +6375,7 @@
           const img = c.imageUrl || extractCardImage(c);
           const priceStr = formatEurPrice(c);
           const cmUrl = getCardmarketUrl(c);
+          const setBadge = c.set ? `${String(c.set).toUpperCase()}${c.collectorNumber ? ' #' + c.collectorNumber : ''}` : '';
           return `
             <div class="bg-arcane-950/90 border border-slate-800/90 hover:border-amber-400/50 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
               <button
@@ -4548,9 +6384,10 @@
                 data-hover-img="${escapeHtml(img)}"
                 data-hover-title="${escapeHtml(title)}"
                 data-hover-price="${escapeHtml(priceStr)}"
-                class="block w-full rounded-lg overflow-hidden bg-arcane-900"
+                class="relative block w-full rounded-lg overflow-hidden bg-arcane-900"
               >
                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+                ${setBadge ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold text-amber-300 border border-amber-400/35">${escapeHtml(setBadge)}</span>` : ''}
               </button>
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-1 text-[11px]">
@@ -4560,6 +6397,9 @@
                 <div class="flex items-center gap-1">
                   <button type="button" data-wish-to-deck="${escapeHtml(c.id)}" class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
                     + Deck
+                  </button>
+                  <button type="button" data-wish-art-card-id="${escapeHtml(c.id)}" title="Choisir l'illustration / édition" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 transition shrink-0">
+                    🎨
                   </button>
                   <a href="${escapeHtml(cmUrl)}" target="_blank" rel="noopener noreferrer" title="Voir sur Cardmarket" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
                     CM
@@ -4572,6 +6412,14 @@
             </div>
           `;
         }).join('');
+
+        dom.wishlistCardsGrid.querySelectorAll('[data-wish-art-card-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.getAttribute('data-wish-art-card-id');
+            const found = wish.cards.find((c) => String(c.id) === String(cid));
+            if (found) openCardArtPickerModal(wish, found, { kind: 'wishlist_card', cardId: found.id });
+          });
+        });
 
         dom.wishlistCardsGrid.querySelectorAll('[data-wish-preview-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4606,15 +6454,16 @@
         renderBuilderSidebar();
         renderDecksTab();
         renderWishlistsTab();
-        if (state.activeTab === 'top-commanders') {
-          renderTopCommandersTab();
+        renderCommunityDecksTab();
+        if (state.activeTab === 'precons') {
+          renderPreconsTab();
         }
       }
 
       function switchMainTab(tabName) {
-        if (!['builder', 'decks', 'top-commanders', 'wishlists'].includes(tabName)) return;
+        if (!['builder', 'decks', 'precons', 'community-decks', 'wishlists'].includes(tabName)) return;
         state.activeTab = tabName;
-        ['builder', 'decks', 'top-commanders', 'wishlists'].forEach((t) => {
+        ['builder', 'decks', 'precons', 'community-decks', 'wishlists'].forEach((t) => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tabName);
         });
@@ -4624,8 +6473,8 @@
             ? 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950'
             : 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
         });
-        if (tabName === 'top-commanders') {
-          resolveTopCommandersFrench(false);
+        if (tabName === 'precons') {
+          loadPreconsCatalog(false);
         }
       }
 
@@ -4926,16 +6775,147 @@
           dom.cancelImportDeckTxtBtn.addEventListener('click', () => dom.importDeckTxtModal.classList.add('hidden'));
         }
 
-        if (dom.topCommanderFilterInput) {
-          dom.topCommanderFilterInput.addEventListener('input', () => {
-            state.topCommandersFilter = dom.topCommanderFilterInput.value;
-            renderTopCommandersTab();
+        if (dom.preconTypeFilterSelect) {
+          dom.preconTypeFilterSelect.addEventListener('change', () => {
+            state.preconTypeFilter = dom.preconTypeFilterSelect.value;
+            state.preconPage = 1;
+            renderPreconsTab();
           });
         }
 
-        if (dom.reloadTopCommandersBtn) {
-          dom.reloadTopCommandersBtn.addEventListener('click', () => resolveTopCommandersFrench(true));
+        if (dom.preconSearchInput) {
+          dom.preconSearchInput.addEventListener('input', () => {
+            state.preconSearchFilter = dom.preconSearchInput.value;
+            state.preconPage = 1;
+            renderPreconsTab();
+          });
         }
+
+        if (dom.preconCardSearchInput) {
+          dom.preconCardSearchInput.addEventListener('input', () => {
+            state.preconCardSearchFilter = dom.preconCardSearchInput.value;
+            state.preconPage = 1;
+            clearTimeout(state.preconFrResolveTimer);
+            state.preconFrResolveTimer = setTimeout(() => {
+              resolveFrenchCardQueryForPrecons(state.preconCardSearchFilter);
+            }, 350);
+            renderPreconsTab();
+          });
+        }
+
+        document.querySelectorAll('.precon-color-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const col = btn.getAttribute('data-precon-color');
+            if (!col) return;
+            if (state.preconSelectedColors.includes(col)) {
+              state.preconSelectedColors = state.preconSelectedColors.filter((c) => c !== col);
+            } else {
+              state.preconSelectedColors.push(col);
+            }
+            state.preconPage = 1;
+            renderPreconsTab();
+          });
+        });
+
+        if (dom.clearPreconFiltersBtn) {
+          dom.clearPreconFiltersBtn.addEventListener('click', () => {
+            state.preconSearchFilter = '';
+            state.preconCardSearchFilter = '';
+            state.preconSelectedColors = [];
+            state.preconFrToEnNames = [];
+            state.preconPage = 1;
+            if (dom.preconSearchInput) dom.preconSearchInput.value = '';
+            if (dom.preconCardSearchInput) dom.preconCardSearchInput.value = '';
+            renderPreconsTab();
+          });
+        }
+
+        if (dom.reloadPreconsBtn) {
+          dom.reloadPreconsBtn.addEventListener('click', () => loadPreconsCatalog(true));
+        }
+
+        if (dom.preconPrevPageBtn) {
+          dom.preconPrevPageBtn.addEventListener('click', () => {
+            if (state.preconPage > 1) {
+              state.preconPage -= 1;
+              renderPreconsTab();
+            }
+          });
+        }
+
+        if (dom.preconNextPageBtn) {
+          dom.preconNextPageBtn.addEventListener('click', () => {
+            state.preconPage += 1;
+            renderPreconsTab();
+          });
+        }
+
+        if (dom.communityActiveDeckSelect) {
+          dom.communityActiveDeckSelect.addEventListener('change', () => {
+            state.activeDeckId = dom.communityActiveDeckSelect.value;
+            state.dedicatedDeckId = state.activeDeckId;
+            saveState();
+            renderAll();
+          });
+        }
+
+        if (dom.communityTargetWishlistSelect) {
+          dom.communityTargetWishlistSelect.addEventListener('change', () => {
+            state.activeWishlistId = dom.communityTargetWishlistSelect.value;
+            saveState();
+            renderAll();
+          });
+        }
+
+        if (dom.communityLoadDeckCmdBtn) {
+          dom.communityLoadDeckCmdBtn.addEventListener('click', () => {
+            const deck = getActiveDeck();
+            if (!deck?.commander) {
+              showToast(`Le deck « ${deck?.name || ''} » n'a pas encore de commandant défini.`, 'error');
+              return;
+            }
+            const cmdSearchName = deck.commander.name || deck.commander.displayName;
+            if (dom.communityCommanderInput) dom.communityCommanderInput.value = deck.commander.displayName || cmdSearchName;
+            exploreCommunityCommander(cmdSearchName, dom.communityBudgetInput?.value || '');
+          });
+        }
+
+        if (dom.commPrevPageBtn) {
+          dom.commPrevPageBtn.addEventListener('click', () => {
+            if (state.communityPage > 1) {
+              state.communityPage -= 1;
+              renderCommunityDecksTab();
+            }
+          });
+        }
+
+        if (dom.commNextPageBtn) {
+          dom.commNextPageBtn.addEventListener('click', () => {
+            state.communityPage += 1;
+            renderCommunityDecksTab();
+          });
+        }
+
+        if (dom.communityExploreForm) {
+          dom.communityExploreForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            exploreCommunityCommander(
+              dom.communityCommanderInput?.value || '',
+              dom.communityBudgetInput?.value || ''
+            );
+          });
+        }
+
+        document.querySelectorAll('.quick-comm-cmd-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cmdName = btn.getAttribute('data-quick-comm-cmd') || '';
+            if (dom.communityCommanderInput) dom.communityCommanderInput.value = cmdName;
+            exploreCommunityCommander(
+              cmdName,
+              dom.communityBudgetInput?.value || ''
+            );
+          });
+        });
 
         if (dom.copyWishlistEnTxtBtn) {
           dom.copyWishlistEnTxtBtn.addEventListener('click', async () => {
