@@ -265,8 +265,8 @@
           <!-- Filtres secondaires -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
             <div>
-              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu</label>
-              <input id="subtypeFilterInput" type="text" placeholder="Ex : Elfe, Dragon, Trésor..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
+              <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
             </div>
             <div>
               <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
@@ -435,7 +435,7 @@
         </div>
 
         <!-- Résultats de recherche -->
-        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Résultats de recherche</h2>
@@ -455,6 +455,19 @@
           <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
               Lancez une recherche ci-dessus pour afficher les cartes en français.
+            </div>
+          </div>
+
+          <div id="searchBottomPaginationBar" class="hidden flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs">
+            <span id="searchBottomResultsCount" class="text-slate-400"></span>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" id="bottomPrevPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                ← Préc.
+              </button>
+              <span id="bottomPageIndicator" class="text-slate-300 font-semibold">Page 1</span>
+              <button type="button" id="bottomNextPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                Suiv. →
+              </button>
             </div>
           </div>
         </div>
@@ -848,8 +861,8 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
           <div>
-            <label for="spoilerSubtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu</label>
-            <input id="spoilerSubtypeFilterInput" type="text" placeholder="Ex : Elfe, Dragon, Trésor..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+            <label for="spoilerSubtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
+            <input id="spoilerSubtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Dragon..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
           </div>
           <div>
             <label for="spoilerCmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
@@ -999,7 +1012,7 @@
         <div id="spoilerActiveFiltersSummary" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+      <div id="spoilerResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h3 class="font-magic text-base sm:text-lg font-bold text-purple-300">Cartes révélées à venir</h3>
@@ -1019,6 +1032,19 @@
         <div id="spoilerResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
           <div class="col-span-full text-center py-10 text-xs sm:text-sm text-purple-300">
             Chargement automatique des cartes pas encore sorties...
+          </div>
+        </div>
+
+        <div id="spoilerBottomPaginationBar" class="hidden flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs">
+          <span id="spoilerBottomResultsCount" class="text-slate-400"></span>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="spoilerBottomPrevPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              ← Préc.
+            </button>
+            <span id="spoilerBottomPageIndicator" class="text-slate-300 font-semibold">Page 1</span>
+            <button type="button" id="spoilerBottomNextPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              Suiv. →
+            </button>
           </div>
         </div>
       </div>
@@ -1303,17 +1329,209 @@
       };
 
       const SUBTYPE_FR_TO_EN = {
-        elfe: 'elf', elfes: 'elf', gobelin: 'goblin', gobelins: 'goblin',
-        dragon: 'dragon', dragons: 'dragon', humain: 'human', humains: 'human',
-        zombie: 'zombie', zombies: 'zombie', vampire: 'vampire', vampires: 'vampire',
-        ange: 'angel', anges: 'angel', demon: 'demon', démon: 'demon',
-        demons: 'demon', démons: 'demon', chevalier: 'knight', chevaliers: 'knight',
-        sorcier: 'wizard', sorciers: 'wizard', guerrier: 'warrior', guerriers: 'warrior',
-        ondin: 'merfolk', ondins: 'merfolk', slivoide: 'sliver', slivoïde: 'sliver',
-        slivoides: 'sliver', slivoïdes: 'sliver', dinosaure: 'dinosaur', dinosaures: 'dinosaur',
+        hero: 'hero', heros: 'hero', héros: 'hero',
+        araignee: 'spider', araignée: 'spider', araignees: 'spider', araignées: 'spider',
+        elfe: 'elf', elfes: 'elf',
+        gobelin: 'goblin', gobelins: 'goblin',
+        dragon: 'dragon', dragons: 'dragon',
+        humain: 'human', humains: 'human',
+        zombie: 'zombie', zombies: 'zombie',
+        vampire: 'vampire', vampires: 'vampire',
+        ange: 'angel', anges: 'angel',
+        demon: 'demon', démon: 'demon', demons: 'demon', démons: 'demon',
+        chevalier: 'knight', chevaliers: 'knight',
+        sorcier: 'wizard', sorciers: 'wizard',
+        guerrier: 'warrior', guerriers: 'warrior',
+        ondin: 'merfolk', ondins: 'merfolk',
+        slivoide: 'sliver', slivoïde: 'sliver', slivoides: 'sliver', slivoïdes: 'sliver',
+        dinosaure: 'dinosaur', dinosaures: 'dinosaur',
         tresor: 'treasure', trésor: 'treasure', tresors: 'treasure', trésors: 'treasure',
         equipement: 'equipment', équipement: 'equipment', equipements: 'equipment', équipements: 'equipment',
-        aura: 'aura', auras: 'aura', astartes: 'astartes',
+        aura: 'aura', auras: 'aura',
+        astartes: 'astartes',
+        artificier: 'artificer', artificiers: 'artificer',
+        assassin: 'assassin', assassins: 'assassin',
+        avion: 'aircraft',
+        barde: 'bard', bardes: 'bard',
+        basilic: 'basilisk', basilics: 'basilisk',
+        bete: 'beast', bête: 'beast', betes: 'beast', bêtes: 'beast',
+        berserker: 'berserker', berserkers: 'berserker',
+        bouffon: 'clown', clown: 'clown',
+        capybara: 'capybara',
+        castor: 'beaver', castors: 'beaver',
+        centaure: 'centaur', centaures: 'centaur',
+        chacal: 'jackal', chacals: 'jackal',
+        chaman: 'shaman', chamans: 'shaman',
+        chat: 'cat', chats: 'cat',
+        chauvesouris: 'bat', 'chauve-souris': 'bat', 'chauves-souris': 'bat',
+        cheval: 'horse', chevaux: 'horse',
+        chevre: 'goat', chèvre: 'goat', chevres: 'goat', chèvres: 'goat',
+        chien: 'dog', chiens: 'dog',
+        chimere: 'chimera', chimère: 'chimera', chimeres: 'chimera', chimères: 'chimera',
+        citoyen: 'citizen', citoyens: 'citizen',
+        clerc: 'cleric', clercs: 'cleric', pretre: 'cleric', prêtre: 'cleric',
+        cockatrice: 'cockatrice',
+        conseiller: 'advisor', conseillers: 'advisor',
+        construction: 'construct', constructions: 'construct',
+        corbeau: 'bird',
+        crabe: 'crab', crabes: 'crab',
+        crocodile: 'crocodile', crocodiles: 'crocodile',
+        cyclope: 'cyclops', cyclopes: 'cyclops',
+        detective: 'detective', détective: 'detective', detectives: 'detective', détectives: 'detective',
+        diable: 'devil', diables: 'devil',
+        dieu: 'god', dieux: 'god',
+        djinn: 'djinn', djinns: 'djinn',
+        drake: 'drake', drakes: 'drake',
+        dreadnought: 'dreadnought',
+        druide: 'druid', druides: 'druid',
+        dryade: 'dryad', dryades: 'dryad',
+        eclaireur: 'scout', éclaireur: 'scout', eclaireurs: 'scout', éclaireurs: 'scout',
+        ecureuil: 'squirrel', écureuil: 'squirrel', ecureuils: 'squirrel', écureuils: 'squirrel',
+        efrit: 'efreet', efrits: 'efreet',
+        eldrazi: 'eldrazi', eldrazis: 'eldrazi',
+        elementaire: 'elemental', élémentaire: 'elemental', elementaires: 'elemental', élémentaires: 'elemental',
+        elephant: 'elephant', éléphant: 'elephant', elephants: 'elephant', éléphants: 'elephant',
+        enfant: 'child', enfants: 'child',
+        epouvantail: 'scarecrow', épouvantail: 'scarecrow', epouvantails: 'scarecrow', épouvantails: 'scarecrow',
+        esprit: 'spirit', esprits: 'spirit',
+        etoile: 'starfish', 'étoile de mer': 'starfish',
+        faerie: 'faerie', faeries: 'faerie', fee: 'faerie', fée: 'faerie', fees: 'faerie', fées: 'faerie',
+        faucon: 'bird',
+        fleau: 'pest', fléau: 'pest',
+        fortification: 'fortification',
+        fourmi: 'insect',
+        frere: 'sibling',
+        frelon: 'insect',
+        fungus: 'fungus', fongus: 'fungus', champignon: 'fungus', champignons: 'fungus',
+        gargouille: 'gargoyle', gargouilles: 'gargoyle',
+        geant: 'giant', géant: 'giant', geants: 'giant', géants: 'giant',
+        gnome: 'gnome', gnomes: 'gnome',
+        golem: 'golem', golems: 'golem',
+        gorgone: 'gorgon', gorgones: 'gorgon',
+        gremlin: 'gremlin', gremlins: 'gremlin',
+        grenouille: 'frog', grenouilles: 'frog',
+        griffon: 'griffin', griffons: 'griffin',
+        guivre: 'wurm', guivres: 'wurm', wurm: 'wurm', wurms: 'wurm',
+        halfelin: 'halfling', halfelins: 'halfling',
+        hamster: 'hamster', hamsters: 'hamster',
+        harpie: 'harpy', harpies: 'harpy',
+        hellion: 'hellion', hellions: 'hellion',
+        hippogriffe: 'hippogriff', hippogriffes: 'hippogriff',
+        hippopotame: 'hippo',
+        homoncule: 'homunculus', homoncules: 'homunculus',
+        horreur: 'horror', horreurs: 'horror',
+        hydre: 'hydra', hydres: 'hydra',
+        hyene: 'hyena', hyène: 'hyena',
+        illusion: 'illusion', illusions: 'illusion',
+        incarnation: 'incarnation', incarnations: 'incarnation',
+        insecte: 'insect', insectes: 'insect',
+        kavu: 'kavu', kavus: 'kavu',
+        kithkin: 'kithkin', kithkins: 'kithkin',
+        kobold: 'kobold', kobolds: 'kobold',
+        kor: 'kor', kors: 'kor',
+        kraken: 'kraken', krakens: 'kraken',
+        lapin: 'rabbit', lapins: 'rabbit',
+        leviathan: 'leviathan', léviathan: 'leviathan', leviathans: 'leviathan', léviathans: 'leviathan',
+        lezard: 'lizard', lézard: 'lizard', lezards: 'lizard', lézards: 'lizard',
+        licorne: 'unicorn', licornes: 'unicorn',
+        limon: 'ooze', limons: 'ooze',
+        loup: 'wolf', loups: 'wolf',
+        'loup-garou': 'werewolf', 'loups-garous': 'werewolf', loupgarou: 'werewolf',
+        loutre: 'otter', loutres: 'otter',
+        manticore: 'manticore', manticores: 'manticore',
+        meduse: 'jellyfish', méduse: 'jellyfish', meduses: 'jellyfish', méduses: 'jellyfish',
+        mercenaire: 'mercenary', mercenaires: 'mercenary',
+        metamorphe: 'shapeshifter', métamorphe: 'shapeshifter', metamorphes: 'shapeshifter', métamorphes: 'shapeshifter',
+        minotaure: 'minotaur', minotaures: 'minotaur',
+        moine: 'monk', moines: 'monk',
+        monstre: 'beast',
+        mur: 'wall', murs: 'wall',
+        mutant: 'mutant', mutants: 'mutant',
+        myr: 'myr', myrs: 'myr',
+        naga: 'naga', nagas: 'naga',
+        nain: 'dwarf', nains: 'dwarf',
+        necromancien: 'warlock', nécromancien: 'warlock',
+        nephilim: 'nephilim',
+        ninja: 'ninja', ninjas: 'ninja',
+        noble: 'noble', nobles: 'noble',
+        nomade: 'nomad', nomades: 'nomad',
+        nymphe: 'nymph', nymphes: 'nymph',
+        oeil: 'eye', oeil: 'eye', yeux: 'eye',
+        oeuf: 'egg', œuf: 'egg', oeufs: 'egg', œufs: 'egg',
+        ogre: 'ogre', ogres: 'ogre',
+        oiseau: 'bird', oiseaux: 'bird',
+        ombre: 'shade', ombres: 'shade',
+        orque: 'orc', orques: 'orc', orc: 'orc', orcs: 'orc',
+        ours: 'bear',
+        pangolin: 'pangolin',
+        paysan: 'peasant', paysans: 'peasant',
+        pegase: 'pegasus', pégase: 'pegasus', pegases: 'pegasus', pégases: 'pegasus',
+        phenix: 'phoenix', phénix: 'phoenix',
+        phyrexian: 'phyrexian', phyrexians: 'phyrexian',
+        pilote: 'pilot', pilotes: 'pilot',
+        pirate: 'pirate', pirates: 'pirate',
+        plante: 'plant', plantes: 'plant',
+        poisson: 'fish', poissons: 'fish',
+        poulpe: 'octopus', poulpes: 'octopus',
+        rat: 'rat', rats: 'rat',
+        raton: 'raccoon', 'raton laveur': 'raccoon', 'ratons laveurs': 'raccoon',
+        rebelle: 'rebel', rebelles: 'rebel',
+        renard: 'fox', renards: 'fox',
+        requin: 'shark', requins: 'shark',
+        rhinoceros: 'rhino', rhinocéros: 'rhino',
+        robot: 'robot', robots: 'robot',
+        roublard: 'rogue', roublards: 'rogue',
+        salamandre: 'salamander', salamandres: 'salamander',
+        samourai: 'samurai', samouraï: 'samurai', samourais: 'samurai', samouraïs: 'samurai',
+        sanglier: 'boar', sangliers: 'boar',
+        satyre: 'satyr', satyres: 'satyr',
+        scarabee: 'insect', scarabée: 'insect',
+        scientifique: 'scientist', scientifiques: 'scientist',
+        scorpion: 'scorpion', scorpions: 'scorpion',
+        serpent: 'snake', serpents: 'snake',
+        singe: 'monkey', singes: 'monkey',
+        sirene: 'siren', sirène: 'siren', sirenes: 'siren', sirènes: 'siren',
+        soldat: 'soldier', soldats: 'soldier',
+        sorciere: 'warlock', sorcière: 'warlock', sorcieres: 'warlock', sorcières: 'warlock',
+        souris: 'mouse',
+        spectre: 'specter', spectres: 'specter',
+        sphinx: 'sphinx',
+        squelette: 'skeleton', squelettes: 'skeleton',
+        sylvin: 'treefolk', sylvins: 'treefolk',
+        taupe: 'mole', taupes: 'mole',
+        thopter: 'thopter', thoptère: 'thopter', thopteres: 'thopter', thoptères: 'thopter',
+        tieffelin: 'tiefling', tieffelins: 'tiefling',
+        tortue: 'turtle', tortues: 'turtle',
+        triton: 'merfolk', tritons: 'merfolk',
+        troll: 'troll', trolls: 'troll',
+        tyranide: 'tyranid', tyranides: 'tyranid',
+        vedalken: 'vedalken', vedalkens: 'vedalken',
+        ver: 'worm', vers: 'worm',
+        viashino: 'viashino', viashinos: 'viashino',
+        volateur: 'flier',
+        yeti: 'yeti', yéti: 'yeti',
+        vehicule: 'vehicle', véhicule: 'vehicle', vehicules: 'vehicle', véhicules: 'vehicle',
+        sanctuaire: 'shrine', sanctuaires: 'shrine',
+        saga: 'saga', sagas: 'saga',
+        malediction: 'curse', malédiction: 'curse', maledictions: 'curse', malédictions: 'curse',
+        classe: 'class', classes: 'class',
+        nourriture: 'food',
+        indice: 'clue', indices: 'clue',
+        sang: 'blood',
+        carte: 'map', cartes: 'map',
+        role: 'role', rôle: 'role',
+        portail: 'gate', portails: 'gate',
+        desert: 'desert', désert: 'desert', deserts: 'desert', déserts: 'desert',
+        foret: 'forest', forêt: 'forest',
+        ile: 'island', île: 'island',
+        montagne: 'mountain',
+        plaine: 'plains',
+        marais: 'swamp',
+        locus: 'locus',
+        mine: 'mine',
+        centrale: 'power-plant',
+        tour: 'tower',
+        urza: "urza's",
         arte: 'artifact', artefacts: 'artifact', artefact: 'artifact',
         crea: 'creature', creature: 'creature', créature: 'creature', creatures: 'creature', créatures: 'creature',
         ench: 'enchantment', enchantement: 'enchantment', enchantements: 'enchantment',
@@ -1321,11 +1539,7 @@
         rituel: 'sorcery', rituels: 'sorcery',
         terrain: 'land', terrains: 'land',
         planeswalker: 'planeswalker', planeswalkers: 'planeswalker',
-        bataille: 'battle', batailles: 'battle',
-        nourriture: 'food', indice: 'clue', indices: 'clue', sang: 'blood',
-        carte: 'card', cartes: 'card', cim: 'graveyard', cimetiere: 'graveyard', cimetière: 'graveyard',
-        biblio: 'library', bibliotheque: 'library', bibliothèque: 'library', exil: 'exile',
-        engagement: 'tap', degagement: 'untap', dégagement: 'untap'
+        bataille: 'battle', batailles: 'battle'
       };
 
       const SMART_CONCEPT_RULES = [
@@ -1530,6 +1744,9 @@
       ];
 
       const TEXT_FR_TO_EN_PHRASES = [
+        [/\bspider\s*man\b/gi, 'Spider-Man'],
+        [/\biron\s*man\b/gi, 'Iron Man'],
+        [/\bant\s*man\b/gi, 'Ant-Man'],
         [/\bune\s+foi\w*\s+de\s+plu\w*/gi, 'an additional time'],
         [/\bdeux\s+foi\w*/gi, 'twice'],
         [/\bune\s+foi\w*/gi, 'once each turn'],
@@ -1580,6 +1797,9 @@
       ];
 
       const MULTI_CONCEPT_PREFIXES = {
+        spiderman: ['Spider-Man'],
+        ironman: ['Iron Man'],
+        antman: ['Ant-Man'],
         sort: ['spell', 'sorcery'],
         sorts: ['spell', 'sorcery'],
         contre: ['counter', 'counter target spell'],
@@ -2024,11 +2244,17 @@
         dom.newReleasesToggleBtn = document.getElementById('newReleasesToggleBtn');
         dom.activeFiltersSummary = document.getElementById('activeFiltersSummary');
 
+        dom.searchResultsPanel = document.getElementById('searchResultsPanel');
         dom.searchResultsCount = document.getElementById('searchResultsCount');
         dom.prevPageBtn = document.getElementById('prevPageBtn');
         dom.pageIndicator = document.getElementById('pageIndicator');
         dom.nextPageBtn = document.getElementById('nextPageBtn');
         dom.searchResultsGrid = document.getElementById('searchResultsGrid');
+        dom.searchBottomPaginationBar = document.getElementById('searchBottomPaginationBar');
+        dom.searchBottomResultsCount = document.getElementById('searchBottomResultsCount');
+        dom.bottomPrevPageBtn = document.getElementById('bottomPrevPageBtn');
+        dom.bottomPageIndicator = document.getElementById('bottomPageIndicator');
+        dom.bottomNextPageBtn = document.getElementById('bottomNextPageBtn');
 
         dom.builderDeckSelect = document.getElementById('builderDeckSelect');
         dom.builderRenameDeckBtn = document.getElementById('builderRenameDeckBtn');
@@ -2098,11 +2324,17 @@
         dom.clearSpoilerSetsBtn = document.getElementById('clearSpoilerSetsBtn');
         dom.upcomingSetsPills = document.getElementById('upcomingSetsPills');
         dom.spoilerActiveFiltersSummary = document.getElementById('spoilerActiveFiltersSummary');
+        dom.spoilerResultsPanel = document.getElementById('spoilerResultsPanel');
         dom.spoilerResultsCount = document.getElementById('spoilerResultsCount');
         dom.spoilerPrevPageBtn = document.getElementById('spoilerPrevPageBtn');
         dom.spoilerPageIndicator = document.getElementById('spoilerPageIndicator');
         dom.spoilerNextPageBtn = document.getElementById('spoilerNextPageBtn');
         dom.spoilerResultsGrid = document.getElementById('spoilerResultsGrid');
+        dom.spoilerBottomPaginationBar = document.getElementById('spoilerBottomPaginationBar');
+        dom.spoilerBottomResultsCount = document.getElementById('spoilerBottomResultsCount');
+        dom.spoilerBottomPrevPageBtn = document.getElementById('spoilerBottomPrevPageBtn');
+        dom.spoilerBottomPageIndicator = document.getElementById('spoilerBottomPageIndicator');
+        dom.spoilerBottomNextPageBtn = document.getElementById('spoilerBottomNextPageBtn');
 
         dom.wishlistSelect = document.getElementById('wishlistSelect');
         dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
@@ -2223,7 +2455,8 @@
       function normalizeSubtypeInput(raw) {
         const clean = String(raw || '').trim().toLowerCase();
         if (!clean) return '';
-        return SUBTYPE_FR_TO_EN[clean] || clean;
+        const noAccent = stripAccentsLow(clean);
+        return SUBTYPE_FR_TO_EN[clean] || SUBTYPE_FR_TO_EN[noAccent] || clean;
       }
 
       function renderSetsControls() {
@@ -2397,12 +2630,16 @@
           '-set:unk',
           '-set:cmb1',
           '-set:cmb2',
+          '-set:thp1',
+          '-set:thp2',
+          '-set:thp3',
           '-layout:art-series',
           '-layout:planar',
           '-layout:emblem',
           '-layout:scheme',
           '-layout:vanguard',
           '-layout:sticker',
+          '-layout:conspiracy',
           '-t:dungeon',
           '-t:attraction',
           '-t:contraption',
@@ -2413,7 +2650,6 @@
           '-t:scheme',
           '-t:vanguard',
           '-t:conspiracy',
-          '-t:hero',
           '-t:card',
           '-is:funny'
         ];
@@ -2614,8 +2850,7 @@
               tl.startsWith('phenomenon') ||
               tl.startsWith('scheme') ||
               tl.startsWith('vanguard') ||
-              tl.includes('conspiracy') ||
-              tl.startsWith('hero')
+              tl.includes('conspiracy')
             ) {
               return false;
             }
@@ -2641,7 +2876,18 @@
         return resultObj;
       }
 
-      async function executeSearch(page = 1) {
+      function scrollToSearchResultsTop() {
+        const target = dom.searchResultsPanel || dom.searchResultsGrid;
+        if (!target) return;
+        const headerOffset = 84;
+        const topPos = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+      }
+
+      async function executeSearch(page = 1, scrollToTop = false) {
+        if (scrollToTop) {
+          scrollToSearchResultsTop();
+        }
         const q = buildScryfallQuery();
         state.lastQuery = q;
         state.currentPage = page;
@@ -2706,14 +2952,23 @@
       function renderSearchResults(emptyMessage = 'Aucune carte trouvée.') {
         if (!dom.searchResultsGrid) return;
         const totalPages = state.totalCards > 0 ? Math.max(1, Math.ceil(state.totalCards / CARDS_PER_PAGE)) : 1;
-        if (dom.searchResultsCount) {
-          dom.searchResultsCount.textContent = state.totalCards > 0 ? `(${state.totalCards} carte(s))` : '';
-        }
-        if (dom.pageIndicator) {
-          dom.pageIndicator.textContent = state.totalCards > 0 ? `Page ${state.currentPage} / ${totalPages}` : `Page ${state.currentPage}`;
-        }
+        const countLabel = state.totalCards > 0 ? `(${state.totalCards} carte(s))` : '';
+        const pageLabel = state.totalCards > 0 ? `Page ${state.currentPage} / ${totalPages}` : `Page ${state.currentPage}`;
+
+        if (dom.searchResultsCount) dom.searchResultsCount.textContent = countLabel;
+        if (dom.pageIndicator) dom.pageIndicator.textContent = pageLabel;
         if (dom.prevPageBtn) dom.prevPageBtn.disabled = state.currentPage <= 1;
         if (dom.nextPageBtn) dom.nextPageBtn.disabled = !state.hasMore;
+
+        if (dom.searchBottomResultsCount) dom.searchBottomResultsCount.textContent = countLabel;
+        if (dom.bottomPageIndicator) dom.bottomPageIndicator.textContent = pageLabel;
+        if (dom.bottomPrevPageBtn) dom.bottomPrevPageBtn.disabled = state.currentPage <= 1;
+        if (dom.bottomNextPageBtn) dom.bottomNextPageBtn.disabled = !state.hasMore;
+        if (dom.searchBottomPaginationBar) {
+          const showBottom = state.searchResults.length > 0 && (state.currentPage > 1 || state.hasMore);
+          dom.searchBottomPaginationBar.classList.toggle('hidden', !showBottom);
+          dom.searchBottomPaginationBar.classList.toggle('flex', showBottom);
+        }
 
         if (state.searchResults.length === 0) {
           dom.searchResultsGrid.innerHTML = `
@@ -2806,8 +3061,17 @@
         updateSpoilerFiltersSummary();
       }
 
-      async function executeSpoilerSearch(page = 1) {
+      function scrollToSpoilerResultsTop() {
+        const target = dom.spoilerResultsPanel || dom.spoilerResultsGrid;
+        if (!target) return;
+        const headerOffset = 84;
+        const topPos = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+      }
+
+      async function executeSpoilerSearch(page = 1, scrollToTop = false) {
         if (state.spoilerLoading) return;
+        if (scrollToTop) scrollToSpoilerResultsTop();
         state.spoilerLoading = true;
         state.spoilerCurrentPage = page;
         const q = buildSpoilerScryfallQuery();
@@ -2850,12 +3114,23 @@
 
       function renderSpoilerResults(emptyMessage = 'Aucune carte à venir trouvée.') {
         if (!dom.spoilerResultsGrid) return;
-        if (dom.spoilerResultsCount) {
-          dom.spoilerResultsCount.textContent = state.spoilerTotalCards > 0 ? `(${state.spoilerTotalCards} carte(s) à venir)` : '';
-        }
-        if (dom.spoilerPageIndicator) dom.spoilerPageIndicator.textContent = `Page ${state.spoilerCurrentPage}`;
+        const countLabel = state.spoilerTotalCards > 0 ? `(${state.spoilerTotalCards} carte(s) à venir)` : '';
+        const pageLabel = `Page ${state.spoilerCurrentPage}`;
+
+        if (dom.spoilerResultsCount) dom.spoilerResultsCount.textContent = countLabel;
+        if (dom.spoilerPageIndicator) dom.spoilerPageIndicator.textContent = pageLabel;
         if (dom.spoilerPrevPageBtn) dom.spoilerPrevPageBtn.disabled = state.spoilerCurrentPage <= 1;
         if (dom.spoilerNextPageBtn) dom.spoilerNextPageBtn.disabled = !state.spoilerHasMore;
+
+        if (dom.spoilerBottomResultsCount) dom.spoilerBottomResultsCount.textContent = countLabel;
+        if (dom.spoilerBottomPageIndicator) dom.spoilerBottomPageIndicator.textContent = pageLabel;
+        if (dom.spoilerBottomPrevPageBtn) dom.spoilerBottomPrevPageBtn.disabled = state.spoilerCurrentPage <= 1;
+        if (dom.spoilerBottomNextPageBtn) dom.spoilerBottomNextPageBtn.disabled = !state.spoilerHasMore;
+        if (dom.spoilerBottomPaginationBar) {
+          const showBottom = state.spoilerResults.length > 0 && (state.spoilerCurrentPage > 1 || state.spoilerHasMore);
+          dom.spoilerBottomPaginationBar.classList.toggle('hidden', !showBottom);
+          dom.spoilerBottomPaginationBar.classList.toggle('flex', showBottom);
+        }
 
         if (state.spoilerResults.length === 0) {
           dom.spoilerResultsGrid.innerHTML = `
@@ -4064,6 +4339,9 @@
           '-set:unk',
           '-set:cmb1',
           '-set:cmb2',
+          '-set:thp1',
+          '-set:thp2',
+          '-set:thp3',
           '-layout:art-series',
           '-layout:planar',
           '-layout:emblem',
@@ -4081,7 +4359,6 @@
           '-t:scheme',
           '-t:vanguard',
           '-t:conspiracy',
-          '-t:hero',
           '-t:card',
           '-is:funny'
         ];
@@ -5078,7 +5355,7 @@
             if (list.length === 0) return;
             const roleEur = sumCardsPrice(list);
             sectionsHtml.push(`
-              <div data-ded-drop-kind="role" data-ded-drop-value="${escapeHtml(roleName)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
+              <div data-ded-drop-kind="role" data-drop-value="${escapeHtml(roleName)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
                 <div class="flex items-center justify-between">
                   <h3 class="font-magic text-sm font-bold text-emerald-300">${escapeHtml(roleName)}</h3>
                   <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${roleEur.toFixed(2)} €</span></span>
@@ -5101,7 +5378,7 @@
             if (!list || list.length === 0) return;
             const catEur = sumCardsPrice(list);
             sectionsHtml.push(`
-              <div data-ded-drop-kind="type" data-ded-drop-value="${escapeHtml(cat)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
+              <div data-ded-drop-kind="type" data-drop-value="${escapeHtml(cat)}" class="ded-dropzone arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3 transition">
                 <div class="flex items-center justify-between">
                   <h3 class="font-magic text-sm font-bold text-slate-200">${escapeHtml(TYPE_LABELS[cat] || cat)}</h3>
                   <span class="text-xs font-bold text-amber-300">${list.reduce((s, i) => s + (i.qty || 1), 0)} carte(s) • <span class="text-emerald-300">${catEur.toFixed(2)} €</span></span>
@@ -7491,10 +7768,16 @@
         });
 
         dom.prevPageBtn?.addEventListener('click', () => {
-          if (state.currentPage > 1) executeSearch(state.currentPage - 1);
+          if (state.currentPage > 1) executeSearch(state.currentPage - 1, true);
         });
         dom.nextPageBtn?.addEventListener('click', () => {
-          if (state.hasMore) executeSearch(state.currentPage + 1);
+          if (state.hasMore) executeSearch(state.currentPage + 1, true);
+        });
+        dom.bottomPrevPageBtn?.addEventListener('click', () => {
+          if (state.currentPage > 1) executeSearch(state.currentPage - 1, true);
+        });
+        dom.bottomNextPageBtn?.addEventListener('click', () => {
+          if (state.hasMore) executeSearch(state.currentPage + 1, true);
         });
 
         dom.builderDeckSelect?.addEventListener('change', () => {
@@ -7805,10 +8088,16 @@
           executeSpoilerSearch(1);
         });
         dom.spoilerPrevPageBtn?.addEventListener('click', () => {
-          if (state.spoilerCurrentPage > 1) executeSpoilerSearch(state.spoilerCurrentPage - 1);
+          if (state.spoilerCurrentPage > 1) executeSpoilerSearch(state.spoilerCurrentPage - 1, true);
         });
         dom.spoilerNextPageBtn?.addEventListener('click', () => {
-          if (state.spoilerHasMore) executeSpoilerSearch(state.spoilerCurrentPage + 1);
+          if (state.spoilerHasMore) executeSpoilerSearch(state.spoilerCurrentPage + 1, true);
+        });
+        dom.spoilerBottomPrevPageBtn?.addEventListener('click', () => {
+          if (state.spoilerCurrentPage > 1) executeSpoilerSearch(state.spoilerCurrentPage - 1, true);
+        });
+        dom.spoilerBottomNextPageBtn?.addEventListener('click', () => {
+          if (state.spoilerHasMore) executeSpoilerSearch(state.spoilerCurrentPage + 1, true);
         });
 
         dom.copyWishlistEnTxtBtn?.addEventListener('click', async () => {
