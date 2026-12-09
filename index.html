@@ -115,6 +115,9 @@
         <button type="button" data-main-tab="community-decks" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           💡 Synergies Commandant
         </button>
+        <button type="button" data-main-tab="spoilers" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          🔮 Spoilers &amp; À venir
+        </button>
         <button type="button" data-main-tab="wishlists" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           Listes &amp; Achats
         </button>
@@ -333,7 +336,12 @@
 
           <!-- Mécaniques & Synergies -->
           <div class="pt-2 border-t border-slate-800/80 space-y-2">
-            <span class="text-xs font-semibold text-slate-300 block">Mécaniques &amp; synergies (cumulables)</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300">Mécaniques &amp; synergies (cumulables)</span>
+              <button type="button" id="newReleasesToggleBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
+                🆕 New (Dernières sorties)
+              </button>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs">
               <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
@@ -691,7 +699,7 @@
               step="0.5"
               min="0"
               placeholder="Illimité"
-              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
             />
           </div>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
@@ -741,7 +749,295 @@
       </div>
     </section>
 
-    <!-- ONGLET 5 : LISTES & ACHATS -->
+    <!-- ONGLET 5 : SPOILERS & CARTES À VENIR (Avec tous les filtres Atelier & Recherche) -->
+    <section id="tab-spoilers" class="hidden space-y-4">
+      <div class="arcane-panel border border-purple-500/35 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-magic text-lg sm:text-xl font-bold text-purple-300">🔮 Spoilers, Révélations &amp; Cartes pas encore sorties</h2>
+            <p class="text-xs text-slate-400">Mise à jour automatique en direct des extensions à venir (ex : <strong class="text-purple-200">Nauctis</strong>, <strong class="text-purple-200">Marvel</strong>...) + synchronisation <strong class="text-purple-200">Magic-Ville Spoilers</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="syncMagicVilleSpoilersBtn" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 transition">
+              🔄 Sync Magic-Ville
+            </button>
+            <a href="https://www.magic-ville.com/fr/spoilers" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl font-bold bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/40 transition">
+              🌐 Magic-Ville Spoilers
+            </a>
+            <a href="https://mythicspoiler.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl font-bold bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition">
+              🔥 MythicSpoiler
+            </a>
+            <a href="https://scryfall.com/search?q=is%3Aupcoming&order=spoiled" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 transition">
+              📡 Scryfall Upcoming
+            </a>
+          </div>
+        </div>
+
+        <form id="spoilerSearchForm" class="space-y-3 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <input
+                id="spoilerSearchInput"
+                type="text"
+                placeholder="Filtrer les cartes pas encore sorties par nom ou effet (ex : Nauctis, dragon, jeton, piochez...)"
+                class="w-full bg-arcane-950 border border-slate-700 focus:border-purple-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+              />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-500 hover:bg-purple-400 text-slate-950 shadow-lg shadow-purple-500/20 transition shrink-0">
+              🔮 Filtrer les spoilers
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-slate-400 font-medium">Mode :</span>
+              <button type="button" data-spoiler-search-mode="all" class="spoiler-search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 transition">
+                Nom + Texte
+              </button>
+              <button type="button" data-spoiler-search-mode="name" class="spoiler-search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                Nom seul
+              </button>
+              <button type="button" data-spoiler-search-mode="text" class="spoiler-search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                Texte / Effet seul
+              </button>
+            </div>
+            <button type="button" id="resetSpoilerFiltersBtn" class="text-xs text-rose-300 hover:text-rose-200 underline">
+              Réinitialiser les filtres
+            </button>
+          </div>
+        </form>
+
+        <!-- Filtres Couleurs & Types -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
+              <select id="spoilerColorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-purple-300 outline-none">
+                <option value="playable">Jouable dans ces couleurs (≤)</option>
+                <option value="exact">Identité exacte (=)</option>
+                <option value="include">Contient ces couleurs (≥)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-spoiler-color="W" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-4 h-4 shrink-0" /> Blanc
+              </button>
+              <button type="button" data-spoiler-color="U" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-4 h-4 shrink-0" /> Bleu
+              </button>
+              <button type="button" data-spoiler-color="B" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-4 h-4 shrink-0" /> Noir
+              </button>
+              <button type="button" data-spoiler-color="R" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-4 h-4 shrink-0" /> Rouge
+              </button>
+              <button type="button" data-spoiler-color="G" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-4 h-4 shrink-0" /> Vert
+              </button>
+              <button type="button" data-spoiler-color="C" class="spoiler-color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-4 h-4 shrink-0" /> Incolore
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-spoiler-type-toggle="commander" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
+              <button type="button" data-spoiler-type-toggle="creature" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
+              <button type="button" data-spoiler-type-toggle="instant" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
+              <button type="button" data-spoiler-type-toggle="sorcery" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
+              <button type="button" data-spoiler-type-toggle="artifact" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
+              <button type="button" data-spoiler-type-toggle="enchantment" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
+              <button type="button" data-spoiler-type-toggle="planeswalker" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
+              <button type="button" data-spoiler-type-toggle="land" class="spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtres secondaires -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
+          <div>
+            <label for="spoilerSubtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu</label>
+            <input id="spoilerSubtypeFilterInput" type="text" placeholder="Ex : Elfe, Dragon, Trésor..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label for="spoilerCmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
+            <select id="spoilerCmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6+">6 ou plus</option>
+            </select>
+          </div>
+          <div>
+            <label for="spoilerRarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
+            <select id="spoilerRarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Toutes</option>
+              <option value="common">Commune</option>
+              <option value="uncommon">Unco</option>
+              <option value="rare">Rare</option>
+              <option value="mythic">Mythique</option>
+            </select>
+          </div>
+          <div>
+            <label for="spoilerKeywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
+            <select id="spoilerKeywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="flying">Vol</option>
+              <option value="deathtouch">Contact mortel</option>
+              <option value="lifelink">Lien de vie</option>
+              <option value="trample">Piétinement</option>
+              <option value="haste">Célérité</option>
+              <option value="hexproof">Défense talismanique</option>
+              <option value="indestructible">Indestructible</option>
+              <option value="flash">Flash</option>
+              <option value="vigilance">Vigilance</option>
+              <option value="menace">Menace</option>
+              <option value="reach">Portée</option>
+            </select>
+          </div>
+          <div>
+            <label for="spoilerMaxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix préco max (€)</label>
+            <input id="spoilerMaxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 10" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label for="spoilerSortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
+            <select id="spoilerSortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="spoiled">Derniers spoilers révélés</option>
+              <option value="released">Date de sortie</option>
+              <option value="rarity">Rareté</option>
+              <option value="cmc">Coût de mana</option>
+              <option value="eur">Prix (€)</option>
+              <option value="name">Nom</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Extensions à venir -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-purple-200">Extensions à venir (pas encore sorties)</span>
+            <button type="button" id="clearSpoilerSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
+              Toutes les extensions à venir
+            </button>
+          </div>
+          <div id="upcomingSetsPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Mécaniques & Synergies -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <span class="text-xs font-semibold text-slate-300 block">Mécaniques &amp; synergies (cumulables)</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 text-xs">
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="draw" />
+              <span>Pioche</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="cardAdvantage" />
+              <span>Card Advantage</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="token" />
+              <span>Jeton</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="counter" />
+              <span>Marqueurs</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="deathTrigger" />
+              <span>Effet de mort / Départ</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="tutor" />
+              <span>Tuteur</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="gameChanger" />
+              <span>Game Changer</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="extraLand" />
+              <span>Terrain supplémentaire</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="extraMana" />
+              <span>Mana supplémentaire</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="boardwipe" />
+              <span>Rase-table</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="doubler" />
+              <span>Doubleur</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="copy" />
+              <span>Copie</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="ramp" />
+              <span>Ramp / Terrain</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="etb" />
+              <span>Arrivée en jeu (ETB)</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="sacrifice" />
+              <span>Sacrifice</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="reanimate" />
+              <span>Réanimation</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="removal" />
+              <span>Gestion (Removal)</span>
+            </label>
+            <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="spoiler-mech-checkbox accent-purple-400" data-spoiler-mech-key="counterspell" />
+              <span>Contre-sort</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="spoilerActiveFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Résultats Spoilers -->
+      <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="font-magic text-base sm:text-lg font-bold text-purple-300">Cartes révélées à venir</h3>
+            <span id="spoilerResultsCount" class="text-xs text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" id="spoilerPrevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              ← Préc.
+            </button>
+            <span id="spoilerPageIndicator" class="text-slate-300 font-semibold">Page 1</span>
+            <button type="button" id="spoilerNextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
+              Suiv. →
+            </button>
+          </div>
+        </div>
+
+        <div id="spoilerResultsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          <div class="col-span-full text-center py-10 text-xs sm:text-sm text-purple-300">
+            Chargement automatique des cartes pas encore sorties...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 6 : LISTES & ACHATS -->
     <section id="tab-wishlists" class="hidden space-y-4">
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <div class="space-y-1">
@@ -984,6 +1280,10 @@
       };
 
       const FRENCH_SET_NAMES = {
+        nau: 'Nauctis : Le Royaume englouti',
+        nac: 'Commandant Nauctis',
+        mdd: 'Marvel : Destinée du Darkhold',
+        mdc: 'Commandant Marvel : Darkhold',
         mh3: 'Horizons du Moderne 3',
         m3c: 'Commandant Horizons du Moderne 3',
         otj: 'Les Hors-la-loi de Crocs-Tonnerre',
@@ -1233,6 +1533,7 @@
         setFilterSearch: '',
         selectedSets: [],
         maxPrice: '',
+        onlyNewReleases: false,
         sortBy: 'edhrec',
         mechanics: {
           draw: false,
@@ -1282,6 +1583,42 @@
         communityPage: 1,
         communityPageSize: 24,
         communityLoading: false,
+        spoilerSearchMode: 'all',
+        spoilerColorMatchMode: 'playable',
+        spoilerSelectedColors: [],
+        spoilerSelectedTypes: [],
+        spoilerSubtype: '',
+        spoilerCmc: '',
+        spoilerRarity: '',
+        spoilerKeyword: '',
+        spoilerSelectedSets: [],
+        spoilerMaxPrice: '',
+        spoilerSortBy: 'spoiled',
+        spoilerMechanics: {
+          draw: false,
+          cardAdvantage: false,
+          token: false,
+          counter: false,
+          deathTrigger: false,
+          tutor: false,
+          gameChanger: false,
+          extraLand: false,
+          extraMana: false,
+          boardwipe: false,
+          doubler: false,
+          copy: false,
+          ramp: false,
+          etb: false,
+          sacrifice: false,
+          reanimate: false,
+          removal: false,
+          counterspell: false
+        },
+        spoilerCurrentPage: 1,
+        spoilerTotalCards: 0,
+        spoilerHasMore: false,
+        spoilerResults: [],
+        spoilerLoading: false,
         decks: [defaultDeck],
         activeDeckId: defaultDeck.id,
         dedicatedDeckId: defaultDeck.id,
@@ -1321,6 +1658,7 @@
         dom.clearSelectedSetsBtn = document.getElementById('clearSelectedSetsBtn');
         dom.selectedSetsPills = document.getElementById('selectedSetsPills');
         dom.setsMultiChecklist = document.getElementById('setsMultiChecklist');
+        dom.newReleasesToggleBtn = document.getElementById('newReleasesToggleBtn');
         dom.activeFiltersSummary = document.getElementById('activeFiltersSummary');
 
         dom.searchResultsCount = document.getElementById('searchResultsCount');
@@ -1382,6 +1720,26 @@
         dom.commPageIndicator = document.getElementById('commPageIndicator');
         dom.commNextPageBtn = document.getElementById('commNextPageBtn');
         dom.communityResultsContainer = document.getElementById('communityResultsContainer');
+
+        dom.syncMagicVilleSpoilersBtn = document.getElementById('syncMagicVilleSpoilersBtn');
+        dom.spoilerSearchForm = document.getElementById('spoilerSearchForm');
+        dom.spoilerSearchInput = document.getElementById('spoilerSearchInput');
+        dom.resetSpoilerFiltersBtn = document.getElementById('resetSpoilerFiltersBtn');
+        dom.spoilerColorMatchModeSelect = document.getElementById('spoilerColorMatchModeSelect');
+        dom.spoilerSubtypeFilterInput = document.getElementById('spoilerSubtypeFilterInput');
+        dom.spoilerCmcFilterSelect = document.getElementById('spoilerCmcFilterSelect');
+        dom.spoilerRarityFilterSelect = document.getElementById('spoilerRarityFilterSelect');
+        dom.spoilerKeywordFilterSelect = document.getElementById('spoilerKeywordFilterSelect');
+        dom.spoilerMaxPriceInput = document.getElementById('spoilerMaxPriceInput');
+        dom.spoilerSortFilterSelect = document.getElementById('spoilerSortFilterSelect');
+        dom.clearSpoilerSetsBtn = document.getElementById('clearSpoilerSetsBtn');
+        dom.upcomingSetsPills = document.getElementById('upcomingSetsPills');
+        dom.spoilerActiveFiltersSummary = document.getElementById('spoilerActiveFiltersSummary');
+        dom.spoilerResultsCount = document.getElementById('spoilerResultsCount');
+        dom.spoilerPrevPageBtn = document.getElementById('spoilerPrevPageBtn');
+        dom.spoilerPageIndicator = document.getElementById('spoilerPageIndicator');
+        dom.spoilerNextPageBtn = document.getElementById('spoilerNextPageBtn');
+        dom.spoilerResultsGrid = document.getElementById('spoilerResultsGrid');
 
         dom.wishlistSelect = document.getElementById('wishlistSelect');
         dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
@@ -1927,13 +2285,525 @@
                 code,
                 name: FRENCH_SET_NAMES[code] || s.name,
                 enName: s.name,
-                releasedAt: s.released_at || ''
+                releasedAt: s.released_at || '',
+                setType: s.set_type || ''
               };
             });
           renderSetsControls();
+          renderUpcomingSetsControls();
+          if (state.activeTab === 'spoilers' && state.spoilerResults.length === 0) {
+            executeSpoilerSearch(1);
+          }
         } catch (err) {
           // Ignore network error on sets list
         }
+      }
+
+      function getUpcomingSetsList() {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        return (state.allSets || []).filter((s) => {
+          if (!s.releasedAt || s.releasedAt <= todayStr) return false;
+          const st = String(s.setType || '').toLowerCase();
+          return !['token', 'memorabilia', 'minigame', 'vanguard', 'alchemy'].includes(st);
+        });
+      }
+
+      function renderUpcomingSetsControls() {
+        if (!dom.upcomingSetsPills) return;
+        const upcomingSets = getUpcomingSetsList();
+
+        if (dom.clearSpoilerSetsBtn) {
+          dom.clearSpoilerSetsBtn.classList.toggle('hidden', state.spoilerSelectedSets.length === 0);
+        }
+
+        if (upcomingSets.length === 0) {
+          dom.upcomingSetsPills.innerHTML = '<span class="text-[11px] text-slate-400">Toutes les cartes à venir révélées sur Scryfall (<code class="text-purple-300">is:upcoming</code>) sont affichées automatiquement.</span>';
+          return;
+        }
+
+        dom.upcomingSetsPills.innerHTML = upcomingSets.map((s) => {
+          const active = state.spoilerSelectedSets.includes(s.code);
+          return `
+            <button
+              type="button"
+              data-spoiler-set-code="${escapeHtml(s.code)}"
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-purple-500 text-slate-950 font-bold shadow-md shadow-purple-500/20' : 'bg-arcane-950 text-purple-200 border border-purple-400/35 hover:border-purple-300'}"
+            >
+              🔮 ${escapeHtml(s.name)} (${escapeHtml(s.code.toUpperCase())}) • ${escapeHtml(s.releasedAt)}
+            </button>
+          `;
+        }).join('');
+
+        dom.upcomingSetsPills.querySelectorAll('[data-spoiler-set-code]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-spoiler-set-code');
+            if (!code) return;
+            if (state.spoilerSelectedSets.includes(code)) {
+              state.spoilerSelectedSets = state.spoilerSelectedSets.filter((c) => c !== code);
+            } else {
+              state.spoilerSelectedSets.push(code);
+            }
+            renderUpcomingSetsControls();
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        });
+      }
+
+      function buildSpoilerScryfallQuery() {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const upcomingSets = getUpcomingSetsList();
+        const upcomingSetClauses = upcomingSets.slice(0, 25).map((s) => `e:${s.code}`);
+        const baseFutureParts = ['is:upcoming', `date>${todayStr}`, ...upcomingSetClauses];
+        const clauses = [`(${baseFutureParts.join(' or ')})`, '-is:token'];
+
+        const rawText = (dom.spoilerSearchInput?.value || '').trim().replace(/"/g, '');
+        if (rawText) {
+          const matchingSetByText = upcomingSets.find((s) =>
+            s.name.toLowerCase().includes(rawText.toLowerCase()) ||
+            s.enName.toLowerCase().includes(rawText.toLowerCase()) ||
+            s.code === rawText.toLowerCase()
+          );
+          if (matchingSetByText && state.spoilerSelectedSets.length === 0) {
+            clauses.push(`e:${matchingSetByText.code}`);
+          } else {
+            const term = rawText.includes(' ') ? `"${rawText}"` : rawText;
+            if (state.spoilerSearchMode === 'name') {
+              clauses.push(term);
+            } else if (state.spoilerSearchMode === 'text') {
+              clauses.push(buildOracleClause(rawText));
+            } else {
+              const typeLineClause = buildTypeLineClause(rawText);
+              const subParts = [term, buildOracleClause(rawText)];
+              if (typeLineClause) subParts.push(`(${typeLineClause})`);
+              clauses.push(`(${subParts.join(' or ')})`);
+            }
+          }
+        }
+
+        if (state.spoilerSelectedColors.length > 0) {
+          const hasC = state.spoilerSelectedColors.includes('C');
+          const wubrg = state.spoilerSelectedColors.filter((c) => c !== 'C').join('');
+          if (state.spoilerColorMatchMode === 'playable') {
+            if (hasC && !wubrg) clauses.push('id:c');
+            else if (wubrg) clauses.push(`id<=${wubrg}`);
+          } else if (state.spoilerColorMatchMode === 'exact') {
+            if (hasC && !wubrg) clauses.push('id:c');
+            else if (wubrg) clauses.push(`id=${wubrg}`);
+          } else {
+            if (wubrg) clauses.push(`id>=${wubrg}`);
+            if (hasC) clauses.push('id:c');
+          }
+        }
+
+        if (state.spoilerSelectedTypes.length > 0) {
+          const typeClauses = state.spoilerSelectedTypes.map((t) => {
+            if (t === 'commander') return '((t:legendary t:creature) or is:commander)';
+            return `t:${t}`;
+          });
+          clauses.push(typeClauses.length === 1 ? typeClauses[0] : `(${typeClauses.join(' or ')})`);
+        }
+
+        const subEn = normalizeSubtypeInput(dom.spoilerSubtypeFilterInput?.value || '');
+        if (subEn) {
+          clauses.push(`t:${subEn.includes(' ') ? `"${subEn}"` : subEn}`);
+        }
+
+        if (state.spoilerCmc) {
+          if (state.spoilerCmc === '6+') clauses.push('cmc>=6');
+          else clauses.push(`cmc=${state.spoilerCmc}`);
+        }
+
+        if (state.spoilerRarity) {
+          clauses.push(`r:${state.spoilerRarity}`);
+        }
+
+        if (state.spoilerKeyword) {
+          clauses.push(`kw:"${state.spoilerKeyword}"`);
+        }
+
+        if (state.spoilerSelectedSets.length > 0) {
+          const setClauses = state.spoilerSelectedSets.map((code) => `e:${code}`);
+          clauses.push(setClauses.length === 1 ? setClauses[0] : `(${setClauses.join(' or ')})`);
+        }
+
+        const maxP = parseFloat(dom.spoilerMaxPriceInput?.value || '');
+        if (!Number.isNaN(maxP) && maxP > 0) {
+          clauses.push(`eur<=${maxP}`);
+        }
+
+        const m = state.spoilerMechanics;
+        if (m.draw) clauses.push('(o:"draw a card" or o:"draw two cards" or o:"draw three cards" or o:"draw x cards")');
+        if (m.cardAdvantage) clauses.push('(o:"draw a card" or o:"draw two cards" or o:scry or o:surveil or o:"look at the top")');
+        if (m.token) clauses.push('(o:"create" o:token)');
+        if (m.counter) clauses.push('(o:counter o:put or o:"+1/+1 counter" or o:proliferate)');
+        if (m.deathTrigger) clauses.push('(o:dies or o:"leaves the battlefield")');
+        if (m.tutor) clauses.push('(o:"search your library" -o:"basic land card")');
+        if (m.gameChanger) clauses.push('is:gamechanger');
+        if (m.extraLand) clauses.push('o:"additional land"');
+        if (m.extraMana) clauses.push('(o:"add {" or o:"add one mana" or o:"add two mana") -t:land');
+        if (m.boardwipe) clauses.push('(otag:board-wipe or o:"destroy all creatures" or o:"exile all creatures")');
+        if (m.doubler) clauses.push('(o:twice or o:"double the number" or o:"an additional time")');
+        if (m.copy) clauses.push('(otag:copy-creature or otag:copy-permanent or otag:copy-spell or o:"as a copy of" or o:"becomes a copy" or o:"token that\'s a copy" or o:"copy target")');
+        if (m.ramp) clauses.push('(o:"search your library" o:land or o:"add {" or o:treasure)');
+        if (m.etb) clauses.push('(o:"enters" -o:"enters tapped")');
+        if (m.sacrifice) clauses.push('(o:sacrifice -o:"sacrifice a land")');
+        if (m.reanimate) clauses.push('(o:"from your graveyard to the battlefield" or o:"return target creature card from your graveyard")');
+        if (m.removal) clauses.push('(o:"destroy target" or o:"exile target" or o:"deals" o:"damage to target")');
+        if (m.counterspell) clauses.push('(o:"counter target spell" or o:"counter target activated" or o:"counter target triggered")');
+
+        return clauses.join(' ').trim();
+      }
+
+      async function syncSpoilersFromMagicVille() {
+        if (state.spoilerLoading) return;
+        state.spoilerLoading = true;
+        if (dom.spoilerResultsGrid) {
+          dom.spoilerResultsGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-emerald-300">
+              Synchronisation avec Magic-Ville Spoilers en cours...
+            </div>
+          `;
+        }
+
+        try {
+          const proxies = [
+            (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+            (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+            (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`
+          ];
+          let htmlText = '';
+          for (const makeProxy of proxies) {
+            try {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 8000);
+              const res = await fetch(makeProxy('https://www.magic-ville.com/fr/spoilers'), { signal: controller.signal });
+              clearTimeout(timer);
+              if (res.ok) {
+                const txt = await res.text();
+                if (txt && txt.length > 500) {
+                  htmlText = txt;
+                  break;
+                }
+              }
+            } catch (e) {
+              // Relais suivant
+            }
+          }
+
+          if (!htmlText) {
+            state.spoilerLoading = false;
+            showToast('Impossible de joindre Magic-Ville via le relais — affichage des spoilers Scryfall en cours.', 'info');
+            executeSpoilerSearch(1);
+            return;
+          }
+
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(htmlText, 'text/html');
+          const extractedNames = new Set();
+          doc.querySelectorAll('a[href*="carte"], a[href*="card"], .card_name, td a, b, strong').forEach((el) => {
+            const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (txt.length >= 3 && txt.length <= 45 && /^[A-Za-zÀ-ÿ0-9'’,\-:\s]+$/.test(txt)) {
+              if (!/^(magic|spoilers|accueil|cartes|decks|forum|tournois|articles|connexion|inscription|nouveaut|voir|tout|suite|page)/i.test(txt)) {
+                extractedNames.add(txt);
+              }
+            }
+          });
+
+          const candidateNames = Array.from(extractedNames).slice(0, 60);
+          if (candidateNames.length === 0) {
+            state.spoilerLoading = false;
+            executeSpoilerSearch(1);
+            return;
+          }
+
+          const resolvedCards = [];
+          const seenOracle = new Set();
+          const todayStr = new Date().toISOString().slice(0, 10);
+
+          for (let i = 0; i < candidateNames.length; i += 20) {
+            const batch = candidateNames.slice(i, i + 20);
+            const identifiers = batch.map((n) => ({ name: n }));
+            try {
+              const scryRes = await fetch('https://api.scryfall.com/cards/collection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers })
+              });
+              if (scryRes.ok) {
+                const payload = await scryRes.json();
+                const found = Array.isArray(payload.data) ? payload.data : [];
+                found.forEach((c) => {
+                  const key = c.oracle_id || c.name;
+                  if (key && !seenOracle.has(key) && (!c.released_at || c.released_at > todayStr)) {
+                    seenOracle.add(key);
+                    resolvedCards.push(c);
+                  }
+                });
+              }
+            } catch (e) {
+              // Ignore lot
+            }
+            await sleepMs(80);
+          }
+
+          state.spoilerLoading = false;
+          if (resolvedCards.length > 0) {
+            state.spoilerResults = await prioritizeFrenchPrintings(resolvedCards);
+            state.spoilerTotalCards = state.spoilerResults.length;
+            state.spoilerHasMore = false;
+            state.spoilerCurrentPage = 1;
+            renderSpoilerResults();
+            showToast(`✅ ${state.spoilerResults.length} carte(s) à venir synchronisée(s) depuis Magic-Ville !`, 'success');
+          } else {
+            executeSpoilerSearch(1);
+          }
+        } catch (err) {
+          state.spoilerLoading = false;
+          executeSpoilerSearch(1);
+        }
+      }
+
+      function updateSpoilerFiltersSummary() {
+        if (!dom.spoilerActiveFiltersSummary) return;
+        const chips = [];
+
+        state.spoilerSelectedColors.forEach((c) => {
+          chips.push({ label: `Couleur: ${c}`, onRemove: () => { state.spoilerSelectedColors = state.spoilerSelectedColors.filter((x) => x !== c); } });
+        });
+        state.spoilerSelectedTypes.forEach((t) => {
+          const lbl = t === 'commander' ? 'Commandant' : t;
+          chips.push({ label: `Type: ${lbl}`, onRemove: () => { state.spoilerSelectedTypes = state.spoilerSelectedTypes.filter((x) => x !== t); } });
+        });
+        if (state.spoilerSubtype) {
+          chips.push({ label: `Sous-type: ${state.spoilerSubtype}`, onRemove: () => { state.spoilerSubtype = ''; if (dom.spoilerSubtypeFilterInput) dom.spoilerSubtypeFilterInput.value = ''; } });
+        }
+        if (state.spoilerCmc) {
+          chips.push({ label: `CCM: ${state.spoilerCmc}`, onRemove: () => { state.spoilerCmc = ''; if (dom.spoilerCmcFilterSelect) dom.spoilerCmcFilterSelect.value = ''; } });
+        }
+        if (state.spoilerRarity) {
+          chips.push({ label: `Rareté: ${state.spoilerRarity}`, onRemove: () => { state.spoilerRarity = ''; if (dom.spoilerRarityFilterSelect) dom.spoilerRarityFilterSelect.value = ''; } });
+        }
+        if (state.spoilerKeyword) {
+          chips.push({ label: `Mot-clé: ${state.spoilerKeyword}`, onRemove: () => { state.spoilerKeyword = ''; if (dom.spoilerKeywordFilterSelect) dom.spoilerKeywordFilterSelect.value = ''; } });
+        }
+        state.spoilerSelectedSets.forEach((code) => {
+          const found = state.allSets.find((s) => s.code === code);
+          const frSet = found ? found.name : (FRENCH_SET_NAMES[code] || code.toUpperCase());
+          chips.push({
+            label: `Ext: ${frSet}`,
+            onRemove: () => {
+              state.spoilerSelectedSets = state.spoilerSelectedSets.filter((c) => c !== code);
+              renderUpcomingSetsControls();
+            }
+          });
+        });
+        if (state.spoilerMaxPrice) {
+          chips.push({ label: `Prix ≤ ${state.spoilerMaxPrice} €`, onRemove: () => { state.spoilerMaxPrice = ''; if (dom.spoilerMaxPriceInput) dom.spoilerMaxPriceInput.value = ''; } });
+        }
+
+        const mechLabels = {
+          draw: 'Pioche', cardAdvantage: 'Card Advantage', token: 'Jeton',
+          counter: 'Marqueurs', deathTrigger: 'Effet de mort / Départ', tutor: 'Tuteur',
+          gameChanger: 'Game Changer', extraLand: 'Terrain supplémentaire', extraMana: 'Mana supplémentaire',
+          boardwipe: 'Rase-table', doubler: 'Doubleur', copy: 'Copie', ramp: 'Ramp / Terrain',
+          etb: 'Arrivée en jeu (ETB)', sacrifice: 'Sacrifice', reanimate: 'Réanimation',
+          removal: 'Gestion (Removal)', counterspell: 'Contre-sort'
+        };
+        Object.keys(mechLabels).forEach((k) => {
+          if (state.spoilerMechanics[k]) {
+            chips.push({
+              label: mechLabels[k],
+              onRemove: () => {
+                state.spoilerMechanics[k] = false;
+                const cb = document.querySelector(`.spoiler-mech-checkbox[data-spoiler-mech-key="${k}"]`);
+                if (cb) cb.checked = false;
+              }
+            });
+          }
+        });
+
+        dom.spoilerActiveFiltersSummary.innerHTML = chips.map((ch, idx) => `
+          <button type="button" data-spoiler-chip-idx="${idx}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-rose-500/20 hover:text-rose-200 transition">
+            <span>${escapeHtml(ch.label)}</span>
+            <span class="font-bold">✕</span>
+          </button>
+        `).join('');
+
+        dom.spoilerActiveFiltersSummary.querySelectorAll('[data-spoiler-chip-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-spoiler-chip-idx'));
+            if (chips[idx]) {
+              chips[idx].onRemove();
+              syncSpoilerFilterButtonsUi();
+              executeSpoilerSearch(1);
+            }
+          });
+        });
+      }
+
+      function syncSpoilerFilterButtonsUi() {
+        if (dom.spoilerColorMatchModeSelect) dom.spoilerColorMatchModeSelect.value = state.spoilerColorMatchMode;
+        document.querySelectorAll('.spoiler-color-filter-btn').forEach((btn) => {
+          const c = btn.getAttribute('data-spoiler-color');
+          const active = state.spoilerSelectedColors.includes(c);
+          btn.classList.toggle('opacity-75', !active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-purple-300', active);
+        });
+        document.querySelectorAll('.spoiler-type-toggle-btn').forEach((btn) => {
+          const t = btn.getAttribute('data-spoiler-type-toggle');
+          const active = state.spoilerSelectedTypes.includes(t);
+          if (t === 'commander' && !active) {
+            btn.className = 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition';
+          } else {
+            btn.className = active
+              ? 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-500 text-slate-950 border border-purple-400 transition'
+              : 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+          }
+        });
+        updateSpoilerFiltersSummary();
+      }
+
+      async function executeSpoilerSearch(page = 1) {
+        if (state.spoilerLoading) return;
+        state.spoilerLoading = true;
+        state.spoilerCurrentPage = page;
+
+        if (dom.spoilerResultsGrid) {
+          dom.spoilerResultsGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-purple-300">
+              Recherche des cartes pas encore sorties sur Scryfall...
+            </div>
+          `;
+        }
+
+        try {
+          const q = buildSpoilerScryfallQuery();
+          const orderParam = encodeURIComponent(state.spoilerSortBy || 'spoiled');
+          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=${orderParam}&unique=cards&include_extras=true&page=${page}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!res.ok || !Array.isArray(data.data) || data.data.length === 0) {
+            state.spoilerResults = [];
+            state.spoilerTotalCards = 0;
+            state.spoilerHasMore = false;
+            renderSpoilerResults();
+            return;
+          }
+
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const strictlyUnreleased = data.data.filter((c) => !c.released_at || c.released_at > todayStr);
+          state.spoilerResults = await prioritizeFrenchPrintings(strictlyUnreleased);
+          state.spoilerTotalCards = data.total_cards || strictlyUnreleased.length;
+          state.spoilerHasMore = Boolean(data.has_more);
+          renderSpoilerResults();
+        } catch (err) {
+          state.spoilerResults = [];
+          state.spoilerTotalCards = 0;
+          state.spoilerHasMore = false;
+          renderSpoilerResults();
+        } finally {
+          state.spoilerLoading = false;
+        }
+      }
+
+      function renderSpoilerResults() {
+        if (!dom.spoilerResultsGrid) return;
+        if (dom.spoilerResultsCount) {
+          dom.spoilerResultsCount.textContent = state.spoilerTotalCards > 0 ? `${state.spoilerTotalCards} carte(s) à venir` : '';
+        }
+        if (dom.spoilerPageIndicator) dom.spoilerPageIndicator.textContent = `Page ${state.spoilerCurrentPage}`;
+        if (dom.spoilerPrevPageBtn) dom.spoilerPrevPageBtn.disabled = state.spoilerCurrentPage <= 1;
+        if (dom.spoilerNextPageBtn) dom.spoilerNextPageBtn.disabled = !state.spoilerHasMore;
+
+        if (!state.spoilerResults || state.spoilerResults.length === 0) {
+          dom.spoilerResultsGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl space-y-2">
+              <p>Aucune carte à venir trouvée avec ces critères (ou aucune saison de spoilers active pour ce filtre).</p>
+              <p class="text-xs text-purple-300">Consultez également <a href="https://www.magic-ville.com/fr/spoilers" target="_blank" rel="noopener noreferrer" class="underline font-bold">Magic-Ville Spoilers</a> ou <a href="https://mythicspoiler.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold">MythicSpoiler</a> pour les fuites de dernière minute.</p>
+            </div>
+          `;
+          return;
+        }
+
+        dom.spoilerResultsGrid.innerHTML = state.spoilerResults.map((card, i) => {
+          const title = card.printed_name || card.name;
+          const img = extractCardImage(card);
+          const price = formatEurPrice(card);
+          const cmUrl = getCardmarketUrl(card);
+          const setCode = card.set ? String(card.set).toUpperCase() : 'NEW';
+          const releaseStr = card.released_at || '';
+          const isEnOnly = card.lang !== 'fr';
+
+          return `
+            <div class="bg-arcane-950/90 border border-purple-500/25 hover:border-purple-400/60 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+              <button
+                type="button"
+                data-spoiler-result-idx="${i}"
+                data-hover-img="${escapeHtml(img)}"
+                data-hover-title="${escapeHtml(title)}"
+                data-hover-price="${escapeHtml(price || releaseStr)}"
+                class="spoiler-card-preview relative block w-full rounded-lg overflow-hidden bg-arcane-900"
+              >
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-purple-950/90 text-[9px] font-extrabold text-purple-200 border border-purple-400/40">${escapeHtml(setCode)}</span>
+                ${isEnOnly ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-bold text-sky-300 border border-sky-400/40">EN</span>' : ''}
+              </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-[11px]">
+                  <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                  <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(price || releaseStr)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-spoiler-add-deck-idx="${i}" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                    + Deck
+                  </button>
+                  <button type="button" data-spoiler-add-maybe-idx="${i}" title="Ajouter aux améliorations du deck" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 border border-violet-400/40 transition">
+                    + Amél.
+                  </button>
+                  <button type="button" data-spoiler-add-wish-idx="${i}" title="Ajouter à la liste cible" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition">
+                    ★
+                  </button>
+                  <a href="${escapeHtml(cmUrl)}" target="_blank" rel="noopener noreferrer" title="Voir sur Cardmarket" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0">
+                    CM
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-deck-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-spoiler-add-deck-idx'));
+            if (state.spoilerResults[idx]) addCardToDeck(state.spoilerResults[idx]);
+          });
+        });
+
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-maybe-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-spoiler-add-maybe-idx'));
+            if (state.spoilerResults[idx]) addCardToMaybeboard(state.spoilerResults[idx]);
+          });
+        });
+
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-wish-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-spoiler-add-wish-idx'));
+            if (state.spoilerResults[idx]) addCardToWishlist(state.spoilerResults[idx]);
+          });
+        });
+
+        dom.spoilerResultsGrid.querySelectorAll('.spoiler-card-preview').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-spoiler-result-idx'));
+            if (state.spoilerResults[idx]) openCardDetailModal(state.spoilerResults[idx]);
+          });
+        });
+
+        bindHoverPreview(dom.spoilerResultsGrid);
       }
 
       function renderSetsControls() {
@@ -2801,7 +3671,8 @@
       }
 
       function buildScryfallQuery(relaxed = false) {
-        const clauses = [];
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const clauses = ['game:paper', '-is:upcoming', `date<=${todayStr}`];
         const rawText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
         if (rawText) {
           const term = rawText.includes(' ') ? `"${rawText}"` : rawText;
@@ -2868,6 +3739,13 @@
           clauses.push(`eur<=${maxP}`);
         }
 
+        if (state.onlyNewReleases) {
+          const cutoff = new Date();
+          cutoff.setDate(cutoff.getDate() - 60);
+          const cutoffStr = cutoff.toISOString().slice(0, 10);
+          clauses.push(`date>=${cutoffStr}`);
+        }
+
         const m = state.mechanics;
         if (m.draw) clauses.push('(o:"draw a card" or o:"draw two cards" or o:"draw three cards" or o:"draw x cards")');
         if (m.cardAdvantage) clauses.push('(o:"draw a card" or o:"draw two cards" or o:scry or o:surveil or o:"look at the top")');
@@ -2888,11 +3766,12 @@
         if (m.removal) clauses.push('(o:"destroy target" or o:"exile target" or o:"deals" o:"damage to target")');
         if (m.counterspell) clauses.push('(o:"counter target spell" or o:"counter target activated" or o:"counter target triggered")');
 
-        return clauses.join(' ').trim() || 'game:paper';
+        return clauses.join(' ').trim();
       }
 
       async function fetchScryfallPage(q, page = 1) {
-        const orderParam = encodeURIComponent(state.sortBy || 'edhrec');
+        const effectiveOrder = state.onlyNewReleases && state.sortBy === 'edhrec' ? 'released' : (state.sortBy || 'edhrec');
+        const orderParam = encodeURIComponent(effectiveOrder);
         const langQuery = /\blang:[a-z]+\b/i.test(q) ? q : `${q} (lang:fr or lang:en)`;
         const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(langQuery)}&order=${orderParam}&page=${page}`;
         const res = await fetch(url);
@@ -3262,6 +4141,9 @@
         if (state.maxPrice) {
           chips.push({ label: `Prix ≤ ${state.maxPrice} €`, onRemove: () => { state.maxPrice = ''; if (dom.maxPriceInput) dom.maxPriceInput.value = ''; } });
         }
+        if (state.onlyNewReleases) {
+          chips.push({ label: '🆕 New (Dernières sorties)', onRemove: () => { state.onlyNewReleases = false; } });
+        }
 
         const mechLabels = {
           draw: 'Pioche', cardAdvantage: 'Card Advantage', token: 'Jeton',
@@ -3304,6 +4186,11 @@
 
       function syncFilterButtonsUi() {
         if (dom.colorMatchModeSelect) dom.colorMatchModeSelect.value = state.colorMatchMode;
+        if (dom.newReleasesToggleBtn) {
+          dom.newReleasesToggleBtn.className = state.onlyNewReleases
+            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-400 shadow-md shadow-emerald-500/20 transition'
+            : 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition';
+        }
         document.querySelectorAll('.color-filter-btn').forEach((btn) => {
           const c = btn.getAttribute('data-color');
           const active = state.selectedColors.includes(c);
@@ -4461,9 +5348,7 @@
         }
 
         try {
-          const res = await fetch('https://mtgjson.com/api/v5/DeckList.json');
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const payload = await res.json();
+          const payload = await fetchJsonViaCorsFallback('https://mtgjson.com/api/v5/DeckList.json');
           const rawList = Array.isArray(payload?.data) ? payload.data : [];
 
           const mapped = rawList
@@ -4507,10 +5392,11 @@
       }
 
       async function selectAndResolvePrecon(preconMeta) {
-        if (!preconMeta || state.selectedPreconLoading) return;
+        if (!preconMeta) return;
         state.selectedPreconMeta = preconMeta;
         state.selectedPreconResolved = null;
         state.selectedPreconLoading = true;
+        renderPreconsTab();
 
         if (dom.preconDetailWorkspace) dom.preconDetailWorkspace.classList.remove('hidden');
         if (dom.preconDetailHeader) {
@@ -4778,11 +5664,14 @@
 
         const typeMatchingPrecons = catalog.filter((p) => {
           if (typeFilter === 'ALL') return true;
+          const tLow = String(p.type || '').toLowerCase();
+          if (typeFilter === 'Commander Deck') {
+            return tLow.includes('commander');
+          }
           if (typeFilter === 'Starter') {
-            const tLow = p.type.toLowerCase();
             return tLow.includes('starter') || tLow.includes('duel') || tLow.includes('intro');
           }
-          return p.type === typeFilter;
+          return p.type === typeFilter || tLow.includes(typeFilter.toLowerCase());
         });
 
         const filtered = typeMatchingPrecons.filter((p) => {
@@ -4940,7 +5829,13 @@
         }
 
         const resolved = state.selectedPreconResolved;
-        if (!resolved || !dom.preconDetailWorkspace || !dom.preconDetailHeader || !dom.preconDetailCardsContainer) return;
+        if (!resolved) {
+          if (!state.selectedPreconLoading && dom.preconDetailWorkspace) {
+            dom.preconDetailWorkspace.classList.add('hidden');
+          }
+          return;
+        }
+        if (!dom.preconDetailWorkspace || !dom.preconDetailHeader || !dom.preconDetailCardsContainer) return;
 
         dom.preconDetailWorkspace.classList.remove('hidden');
         const allResolvedCards = [...resolved.commanders, ...resolved.cards];
@@ -6461,9 +7356,9 @@
       }
 
       function switchMainTab(tabName) {
-        if (!['builder', 'decks', 'precons', 'community-decks', 'wishlists'].includes(tabName)) return;
+        if (!['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].includes(tabName)) return;
         state.activeTab = tabName;
-        ['builder', 'decks', 'precons', 'community-decks', 'wishlists'].forEach((t) => {
+        ['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].forEach((t) => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tabName);
         });
@@ -6475,6 +7370,13 @@
         });
         if (tabName === 'precons') {
           loadPreconsCatalog(false);
+        }
+        if (tabName === 'spoilers') {
+          renderUpcomingSetsControls();
+          syncSpoilerFilterButtonsUi();
+          if (state.spoilerResults.length === 0) {
+            executeSpoilerSearch(1);
+          }
         }
       }
 
@@ -6599,6 +7501,18 @@
           });
         }
 
+        if (dom.newReleasesToggleBtn) {
+          dom.newReleasesToggleBtn.addEventListener('click', () => {
+            state.onlyNewReleases = !state.onlyNewReleases;
+            if (state.onlyNewReleases && dom.sortFilterSelect) {
+              state.sortBy = 'released';
+              dom.sortFilterSelect.value = 'released';
+            }
+            syncFilterButtonsUi();
+            executeSearch(1);
+          });
+        }
+
         document.querySelectorAll('.mech-checkbox').forEach((cb) => {
           cb.addEventListener('change', () => {
             const k = cb.getAttribute('data-mech-key');
@@ -6620,6 +7534,7 @@
             state.selectedSets = [];
             state.setFilterSearch = '';
             state.maxPrice = '';
+            state.onlyNewReleases = false;
             state.colorMatchMode = 'playable';
             Object.keys(state.mechanics).forEach((k) => { state.mechanics[k] = false; });
             document.querySelectorAll('.mech-checkbox').forEach((cb) => { cb.checked = false; });
@@ -6916,6 +7831,168 @@
             );
           });
         });
+
+        if (dom.syncMagicVilleSpoilersBtn) {
+          dom.syncMagicVilleSpoilersBtn.addEventListener('click', () => {
+            syncSpoilersFromMagicVille();
+          });
+        }
+
+        if (dom.spoilerSearchForm) {
+          dom.spoilerSearchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        document.querySelectorAll('.spoiler-search-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.spoilerSearchMode = btn.getAttribute('data-spoiler-search-mode') || 'all';
+            document.querySelectorAll('.spoiler-search-mode-btn').forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'spoiler-search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 transition'
+                : 'spoiler-search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+            });
+          });
+        });
+
+        if (dom.spoilerColorMatchModeSelect) {
+          dom.spoilerColorMatchModeSelect.addEventListener('change', () => {
+            state.spoilerColorMatchMode = dom.spoilerColorMatchModeSelect.value;
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        document.querySelectorAll('.spoiler-color-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = btn.getAttribute('data-spoiler-color');
+            if (!c) return;
+            if (state.spoilerSelectedColors.includes(c)) {
+              state.spoilerSelectedColors = state.spoilerSelectedColors.filter((x) => x !== c);
+            } else {
+              state.spoilerSelectedColors.push(c);
+            }
+            syncSpoilerFilterButtonsUi();
+            executeSpoilerSearch(1);
+          });
+        });
+
+        document.querySelectorAll('.spoiler-type-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-spoiler-type-toggle');
+            if (!t) return;
+            if (state.spoilerSelectedTypes.includes(t)) {
+              state.spoilerSelectedTypes = state.spoilerSelectedTypes.filter((x) => x !== t);
+            } else {
+              state.spoilerSelectedTypes.push(t);
+            }
+            syncSpoilerFilterButtonsUi();
+            executeSpoilerSearch(1);
+          });
+        });
+
+        if (dom.spoilerSubtypeFilterInput) {
+          dom.spoilerSubtypeFilterInput.addEventListener('input', () => {
+            state.spoilerSubtype = dom.spoilerSubtypeFilterInput.value.trim();
+            updateSpoilerFiltersSummary();
+          });
+        }
+
+        if (dom.spoilerCmcFilterSelect) {
+          dom.spoilerCmcFilterSelect.addEventListener('change', () => {
+            state.spoilerCmc = dom.spoilerCmcFilterSelect.value;
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        if (dom.spoilerRarityFilterSelect) {
+          dom.spoilerRarityFilterSelect.addEventListener('change', () => {
+            state.spoilerRarity = dom.spoilerRarityFilterSelect.value;
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        if (dom.spoilerKeywordFilterSelect) {
+          dom.spoilerKeywordFilterSelect.addEventListener('change', () => {
+            state.spoilerKeyword = dom.spoilerKeywordFilterSelect.value;
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        if (dom.spoilerMaxPriceInput) {
+          dom.spoilerMaxPriceInput.addEventListener('input', () => {
+            state.spoilerMaxPrice = dom.spoilerMaxPriceInput.value.trim();
+            updateSpoilerFiltersSummary();
+          });
+        }
+
+        if (dom.spoilerSortFilterSelect) {
+          dom.spoilerSortFilterSelect.addEventListener('change', () => {
+            state.spoilerSortBy = dom.spoilerSortFilterSelect.value;
+            executeSpoilerSearch(1);
+          });
+        }
+
+        if (dom.clearSpoilerSetsBtn) {
+          dom.clearSpoilerSetsBtn.addEventListener('click', () => {
+            state.spoilerSelectedSets = [];
+            renderUpcomingSetsControls();
+            updateSpoilerFiltersSummary();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        document.querySelectorAll('.spoiler-mech-checkbox').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const k = cb.getAttribute('data-spoiler-mech-key');
+            if (k && Object.prototype.hasOwnProperty.call(state.spoilerMechanics, k)) {
+              state.spoilerMechanics[k] = cb.checked;
+              updateSpoilerFiltersSummary();
+              executeSpoilerSearch(1);
+            }
+          });
+        });
+
+        if (dom.resetSpoilerFiltersBtn) {
+          dom.resetSpoilerFiltersBtn.addEventListener('click', () => {
+            state.spoilerSelectedColors = [];
+            state.spoilerSelectedTypes = [];
+            state.spoilerSubtype = '';
+            state.spoilerCmc = '';
+            state.spoilerRarity = '';
+            state.spoilerKeyword = '';
+            state.spoilerSelectedSets = [];
+            state.spoilerMaxPrice = '';
+            state.spoilerColorMatchMode = 'playable';
+            Object.keys(state.spoilerMechanics).forEach((k) => { state.spoilerMechanics[k] = false; });
+            document.querySelectorAll('.spoiler-mech-checkbox').forEach((cb) => { cb.checked = false; });
+            if (dom.spoilerSearchInput) dom.spoilerSearchInput.value = '';
+            if (dom.spoilerSubtypeFilterInput) dom.spoilerSubtypeFilterInput.value = '';
+            if (dom.spoilerCmcFilterSelect) dom.spoilerCmcFilterSelect.value = '';
+            if (dom.spoilerRarityFilterSelect) dom.spoilerRarityFilterSelect.value = '';
+            if (dom.spoilerKeywordFilterSelect) dom.spoilerKeywordFilterSelect.value = '';
+            if (dom.spoilerMaxPriceInput) dom.spoilerMaxPriceInput.value = '';
+            renderUpcomingSetsControls();
+            syncSpoilerFilterButtonsUi();
+            executeSpoilerSearch(1);
+          });
+        }
+
+        if (dom.spoilerPrevPageBtn) {
+          dom.spoilerPrevPageBtn.addEventListener('click', () => {
+            if (state.spoilerCurrentPage > 1) executeSpoilerSearch(state.spoilerCurrentPage - 1);
+          });
+        }
+        if (dom.spoilerNextPageBtn) {
+          dom.spoilerNextPageBtn.addEventListener('click', () => {
+            if (state.spoilerHasMore) executeSpoilerSearch(state.spoilerCurrentPage + 1);
+          });
+        }
 
         if (dom.copyWishlistEnTxtBtn) {
           dom.copyWishlistEnTxtBtn.addEventListener('click', async () => {
