@@ -2794,6 +2794,28 @@
         }
       }
 
+      function applyArtPrintingToCard(targetCard, printingCard) {
+        if (!targetCard || !printingCard) return;
+        const nextImg = extractCardImage(printingCard);
+        const nextEur = getCardNumericEur(printingCard);
+        targetCard.scryfallId = printingCard.id || targetCard.scryfallId;
+        targetCard.oracle_id = printingCard.oracle_id || targetCard.oracle_id;
+        targetCard.lang = printingCard.lang || targetCard.lang;
+        if (printingCard.set) targetCard.set = String(printingCard.set).toLowerCase();
+        if (printingCard.set_name) targetCard.setName = printingCard.set_name;
+        if (printingCard.collector_number) targetCard.collectorNumber = printingCard.collector_number;
+        targetCard.imageUrl = nextImg;
+        if (printingCard.printed_name || printingCard.name) {
+          targetCard.displayName = printingCard.printed_name || printingCard.name;
+        }
+        if (printingCard.printed_type_line || printingCard.type_line) {
+          targetCard.typeLine = printingCard.printed_type_line || printingCard.type_line;
+        }
+        if (typeof nextEur === 'number' && !Number.isNaN(nextEur)) {
+          targetCard.eurPrice = nextEur;
+        }
+      }
+
       function applyPrintingFromPicker(containerObj, targetSpec, printingCard) {
         if (!containerObj || !targetSpec || !printingCard) return;
         if (targetSpec.kind === 'commander_main' && containerObj.commander) {
