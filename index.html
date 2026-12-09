@@ -5927,10 +5927,14 @@
         }
 
         if (dom.downloadWishlistEnTxtBtn) {
-          dom.downloadWishlistEnTxtBtn.addEventListener('click', () => {
+          dom.downloadWishlistEnTxtBtn.addEventListener('click', async () => {
             const wish = getActiveWishlist();
-            if (!wish) return;
-            openEnglishTxtExportModal(wish.name, buildEnglishWishlistTxt(wish));
+            if (!wish || wish.cards.length === 0) {
+              showToast('La liste active est vide.', 'error');
+              return;
+            }
+            const txt = await buildEnglishWishlistTxt(wish);
+            openEnglishTxtExportModal(wish.name, txt);
           });
         }
 
@@ -6144,7 +6148,10 @@
       async function buildEnglishWishlistTxt(wish) {
         if (!wish || !Array.isArray(wish.cards)) return '';
         return wish.cards
-          .map((c) => `${Math.max(1, Number(c.qty) || 1)} ${c.name || c.displayName}`)
+          .map((c) => {
+            const enName = String(c.name || c.displayName || '').trim();
+            return `${Math.max(1, Number(c.qty) || 1)} ${enName}`;
+          })
           .join('\n');
       }
 
