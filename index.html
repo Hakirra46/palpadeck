@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PALPADECK — Constructeur de Decklists Magic</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2307090f'/%3E%3Cpath d='M9 41C10 27 16 14 24 10C32 14 38 27 39 41H9Z' fill='%23131929' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='19.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3Ccircle cx='28.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -456,7 +457,6 @@
       <!-- Colonne Droite collante : Deck actif, Liste cible & Amélioration de deck -->
       <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
         <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
-          <!-- Sélection Deck actif -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="builderDeckSelect" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Deck actif</label>
@@ -472,7 +472,6 @@
             <select id="builderDeckSelect" class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white outline-none"></select>
           </div>
 
-          <!-- Sélection Liste cible juste sous la sélection du deck -->
           <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80">
             <div class="flex items-center justify-between gap-2">
               <label for="builderTargetWishlistSelect" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">★ Liste cible (bouton ★)</label>
@@ -488,16 +487,10 @@
             <select id="builderTargetWishlistSelect" class="w-full bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs font-semibold text-sky-200 outline-none"></select>
           </div>
 
-          <!-- Commandant -->
           <div id="builderCommanderBox" class="flex items-center justify-between gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5"></div>
-
-          <!-- Statistiques du deck -->
           <div id="builderStatsRow" class="grid grid-cols-3 gap-2 text-center"></div>
-
-          <!-- Section Amélioration de deck (Maybeboard) -->
           <div id="builderMaybeboardBox" class="bg-arcane-950/90 border border-violet-500/30 rounded-xl p-2.5 space-y-1.5"></div>
 
-          <!-- Tri & Catégorie personnalisée -->
           <div class="space-y-2 pt-2 border-t border-slate-800/80">
             <div class="flex items-center justify-between gap-2">
               <label for="builderDeckGroupModeSelect" class="text-[11px] text-slate-400">Classement :</label>
@@ -520,7 +513,6 @@
             </form>
           </div>
 
-          <!-- Cartes du deck -->
           <div id="deckCardsContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
       </aside>
@@ -565,7 +557,7 @@
       </div>
     </section>
 
-    <!-- ONGLET 3 : DECK PRECON (Tous les decks préconstruits Magic) -->
+    <!-- ONGLET 3 : DECK PRECON -->
     <section id="tab-precons" class="hidden space-y-4">
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
@@ -587,7 +579,6 @@
           </div>
         </div>
 
-        <!-- Recherche par nom/commandant + Recherche par carte contenue + Filtre couleurs -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-slate-800/80">
           <div class="md:col-span-4">
             <label for="preconSearchInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Nom du précon, commandant ou extension</label>
@@ -638,10 +629,8 @@
         <div id="preconsStatusBar" class="text-xs text-slate-400"></div>
       </div>
 
-      <!-- Grille paginée des decks préconstruits -->
       <div id="preconsListGrid" class="card-grid-virtual grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
 
-      <!-- Pagination de la liste des précons -->
       <div id="preconsPaginationBar" class="hidden arcane-panel border border-slate-800/90 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
         <span id="preconsPageSummary" class="text-slate-300 font-medium"></span>
         <div class="flex items-center gap-2">
@@ -655,14 +644,13 @@
         </div>
       </div>
 
-      <!-- Visionneuse complète du précon sélectionné + Import en 1 clic dans Mes decks -->
       <div id="preconDetailWorkspace" class="hidden space-y-4">
         <div id="preconDetailHeader" class="arcane-panel border border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3"></div>
         <div id="preconDetailCardsContainer" class="space-y-4"></div>
       </div>
     </section>
 
-    <!-- ONGLET 4 : SYNERGIES COMMANDANT (EDHREC) -->
+    <!-- ONGLET 4 : SYNERGIES COMMANDANT -->
     <section id="tab-community-decks" class="hidden space-y-4">
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -671,7 +659,6 @@
             <p class="text-xs text-slate-400">Sélectionnez le deck cible à améliorer, choisissez votre Commandant en visuel, puis filtrez les synergies par catégorie et par page.</p>
           </div>
 
-          <!-- Sélecteur Deck actif & Liste cible directement dans l'onglet -->
           <div class="flex flex-wrap items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-xl p-2.5">
             <div class="flex items-center gap-1.5">
               <label for="communityActiveDeckSelect" class="text-[11px] font-bold text-amber-400 shrink-0">Deck cible :</label>
@@ -713,7 +700,6 @@
           </button>
         </form>
 
-        <!-- Raccourcis rapides -->
         <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
           <span class="text-slate-400 font-semibold mr-1">Exemples :</span>
           <button type="button" data-quick-comm-cmd="The Ur-Dragon" class="quick-comm-cmd-btn px-2.5 py-1 rounded-full bg-arcane-950 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-400/40 transition">L'Ur-Dragon</button>
@@ -724,13 +710,9 @@
         </div>
       </div>
 
-      <!-- Sélecteur visuel si plusieurs commandants correspondent au nom cherché -->
       <div id="communityCommanderCandidatesBox" class="hidden arcane-panel border border-sky-500/40 rounded-2xl p-4 sm:p-5 space-y-3"></div>
-
-      <!-- Fiche du commandant sélectionné -->
       <div id="communityCommanderHeader" class="hidden arcane-panel border border-amber-500/35 rounded-2xl p-4 sm:p-5"></div>
 
-      <!-- Boutons de catégorie (Toutes, Créatures, Artefacts...) & Pagination -->
       <div id="communityCategoryControls" class="hidden arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div id="communityCategoryTabs" class="flex flex-wrap items-center gap-1.5"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
@@ -747,7 +729,6 @@
         </div>
       </div>
 
-      <!-- Grille des cartes de synergie paginées -->
       <div id="communityResultsContainer" class="space-y-4">
         <div class="arcane-panel border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">
           Recherchez un Commandant ci-dessus (ou cliquez sur <strong class="text-amber-300">👑 Commandant du deck</strong>) pour filtrer ses meilleures synergies par catégorie et par page.
@@ -755,13 +736,13 @@
       </div>
     </section>
 
-    <!-- ONGLET 5 : SPOILERS & CARTES À VENIR (Avec tous les filtres Atelier & Recherche) -->
+    <!-- ONGLET 5 : SPOILERS & CARTES À VENIR -->
     <section id="tab-spoilers" class="hidden space-y-4">
       <div class="arcane-panel border border-purple-500/35 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="font-magic text-lg sm:text-xl font-bold text-purple-300">🔮 Spoilers, Révélations &amp; Cartes pas encore sorties</h2>
-            <p class="text-xs text-slate-400">Mise à jour automatique en direct des extensions à venir (ex : <strong class="text-purple-200">Nauctis</strong>, <strong class="text-purple-200">Marvel</strong>...) + synchronisation <strong class="text-purple-200">Magic-Ville Spoilers</strong>.</p>
+            <p class="text-xs text-slate-400">Mise à jour automatique en direct des extensions à venir + synchronisation <strong class="text-purple-200">Magic-Ville Spoilers</strong>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button type="button" id="syncMagicVilleSpoilersBtn" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 transition">
@@ -785,7 +766,7 @@
               <input
                 id="spoilerSearchInput"
                 type="text"
-                placeholder="Filtrer les cartes pas encore sorties par nom ou effet (ex : Nauctis, dragon, jeton, piochez...)"
+                placeholder="Filtrer les cartes pas encore sorties par nom ou effet..."
                 class="w-full bg-arcane-950 border border-slate-700 focus:border-purple-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
               />
             </div>
@@ -793,7 +774,6 @@
               🔮 Filtrer les spoilers
             </button>
           </div>
-
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-slate-400 font-medium">Mode :</span>
@@ -813,7 +793,6 @@
           </div>
         </form>
 
-        <!-- Filtres Couleurs & Types -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
@@ -861,7 +840,6 @@
           </div>
         </div>
 
-        <!-- Filtres secondaires -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
           <div>
             <label for="spoilerSubtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu</label>
@@ -924,7 +902,6 @@
           </div>
         </div>
 
-        <!-- Extensions à venir -->
         <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-semibold text-purple-200">Extensions à venir (pas encore sorties)</span>
@@ -935,7 +912,6 @@
           <div id="upcomingSetsPills" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- Mécaniques & Synergies -->
         <div class="pt-2 border-t border-slate-800/80 space-y-2">
           <span class="text-xs font-semibold text-slate-300 block">Mécaniques &amp; synergies (cumulables)</span>
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 text-xs">
@@ -1017,7 +993,6 @@
         <div id="spoilerActiveFiltersSummary" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Résultats Spoilers -->
       <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -1055,6 +1030,9 @@
             </button>
             <button type="button" id="deleteWishlistBtn" title="Supprimer la liste active" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
               Supprimer
+            </button>
+            <button type="button" id="openImportWishlistTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 transition">
+              📥 Importer .TXT
             </button>
             <button type="button" id="copyWishlistEnTxtBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 transition">
               📋 Copier liste (EN)
@@ -1106,13 +1084,13 @@
     </div>
   </div>
 
-  <!-- Modale Import Decklist TXT -->
+  <!-- Modale Import Decklist / Liste TXT -->
   <div id="importDeckTxtModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="font-magic text-lg font-bold text-amber-300">📥 Importer une decklist TXT</h3>
-          <p class="text-xs text-slate-400">Collez une liste (ex : <code class="text-amber-300">1 Sol Ring</code>, <code class="text-amber-300">1x Anneau solaire</code>, <code class="text-amber-300">1 Atraxa, Praetors' Voice (CMM) 1</code>) ou chargez un fichier <code class="text-amber-300">.txt</code>.</p>
+          <h3 id="importTxtModalTitle" class="font-magic text-lg font-bold text-amber-300">📥 Importer une decklist TXT</h3>
+          <p class="text-xs text-slate-400">Collez une liste (ex : <code class="text-amber-300">1 Sol Ring</code>, <code class="text-amber-300">1 Demonic Tutor (CMM) #150</code>) ou chargez un fichier <code class="text-amber-300">.txt</code>.</p>
         </div>
         <button type="button" id="closeImportDeckTxtModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕</button>
       </div>
@@ -1125,7 +1103,7 @@
           </select>
         </div>
         <div id="importNewDeckNameWrapper">
-          <label for="importNewDeckNameInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Nom du nouveau deck</label>
+          <label for="importNewDeckNameInput" class="text-[11px] font-semibold text-slate-300 block mb-1">Nom du nouveau deck / liste</label>
           <input
             id="importNewDeckNameInput"
             type="text"
@@ -1136,7 +1114,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div id="importFormatRow" class="flex items-center gap-2">
           <label for="importNewDeckFormatSelect" class="text-[11px] text-slate-400">Format :</label>
           <select id="importNewDeckFormatSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 outline-none">
             <option value="Commander">Commander (100)</option>
@@ -1156,7 +1134,7 @@
       <textarea
         id="importDeckTxtTextarea"
         rows="11"
-        placeholder="Commander&#10;1 Atraxa, Praetors' Voice&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Arcane Signet&#10;1 Command Tower"
+        placeholder="Commander&#10;1 Atraxa, Praetors' Voice&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Demonic Tutor (CMM) #150"
         class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 outline-none"
       ></textarea>
 
@@ -1167,7 +1145,7 @@
           Annuler
         </button>
         <button type="button" id="confirmImportDeckTxtBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
-          📥 Importer la decklist
+          📥 Importer la liste
         </button>
       </div>
     </div>
@@ -1187,7 +1165,7 @@
     </div>
   </div>
 
-  <!-- Modale Sélecteur visuel d'illustrations (Artworks) -->
+  <!-- Modale Sélecteur visuel d'illustrations -->
   <div id="cardArtPickerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3 shrink-0">
@@ -1202,7 +1180,7 @@
     </div>
   </div>
 
-  <!-- Modale Renommage (Deck ou Liste) -->
+  <!-- Modale Renommage -->
   <div id="renameEntityModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
@@ -1232,7 +1210,7 @@
     </div>
   </div>
 
-  <!-- Modale Confirmation de suppression (Deck ou Liste) -->
+  <!-- Modale Confirmation de suppression -->
   <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="arcane-panel border border-rose-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
@@ -1319,49 +1297,17 @@
       };
 
       const SUBTYPE_FR_TO_EN = {
-        elfe: 'elf',
-        elfes: 'elf',
-        gobelin: 'goblin',
-        gobelins: 'goblin',
-        dragon: 'dragon',
-        dragons: 'dragon',
-        humain: 'human',
-        humains: 'human',
-        zombie: 'zombie',
-        zombies: 'zombie',
-        vampire: 'vampire',
-        vampires: 'vampire',
-        ange: 'angel',
-        anges: 'angel',
-        demon: 'demon',
-        démon: 'demon',
-        demons: 'demon',
-        démons: 'demon',
-        chevalier: 'knight',
-        chevaliers: 'knight',
-        sorcier: 'wizard',
-        sorciers: 'wizard',
-        guerrier: 'warrior',
-        guerriers: 'warrior',
-        ondin: 'merfolk',
-        ondins: 'merfolk',
-        slivoide: 'sliver',
-        slivoïde: 'sliver',
-        slivoides: 'sliver',
-        slivoïdes: 'sliver',
-        dinosaure: 'dinosaur',
-        dinosaures: 'dinosaur',
-        tresor: 'treasure',
-        trésor: 'treasure',
-        tresors: 'treasure',
-        trésors: 'treasure',
-        equipement: 'equipment',
-        équipement: 'equipment',
-        equipements: 'equipment',
-        équipements: 'equipment',
-        aura: 'aura',
-        auras: 'aura',
-        astartes: 'astartes'
+        elfe: 'elf', elfes: 'elf', gobelin: 'goblin', gobelins: 'goblin',
+        dragon: 'dragon', dragons: 'dragon', humain: 'human', humains: 'human',
+        zombie: 'zombie', zombies: 'zombie', vampire: 'vampire', vampires: 'vampire',
+        ange: 'angel', anges: 'angel', demon: 'demon', démon: 'demon',
+        demons: 'demon', démons: 'demon', chevalier: 'knight', chevaliers: 'knight',
+        sorcier: 'wizard', sorciers: 'wizard', guerrier: 'warrior', guerriers: 'warrior',
+        ondin: 'merfolk', ondins: 'merfolk', slivoide: 'sliver', slivoïde: 'sliver',
+        slivoides: 'sliver', slivoïdes: 'sliver', dinosaure: 'dinosaur', dinosaures: 'dinosaur',
+        tresor: 'treasure', trésor: 'treasure', tresors: 'treasure', trésors: 'treasure',
+        equipement: 'equipment', équipement: 'equipment', equipements: 'equipment', équipements: 'equipment',
+        aura: 'aura', auras: 'aura', astartes: 'astartes'
       };
 
       const TYPE_ORDER = ['Creature', 'Artifact', 'Enchantment', 'Instant', 'Sorcery', 'Planeswalker', 'Land', 'Other'];
@@ -1405,14 +1351,25 @@
 
       const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+      async function fetchWithTimeout(url, timeoutMs = 6500, options = {}) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       const FRENCH_ORACLE_CACHE = new Map();
       const SCRYFALL_JSON_CACHE = new Map();
+      const PRECON_ADVICE_CACHE = new Map();
 
       async function cachedScryfallFetchJson(url) {
         if (SCRYFALL_JSON_CACHE.has(url)) {
           return SCRYFALL_JSON_CACHE.get(url);
         }
-        const res = await fetch(url);
+        const res = await fetchWithTimeout(url, 8000);
         const data = await res.json();
         if (res.ok && data) {
           if (SCRYFALL_JSON_CACHE.size > 250) {
@@ -1561,27 +1518,18 @@
         onlyNewReleases: false,
         sortBy: 'edhrec',
         mechanics: {
-          draw: false,
-          cardAdvantage: false,
-          token: false,
-          counter: false,
-          deathTrigger: false,
-          tutor: false,
-          gameChanger: false,
-          extraLand: false,
-          extraMana: false,
-          boardwipe: false,
-          doubler: false,
-          copy: false,
-          ramp: false,
-          etb: false,
-          sacrifice: false,
-          reanimate: false,
-          removal: false,
-          counterspell: false
+          draw: false, cardAdvantage: false, token: false, counter: false,
+          deathTrigger: false, tutor: false, gameChanger: false, extraLand: false,
+          extraMana: false, boardwipe: false, doubler: false, copy: false,
+          ramp: false, etb: false, sacrifice: false, reanimate: false,
+          removal: false, counterspell: false
         },
         lastQuery: '',
         currentPage: 1,
+        searchPageSize: 25,
+        searchBuffer: [],
+        scryfallApiPage: 1,
+        scryfallHasMore: false,
         totalCards: 0,
         hasMore: false,
         searchResults: [],
@@ -1602,6 +1550,7 @@
         selectedPreconLoading: false,
         selectedPreconAdvice: null,
         selectedPreconAdviceLoading: false,
+        selectedPreconUpgradeCount: 15,
         communityCommanderCandidates: [],
         communityCommander: null,
         communityBudget: '',
@@ -1622,24 +1571,11 @@
         spoilerMaxPrice: '',
         spoilerSortBy: 'spoiled',
         spoilerMechanics: {
-          draw: false,
-          cardAdvantage: false,
-          token: false,
-          counter: false,
-          deathTrigger: false,
-          tutor: false,
-          gameChanger: false,
-          extraLand: false,
-          extraMana: false,
-          boardwipe: false,
-          doubler: false,
-          copy: false,
-          ramp: false,
-          etb: false,
-          sacrifice: false,
-          reanimate: false,
-          removal: false,
-          counterspell: false
+          draw: false, cardAdvantage: false, token: false, counter: false,
+          deathTrigger: false, tutor: false, gameChanger: false, extraLand: false,
+          extraMana: false, boardwipe: false, doubler: false, copy: false,
+          ramp: false, etb: false, sacrifice: false, reanimate: false,
+          removal: false, counterspell: false
         },
         spoilerCurrentPage: 1,
         spoilerTotalCards: 0,
@@ -1771,6 +1707,7 @@
         dom.wishlistSelect = document.getElementById('wishlistSelect');
         dom.renameWishlistBtn = document.getElementById('renameWishlistBtn');
         dom.deleteWishlistBtn = document.getElementById('deleteWishlistBtn');
+        dom.openImportWishlistTxtBtn = document.getElementById('openImportWishlistTxtBtn');
         dom.copyWishlistEnTxtBtn = document.getElementById('copyWishlistEnTxtBtn');
         dom.downloadWishlistEnTxtBtn = document.getElementById('downloadWishlistEnTxtBtn');
         dom.wishlistTotalSummary = document.getElementById('wishlistTotalSummary');
@@ -1801,10 +1738,12 @@
         dom.downloadExportTxtBtn = document.getElementById('downloadExportTxtBtn');
 
         dom.importDeckTxtModal = document.getElementById('importDeckTxtModal');
+        dom.importTxtModalTitle = document.getElementById('importTxtModalTitle');
         dom.closeImportDeckTxtModalBtn = document.getElementById('closeImportDeckTxtModalBtn');
         dom.importDeckTargetSelect = document.getElementById('importDeckTargetSelect');
         dom.importNewDeckNameWrapper = document.getElementById('importNewDeckNameWrapper');
         dom.importNewDeckNameInput = document.getElementById('importNewDeckNameInput');
+        dom.importFormatRow = document.getElementById('importFormatRow');
         dom.importNewDeckFormatSelect = document.getElementById('importNewDeckFormatSelect');
         dom.loadTxtFileForImportBtn = document.getElementById('loadTxtFileForImportBtn');
         dom.importTxtFileInput = document.getElementById('importTxtFileInput');
@@ -1965,7 +1904,18 @@
 
       function buildScryfallQuery() {
         const todayStr = new Date().toISOString().slice(0, 10);
-        const clauses = ['game:paper', '-is:token', '-is:upcoming', `date<=${todayStr}`];
+        const clauses = [
+          'game:paper',
+          '-is:token',
+          '-layout:art_series',
+          '-is:upcoming',
+          `date<=${todayStr}`,
+          '-is:playtest',
+          '-is:funny',
+          '-set:unk',
+          '-set:cmb1',
+          '-set:cmb2'
+        ];
 
         if (state.onlyNewReleases) {
           const cutoff = new Date();
@@ -2117,10 +2067,22 @@
 
       async function executeSearch(page = 1) {
         const q = buildScryfallQuery();
-        state.lastQuery = q;
-        state.currentPage = page;
+        const pageSize = state.searchPageSize || 25;
+        const needNewQuery = page === 1 || q !== state.lastQuery;
 
-        if (dom.searchResultsGrid) {
+        if (needNewQuery) {
+          state.lastQuery = q;
+          state.searchBuffer = [];
+          state.scryfallApiPage = 1;
+          state.scryfallHasMore = false;
+          state.totalCards = 0;
+        }
+
+        state.currentPage = Math.max(1, page);
+        const startIdx = (state.currentPage - 1) * pageSize;
+        const endIdx = startIdx + pageSize;
+
+        if (dom.searchResultsGrid && state.searchBuffer.length < endIdx) {
           dom.searchResultsGrid.innerHTML = `
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-amber-300">
               Recherche en cours sur Scryfall...
@@ -2131,23 +2093,93 @@
         try {
           const orderParam = state.sortBy || 'edhrec';
           const dirParam = orderParam === 'eur' || orderParam === 'cmc' || orderParam === 'name' ? 'asc' : 'desc';
-          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=${encodeURIComponent(orderParam)}&dir=${dirParam}&page=${page}`;
-          const { ok, data } = await cachedScryfallFetchJson(url);
+          const todayStr = new Date().toISOString().slice(0, 10);
 
-          if (!ok || !Array.isArray(data?.data)) {
-            state.searchResults = [];
-            state.totalCards = 0;
-            state.hasMore = false;
-            renderSearchResults(data?.details || 'Aucune carte trouvée pour cette recherche.');
-            return;
+          while (state.searchBuffer.length < endIdx && (state.searchBuffer.length === 0 || state.scryfallHasMore)) {
+            const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=${encodeURIComponent(orderParam)}&dir=${dirParam}&page=${state.scryfallApiPage}`;
+            const { ok, data } = await cachedScryfallFetchJson(url);
+
+            if (!ok || !Array.isArray(data?.data)) {
+              if (state.searchBuffer.length === 0) {
+                state.searchResults = [];
+                state.totalCards = 0;
+                state.hasMore = false;
+                renderSearchResults(data?.details || 'Aucune carte trouvée pour cette recherche.');
+                return;
+              }
+              state.scryfallHasMore = false;
+              break;
+            }
+
+            const filteredRows = data.data.filter((c) => {
+              if (c.released_at && c.released_at > todayStr) return false;
+              const setLow = String(c.set || '').toLowerCase();
+              if (['unk', 'cmb1', 'cmb2', 'sunf', 'unf'].includes(setLow)) return false;
+              if (c.layout === 'token' || c.layout === 'art_series') return false;
+              if (c.legalities && c.legalities.commander === 'not_legal' && c.legalities.vintage === 'not_legal' && c.legalities.legacy === 'not_legal') return false;
+              return true;
+            });
+
+            state.searchBuffer.push(...filteredRows);
+            state.totalCards = Number(data.total_cards) || state.searchBuffer.length;
+            state.scryfallHasMore = Boolean(data.has_more);
+            state.scryfallApiPage += 1;
+
+            if (!state.scryfallHasMore) break;
           }
 
-          const todayStr = new Date().toISOString().slice(0, 10);
-          const releasedOnly = data.data.filter((c) => !c.released_at || c.released_at <= todayStr);
-          state.searchResults = await prioritizeFrenchPrintings(releasedOnly);
-          state.totalCards = Number(data.total_cards) || state.searchResults.length;
-          state.hasMore = Boolean(data.has_more);
+          const rawSlice = state.searchBuffer.slice(startIdx, endIdx);
+          state.hasMore = state.searchBuffer.length > endIdx || state.scryfallHasMore;
+
+          // 1. Affichage immédiat sans attendre la traduction FR
+          state.searchResults = rawSlice.map((orig) => {
+            if (!orig || orig.lang === 'fr' || !orig.oracle_id) return orig;
+            const cachedFr = FRENCH_ORACLE_CACHE.get(orig.oracle_id);
+            if (!cachedFr) return orig;
+            return {
+              ...orig,
+              lang: 'fr',
+              printed_name: cachedFr.printed_name || orig.printed_name || orig.name,
+              printed_type_line: cachedFr.printed_type_line || orig.printed_type_line || orig.type_line,
+              printed_text: cachedFr.printed_text || orig.printed_text || orig.oracle_text,
+              image_uris: cachedFr.image_uris || orig.image_uris,
+              card_faces: cachedFr.card_faces || orig.card_faces
+            };
+          });
           renderSearchResults();
+
+          // 2. Résolution FR en arrière-plan + mise à jour fluide si nécessaire
+          const currentReqQuery = state.lastQuery;
+          const currentReqPage = state.currentPage;
+          const needsFrLookup = rawSlice.some((c) => c && c.lang !== 'fr' && c.oracle_id && !FRENCH_ORACLE_CACHE.has(c.oracle_id));
+
+          if (needsFrLookup) {
+            prioritizeFrenchPrintings(rawSlice).then((frSlice) => {
+              for (let idx = 0; idx < frSlice.length; idx += 1) {
+                if (state.searchBuffer[startIdx + idx]) {
+                  state.searchBuffer[startIdx + idx] = frSlice[idx];
+                }
+              }
+              if (state.lastQuery === currentReqQuery && state.currentPage === currentReqPage) {
+                state.searchResults = frSlice;
+                renderSearchResults();
+              }
+            });
+          }
+
+          // 3. Préchargement silencieux de la page suivante (25 cartes suivantes)
+          const nextStart = endIdx;
+          const nextEnd = nextStart + pageSize;
+          if (state.searchBuffer.length >= nextEnd) {
+            const nextSlice = state.searchBuffer.slice(nextStart, nextEnd);
+            prioritizeFrenchPrintings(nextSlice).then((frNext) => {
+              for (let idx = 0; idx < frNext.length; idx += 1) {
+                if (state.searchBuffer[nextStart + idx]) {
+                  state.searchBuffer[nextStart + idx] = frNext[idx];
+                }
+              }
+            });
+          }
         } catch (err) {
           state.searchResults = [];
           renderSearchResults('Erreur réseau lors de la recherche Scryfall.');
@@ -2156,10 +2188,16 @@
 
       function renderSearchResults(emptyMessage = 'Aucune carte trouvée.') {
         if (!dom.searchResultsGrid) return;
+        const pageSize = state.searchPageSize || 25;
+        const knownTotal = Math.max(state.totalCards, state.searchBuffer.length);
+        const totalPages = Math.max(1, Math.ceil(knownTotal / pageSize));
+
         if (dom.searchResultsCount) {
-          dom.searchResultsCount.textContent = state.totalCards > 0 ? `(${state.totalCards} carte(s))` : '';
+          dom.searchResultsCount.textContent = knownTotal > 0 ? `(${knownTotal} carte(s) • 25 / page)` : '';
         }
-        if (dom.pageIndicator) dom.pageIndicator.textContent = `Page ${state.currentPage}`;
+        if (dom.pageIndicator) {
+          dom.pageIndicator.textContent = knownTotal > 0 ? `Page ${state.currentPage} / ${totalPages}` : 'Page 1';
+        }
         if (dom.prevPageBtn) dom.prevPageBtn.disabled = state.currentPage <= 1;
         if (dom.nextPageBtn) dom.nextPageBtn.disabled = !state.hasMore;
 
@@ -2231,146 +2269,6 @@
         });
 
         bindHoverPreview(dom.searchResultsGrid);
-      }
-
-      function syncSpoilerFilterButtonsUi() {
-        if (dom.spoilerColorMatchModeSelect) dom.spoilerColorMatchModeSelect.value = state.spoilerColorMatchMode;
-        document.querySelectorAll('.spoiler-color-filter-btn').forEach((btn) => {
-          const c = btn.getAttribute('data-spoiler-color');
-          const active = state.spoilerSelectedColors.includes(c);
-          btn.classList.toggle('opacity-75', !active);
-          btn.classList.toggle('ring-2', active);
-          btn.classList.toggle('ring-purple-300', active);
-        });
-        document.querySelectorAll('.spoiler-type-toggle-btn').forEach((btn) => {
-          const t = btn.getAttribute('data-spoiler-type-toggle');
-          const active = state.spoilerSelectedTypes.includes(t);
-          btn.className = active
-            ? 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-500 text-slate-950 border border-purple-300 transition'
-            : 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
-        });
-        updateSpoilerFiltersSummary();
-      }
-
-      async function executeSpoilerSearch(page = 1) {
-        if (state.spoilerLoading) return;
-        state.spoilerLoading = true;
-        state.spoilerCurrentPage = page;
-        const q = buildSpoilerScryfallQuery();
-
-        if (dom.spoilerResultsGrid) {
-          dom.spoilerResultsGrid.innerHTML = `
-            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-purple-300">
-              Chargement des cartes pas encore sorties...
-            </div>
-          `;
-        }
-
-        try {
-          const orderParam = state.spoilerSortBy || 'spoiled';
-          const dirParam = orderParam === 'eur' || orderParam === 'cmc' || orderParam === 'name' ? 'asc' : 'desc';
-          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=${encodeURIComponent(orderParam)}&dir=${dirParam}&page=${page}`;
-          const { ok, data } = await cachedScryfallFetchJson(url);
-
-          if (!ok || !Array.isArray(data?.data)) {
-            state.spoilerResults = [];
-            state.spoilerTotalCards = 0;
-            state.spoilerHasMore = false;
-            renderSpoilerResults(data?.details || 'Aucune carte à venir trouvée pour ces critères.');
-            return;
-          }
-
-          const todayStr = new Date().toISOString().slice(0, 10);
-          const upcomingOnly = data.data.filter((c) => !c.released_at || c.released_at > todayStr);
-          state.spoilerResults = await prioritizeFrenchPrintings(upcomingOnly);
-          state.spoilerTotalCards = Number(data.total_cards) || state.spoilerResults.length;
-          state.spoilerHasMore = Boolean(data.has_more);
-          renderSpoilerResults();
-        } catch (err) {
-          state.spoilerResults = [];
-          renderSpoilerResults('Erreur réseau lors du chargement des spoilers.');
-        } finally {
-          state.spoilerLoading = false;
-        }
-      }
-
-      function renderSpoilerResults(emptyMessage = 'Aucune carte à venir trouvée.') {
-        if (!dom.spoilerResultsGrid) return;
-        if (dom.spoilerResultsCount) {
-          dom.spoilerResultsCount.textContent = state.spoilerTotalCards > 0 ? `(${state.spoilerTotalCards} carte(s) à venir)` : '';
-        }
-        if (dom.spoilerPageIndicator) dom.spoilerPageIndicator.textContent = `Page ${state.spoilerCurrentPage}`;
-        if (dom.spoilerPrevPageBtn) dom.spoilerPrevPageBtn.disabled = state.spoilerCurrentPage <= 1;
-        if (dom.spoilerNextPageBtn) dom.spoilerNextPageBtn.disabled = !state.spoilerHasMore;
-
-        if (state.spoilerResults.length === 0) {
-          dom.spoilerResultsGrid.innerHTML = `
-            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-              ${escapeHtml(emptyMessage)}
-            </div>
-          `;
-          return;
-        }
-
-        dom.spoilerResultsGrid.innerHTML = state.spoilerResults.map((card, idx) => {
-          const title = card.printed_name || card.name;
-          const img = extractCardImage(card);
-          const price = formatEurPrice(card);
-          const relBadge = card.released_at ? `Sortie ${card.released_at}` : 'À venir';
-          return `
-            <div class="bg-arcane-950/90 border border-purple-500/30 hover:border-purple-400/70 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
-              <button
-                type="button"
-                data-spoiler-preview-idx="${idx}"
-                data-hover-img="${escapeHtml(img)}"
-                data-hover-title="${escapeHtml(title)}"
-                data-hover-price="${escapeHtml(price || relBadge)}"
-                class="relative block w-full rounded-lg overflow-hidden bg-arcane-900"
-              >
-                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
-                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-purple-950/90 text-[9px] font-bold text-purple-200 border border-purple-400/40">${escapeHtml(relBadge)}</span>
-              </button>
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-1 text-[11px]">
-                  <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
-                  <span class="text-purple-300 font-bold shrink-0">${escapeHtml(price)}</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" data-spoiler-add-deck="${idx}" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">+ Deck</button>
-                  <button type="button" data-spoiler-add-maybe="${idx}" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-400/40 transition">+ Amél.</button>
-                  <button type="button" data-spoiler-add-wish="${idx}" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">★</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-preview-idx]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-preview-idx'))];
-            if (c) openCardDetailModal(c);
-          });
-        });
-        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-deck]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-deck'))];
-            if (c) addCardToDeck(c);
-          });
-        });
-        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-maybe]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-maybe'))];
-            if (c) addCardToMaybeboard(c);
-          });
-        });
-        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-wish]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-wish'))];
-            if (c) addCardToWishlist(c);
-          });
-        });
-
-        bindHoverPreview(dom.spoilerResultsGrid);
       }
 
       function addCardToDeck(cardObj, qty = 1) {
@@ -2755,7 +2653,6 @@
         }
 
         try {
-          // 1. Vérifier si une impression officielle française existe sur Scryfall
           const [frVersion] = await prioritizeFrenchPrintings([card]);
           if (frVersion && frVersion.lang === 'fr' && frVersion.printed_text) {
             const frFull = `${frVersion.printed_name ? frVersion.printed_name + '\n' : ''}${frVersion.printed_type_line ? frVersion.printed_type_line + '\n\n' : ''}${frVersion.printed_text}`;
@@ -2764,7 +2661,6 @@
             return;
           }
 
-          // 2. Sinon, traduction automatique EN -> FR du texte de règles
           const rawEnText = String(card?.enOracleText || card?.oracle_text || fallbackOracleText || '').trim();
           const rawEnType = String(card?.type_line || fallbackTypeLine || '').trim();
           if (!rawEnText || rawEnText === 'Aucun texte disponible.') {
@@ -2774,7 +2670,7 @@
 
           const combinedSource = rawEnType ? `${rawEnType}\n\n${rawEnText}` : rawEnText;
           const trUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=${encodeURIComponent(combinedSource)}`;
-          const res = await fetch(trUrl);
+          const res = await fetchWithTimeout(trUrl, 6000);
           if (res.ok) {
             const data = await res.json();
             const translated = Array.isArray(data?.[0])
@@ -2877,9 +2773,7 @@
             if (ok) oracleId = data?.oracle_id || '';
           }
           if (oracleId) {
-            // 1. Récupérer d'abord toutes les impressions françaises disponibles
             await collectPages(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId} lang:fr`)}&unique=prints&order=released&include_extras=true`);
-            // 2. Compléter avec toutes les autres impressions (lang:any) pour les arts exclusifs EN/autre langue
             await collectPages(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oracleId} lang:any`)}&unique=prints&order=released&include_extras=true`);
           }
           if (results.length === 0 && frontName) {
@@ -2890,7 +2784,6 @@
           // Repli sur l'illustration actuelle
         }
 
-        // Dédupliquer par (édition + numéro de collection) en gardant la version FR en priorité
         const byEditionKey = new Map();
         results.forEach((c) => {
           const setCode = String(c.set || '').toLowerCase();
@@ -3164,7 +3057,7 @@
             tx.onerror = () => reject(tx.error);
           });
         } catch (e) {
-          // Ignore si stockage handle non supporté
+          // Ignore
         }
       }
 
@@ -3225,7 +3118,6 @@
           await writable.close();
           updatePcSyncUi(`Synchro PC ✓ (${pcSync.fileName})`);
         } catch (err) {
-          console.error('Erreur écriture fichier PC :', err);
           updatePcSyncUi('Synchro PC en pause', true);
         } finally {
           pcSync.isWriting = false;
@@ -3272,12 +3164,7 @@
         try {
           const handle = await window.showSaveFilePicker({
             suggestedName: 'palpadeck-mes-decks.json',
-            types: [
-              {
-                description: 'Fichier sauvegarde PALPADECK (.json)',
-                accept: { 'application/json': ['.json'] }
-              }
-            ]
+            types: [{ description: 'Fichier sauvegarde PALPADECK (.json)', accept: { 'application/json': ['.json'] } }]
           });
           pcSync.fileHandle = handle;
           pcSync.fileName = handle.name || 'palpadeck-mes-decks.json';
@@ -3286,9 +3173,7 @@
           await writeStateToLinkedPcFile();
           showToast(`🟢 Synchronisation automatique activée vers « ${pcSync.fileName} » !`, 'success');
         } catch (err) {
-          if (err?.name !== 'AbortError') {
-            showToast('Impossible de lier le fichier sur le PC.', 'error');
-          }
+          if (err?.name !== 'AbortError') showToast('Impossible de lier le fichier sur le PC.', 'error');
         }
       }
 
@@ -3300,12 +3185,7 @@
         try {
           const [handle] = await window.showOpenFilePicker({
             multiple: false,
-            types: [
-              {
-                description: 'Fichier sauvegarde PALPADECK (.json)',
-                accept: { 'application/json': ['.json'] }
-              }
-            ]
+            types: [{ description: 'Fichier sauvegarde PALPADECK (.json)', accept: { 'application/json': ['.json'] } }]
           });
           if (!handle) return;
           const file = await handle.getFile();
@@ -3328,9 +3208,7 @@
           updatePcSyncUi(pcSync.fileHandle ? `Synchro PC ✓ (${pcSync.fileName})` : 'Sauvegardé');
           showToast(`✅ Decks chargés depuis « ${file.name} » et synchro auto activée !`, 'success');
         } catch (err) {
-          if (err?.name !== 'AbortError') {
-            showToast('Erreur lors de l’ouverture du fichier PC.', 'error');
-          }
+          if (err?.name !== 'AbortError') showToast('Erreur lors de l’ouverture du fichier PC.', 'error');
         }
       }
 
@@ -3366,7 +3244,7 @@
             };
           }
         } catch (e) {
-          // Ignore si handle expiré
+          // Ignore
         }
       }
 
@@ -3380,7 +3258,7 @@
           }
           schedulePcFileSync();
         } catch (err) {
-          console.error('Erreur sauvegarde :', err);
+          // Ignore
         }
       }
 
@@ -3447,13 +3325,13 @@
             state.colorMatchMode = parsed.colorMatchMode;
           }
         } catch (err) {
-          console.error('Erreur chargement :', err);
+          // Ignore
         }
       }
 
       async function loadScryfallSets() {
         try {
-          const res = await fetch('https://api.scryfall.com/sets');
+          const res = await fetchWithTimeout('https://api.scryfall.com/sets', 7000);
           const data = await res.json();
           if (!res.ok || !Array.isArray(data.data)) return;
           state.allSets = data.data
@@ -3474,7 +3352,7 @@
             executeSpoilerSearch(1);
           }
         } catch (err) {
-          // Ignore network error on sets list
+          // Ignore
         }
       }
 
@@ -3534,7 +3412,7 @@
         const upcomingSets = getUpcomingSetsList();
         const upcomingSetClauses = upcomingSets.slice(0, 25).map((s) => `e:${s.code}`);
         const baseFutureParts = ['is:upcoming', `date>${todayStr}`, ...upcomingSetClauses];
-        const clauses = [`(${baseFutureParts.join(' or ')})`, '-is:token'];
+        const clauses = [`(${baseFutureParts.join(' or ')})`, '-is:token', '-layout:art_series'];
 
         const rawText = (dom.spoilerSearchInput?.value || '').trim().replace(/"/g, '');
         if (rawText) {
@@ -3654,10 +3532,7 @@
           let htmlText = '';
           for (const makeProxy of proxies) {
             try {
-              const controller = new AbortController();
-              const timer = setTimeout(() => controller.abort(), 8000);
-              const res = await fetch(makeProxy('https://www.magic-ville.com/fr/spoilers'), { signal: controller.signal });
-              clearTimeout(timer);
+              const res = await fetchWithTimeout(makeProxy('https://www.magic-ville.com/fr/spoilers'), 8000);
               if (res.ok) {
                 const txt = await res.text();
                 if (txt && txt.length > 500) {
@@ -3704,7 +3579,7 @@
             const batch = candidateNames.slice(i, i + 20);
             const identifiers = batch.map((n) => ({ name: n }));
             try {
-              const scryRes = await fetch('https://api.scryfall.com/cards/collection', {
+              const scryRes = await fetchWithTimeout('https://api.scryfall.com/cards/collection', 7500, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifiers })
@@ -3741,6 +3616,146 @@
           state.spoilerLoading = false;
           executeSpoilerSearch(1);
         }
+      }
+
+      function syncSpoilerFilterButtonsUi() {
+        if (dom.spoilerColorMatchModeSelect) dom.spoilerColorMatchModeSelect.value = state.spoilerColorMatchMode;
+        document.querySelectorAll('.spoiler-color-filter-btn').forEach((btn) => {
+          const c = btn.getAttribute('data-spoiler-color');
+          const active = state.spoilerSelectedColors.includes(c);
+          btn.classList.toggle('opacity-75', !active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-purple-300', active);
+        });
+        document.querySelectorAll('.spoiler-type-toggle-btn').forEach((btn) => {
+          const t = btn.getAttribute('data-spoiler-type-toggle');
+          const active = state.spoilerSelectedTypes.includes(t);
+          btn.className = active
+            ? 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-500 text-slate-950 border border-purple-300 transition'
+            : 'spoiler-type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+        });
+        updateSpoilerFiltersSummary();
+      }
+
+      async function executeSpoilerSearch(page = 1) {
+        if (state.spoilerLoading) return;
+        state.spoilerLoading = true;
+        state.spoilerCurrentPage = page;
+        const q = buildSpoilerScryfallQuery();
+
+        if (dom.spoilerResultsGrid) {
+          dom.spoilerResultsGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-purple-300">
+              Chargement des cartes pas encore sorties...
+            </div>
+          `;
+        }
+
+        try {
+          const orderParam = state.spoilerSortBy || 'spoiled';
+          const dirParam = orderParam === 'eur' || orderParam === 'cmc' || orderParam === 'name' ? 'asc' : 'desc';
+          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=${encodeURIComponent(orderParam)}&dir=${dirParam}&page=${page}`;
+          const { ok, data } = await cachedScryfallFetchJson(url);
+
+          if (!ok || !Array.isArray(data?.data)) {
+            state.spoilerResults = [];
+            state.spoilerTotalCards = 0;
+            state.spoilerHasMore = false;
+            renderSpoilerResults(data?.details || 'Aucune carte à venir trouvée pour ces critères.');
+            return;
+          }
+
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const upcomingOnly = data.data.filter((c) => !c.released_at || c.released_at > todayStr);
+          state.spoilerResults = await prioritizeFrenchPrintings(upcomingOnly);
+          state.spoilerTotalCards = Number(data.total_cards) || state.spoilerResults.length;
+          state.spoilerHasMore = Boolean(data.has_more);
+          renderSpoilerResults();
+        } catch (err) {
+          state.spoilerResults = [];
+          renderSpoilerResults('Erreur réseau lors du chargement des spoilers.');
+        } finally {
+          state.spoilerLoading = false;
+        }
+      }
+
+      function renderSpoilerResults(emptyMessage = 'Aucune carte à venir trouvée.') {
+        if (!dom.spoilerResultsGrid) return;
+        if (dom.spoilerResultsCount) {
+          dom.spoilerResultsCount.textContent = state.spoilerTotalCards > 0 ? `(${state.spoilerTotalCards} carte(s) à venir)` : '';
+        }
+        if (dom.spoilerPageIndicator) dom.spoilerPageIndicator.textContent = `Page ${state.spoilerCurrentPage}`;
+        if (dom.spoilerPrevPageBtn) dom.spoilerPrevPageBtn.disabled = state.spoilerCurrentPage <= 1;
+        if (dom.spoilerNextPageBtn) dom.spoilerNextPageBtn.disabled = !state.spoilerHasMore;
+
+        if (state.spoilerResults.length === 0) {
+          dom.spoilerResultsGrid.innerHTML = `
+            <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
+              ${escapeHtml(emptyMessage)}
+            </div>
+          `;
+          return;
+        }
+
+        dom.spoilerResultsGrid.innerHTML = state.spoilerResults.map((card, idx) => {
+          const title = card.printed_name || card.name;
+          const img = extractCardImage(card);
+          const price = formatEurPrice(card);
+          const relBadge = card.released_at ? `Sortie ${card.released_at}` : 'À venir';
+          return `
+            <div class="bg-arcane-950/90 border border-purple-500/30 hover:border-purple-400/70 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+              <button
+                type="button"
+                data-spoiler-preview-idx="${idx}"
+                data-hover-img="${escapeHtml(img)}"
+                data-hover-title="${escapeHtml(title)}"
+                data-hover-price="${escapeHtml(price || relBadge)}"
+                class="relative block w-full rounded-lg overflow-hidden bg-arcane-900"
+              >
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-purple-950/90 text-[9px] font-bold text-purple-200 border border-purple-400/40">${escapeHtml(relBadge)}</span>
+              </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-[11px]">
+                  <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                  <span class="text-purple-300 font-bold shrink-0">${escapeHtml(price)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-spoiler-add-deck="${idx}" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">+ Deck</button>
+                  <button type="button" data-spoiler-add-maybe="${idx}" class="py-1 px-1.5 rounded-lg text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-400/40 transition">+ Amél.</button>
+                  <button type="button" data-spoiler-add-wish="${idx}" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">★</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-preview-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-preview-idx'))];
+            if (c) openCardDetailModal(c);
+          });
+        });
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-deck]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-deck'))];
+            if (c) addCardToDeck(c);
+          });
+        });
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-maybe]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-maybe'))];
+            if (c) addCardToMaybeboard(c);
+          });
+        });
+        dom.spoilerResultsGrid.querySelectorAll('[data-spoiler-add-wish]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = state.spoilerResults[Number(btn.getAttribute('data-spoiler-add-wish'))];
+            if (c) addCardToWishlist(c);
+          });
+        });
+
+        bindHoverPreview(dom.spoilerResultsGrid);
       }
 
       function updateSpoilerFiltersSummary() {
@@ -3820,6 +3835,7 @@
           });
         });
       }
+
       function updateActiveFiltersSummary() {
         if (!dom.activeFiltersSummary) return;
         const chips = [];
@@ -4375,14 +4391,10 @@
         `;
 
         const quickSel = document.getElementById('dedicatedDeckQuickSelect');
-        if (quickSel) {
-          quickSel.addEventListener('change', () => selectDedicatedDeck(quickSel.value));
-        }
+        if (quickSel) quickSel.addEventListener('change', () => selectDedicatedDeck(quickSel.value));
 
         const renameDedBtn = document.getElementById('dedicatedRenameDeckBtn');
-        if (renameDedBtn) {
-          renameDedBtn.addEventListener('click', () => openRenameModal('deck', current.id));
-        }
+        if (renameDedBtn) renameDedBtn.addEventListener('click', () => openRenameModal('deck', current.id));
 
         const exportDeckBtn = document.getElementById('exportDeckEnTxtBtn');
         if (exportDeckBtn) {
@@ -4392,9 +4404,7 @@
         }
 
         const preconBtn = document.getElementById('openPreconsFromDeckBtn');
-        if (preconBtn) {
-          preconBtn.addEventListener('click', () => switchMainTab('precons'));
-        }
+        if (preconBtn) preconBtn.addEventListener('click', () => switchMainTab('precons'));
 
         const openBuilderBtn = document.getElementById('openDeckInBuilderBtn');
         if (openBuilderBtn) {
@@ -4654,18 +4664,14 @@
         `;
 
         const dedGroupSel = document.getElementById('dedicatedGroupModeSelect');
-        if (dedGroupSel) {
-          dedGroupSel.addEventListener('change', () => setDeckGroupMode(current, dedGroupSel.value));
-        }
+        if (dedGroupSel) dedGroupSel.addEventListener('change', () => setDeckGroupMode(current, dedGroupSel.value));
 
         const dedAddCatForm = document.getElementById('dedicatedAddCatForm');
         const dedAddCatInput = document.getElementById('dedicatedAddCatInput');
         if (dedAddCatForm && dedAddCatInput) {
           dedAddCatForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (addCustomCategoryToDeck(current, dedAddCatInput.value)) {
-              dedAddCatInput.value = '';
-            }
+            if (addCustomCategoryToDeck(current, dedAddCatInput.value)) dedAddCatInput.value = '';
           });
         }
 
@@ -4750,15 +4756,11 @@
         });
 
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-rename-cat]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            promptRenameCustomCategory(current, btn.getAttribute('data-ded-rename-cat') || '');
-          });
+          btn.addEventListener('click', () => promptRenameCustomCategory(current, btn.getAttribute('data-ded-rename-cat') || ''));
         });
 
         dom.dedicatedDeckContent.querySelectorAll('[data-ded-del-cat]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            deleteCustomCategoryFromDeck(current, btn.getAttribute('data-ded-del-cat') || '');
-          });
+          btn.addEventListener('click', () => deleteCustomCategoryFromDeck(current, btn.getAttribute('data-ded-del-cat') || ''));
         });
 
         attachCardDragListeners(dom.dedicatedDeckContent, current, '[data-drag-card-id]', '.ded-dropzone', 'data-ded-drop-kind', 'data-ded-drop-value');
@@ -4795,10 +4797,7 @@
 
         for (const u of candidateUrls) {
           try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 7500);
-            const res = await fetch(u, { signal: controller.signal });
-            clearTimeout(timer);
+            const res = await fetchWithTimeout(u, 7500);
             if (res.ok) {
               const payload = await res.json();
               if (payload && (payload.data || payload.mainBoard || payload.commander)) {
@@ -4831,7 +4830,7 @@
         clearTimeout(preconCmdBatchTimer);
         preconCmdBatchTimer = setTimeout(() => {
           flushPreconCommandersBatchQueue();
-        }, 140);
+        }, 120);
       }
 
       async function flushPreconCommandersBatchQueue() {
@@ -4840,7 +4839,7 @@
 
         try {
           while (preconCmdBatchQueue.length > 0) {
-            const batchFileNames = preconCmdBatchQueue.splice(0, 20);
+            const batchFileNames = preconCmdBatchQueue.splice(0, 24);
             const entriesToResolve = batchFileNames
               .map((fn) => state.preconIndexCache[fn])
               .filter((e) => e && !e.cmdResolved);
@@ -4870,7 +4869,7 @@
 
             if (identifiers.length > 0) {
               try {
-                const scryRes = await fetch('https://api.scryfall.com/cards/collection', {
+                const scryRes = await fetchWithTimeout('https://api.scryfall.com/cards/collection', 7500, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ identifiers })
@@ -4920,7 +4919,7 @@
             if (state.activeTab === 'precons') {
               renderPreconsTab();
             }
-            if (preconCmdBatchQueue.length > 0) await sleepMs(120);
+            if (preconCmdBatchQueue.length > 0) await sleepMs(70);
           }
         } finally {
           preconCmdBatchRunning = false;
@@ -4938,6 +4937,16 @@
       async function fetchPreconUpgradeAdvice(resolvedPrecon) {
         if (!resolvedPrecon || !resolvedPrecon.meta) return;
         if (state.selectedPreconAdviceLoading) return;
+
+        const cacheKey = String(resolvedPrecon.meta.fileName || resolvedPrecon.meta.name || '').toLowerCase();
+        if (cacheKey && PRECON_ADVICE_CACHE.has(cacheKey)) {
+          state.selectedPreconAdvice = PRECON_ADVICE_CACHE.get(cacheKey);
+          renderPreconsTab();
+          const el = document.getElementById('preconAdviceSection');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
         state.selectedPreconAdviceLoading = true;
         state.selectedPreconAdvice = null;
         renderPreconsTab();
@@ -4956,13 +4965,19 @@
           ].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
           let cardlists = null;
-          for (const slug of slugCandidates) {
-            const edhPreconUrl = `https://json.edhrec.com/pages/precons/${encodeURIComponent(slug)}.json`;
-            const data = await fetchJsonViaCorsFallback(edhPreconUrl);
-            const foundLists = data?.container?.json_dict?.cardlists;
-            if (Array.isArray(foundLists) && foundLists.length > 0) {
-              cardlists = foundLists;
-              break;
+          if (slugCandidates.length > 0) {
+            try {
+              const foundData = await Promise.any(
+                slugCandidates.map(async (slug) => {
+                  const data = await fetchJsonViaCorsFallback(`https://json.edhrec.com/pages/precons/${encodeURIComponent(slug)}.json`);
+                  const lists = data?.container?.json_dict?.cardlists;
+                  if (Array.isArray(lists) && lists.length > 0) return lists;
+                  throw new Error('empty');
+                })
+              );
+              cardlists = foundData;
+            } catch (e) {
+              cardlists = null;
             }
           }
 
@@ -5011,7 +5026,7 @@
           let resolvedCuts = [];
 
           if (rawAdds.length > 0) {
-            const addSlice = rawAdds.slice(0, 24);
+            const addSlice = rawAdds.slice(0, 36);
             const resolvedMap = await resolveCardsBatchForTxtImport(addSlice.map((a) => ({ name: a.name, qty: 1 })), null);
             addSlice.forEach((item) => {
               const lowItem = item.name.toLowerCase();
@@ -5024,7 +5039,7 @@
           }
 
           if (rawCuts.length > 0) {
-            rawCuts.slice(0, 24).forEach((item) => {
+            rawCuts.slice(0, 30).forEach((item) => {
               const low = normalizeCleanCardKey(item.name);
               const inDeck = preconCardMapByLow.get(low);
               if (inDeck && !resolvedCuts.some((x) => x.id === inDeck.id)) {
@@ -5033,41 +5048,44 @@
             });
           }
 
-          if (resolvedAdds.length === 0 && resolvedPrecon.commanders[0]) {
-            sourceLabel = 'Synergies EDHREC Commandant + Analyse du précon';
+          if (resolvedAdds.length < 18 && resolvedPrecon.commanders[0]) {
+            sourceLabel = 'EDHREC Precon + Synergies Commandant';
             const cmdObj = resolvedPrecon.commanders[0];
             const cmdEdh = await fetchEdhrecTopSynergiesByCategory(cmdObj, null);
-            const allCmdSynergies = [];
-            const seenSyn = new Set();
+            const seenSyn = new Set(resolvedAdds.map((a) => normalizeCleanCardKey(a.name)));
             (cmdEdh.sections || []).forEach((sec) => {
               (sec.cards || []).forEach((c) => {
+                if (resolvedAdds.length >= 36) return;
                 const low = normalizeCleanCardKey(c.name);
                 if (!low || seenSyn.has(low) || preconCardMapByLow.has(low)) return;
                 seenSyn.add(low);
-                allCmdSynergies.push({
+                resolvedAdds.push({
                   ...c,
                   _advicePct: typeof c._edhrecInclusionPct === 'number' ? c._edhrecInclusionPct : (typeof c._edhrecSynergyPct === 'number' ? c._edhrecSynergyPct : null)
                 });
               });
             });
-            resolvedAdds = allCmdSynergies.slice(0, 18);
 
-            if (resolvedAdds.length === 0) {
+            if (resolvedAdds.length < 12) {
               const colorsArr = Array.isArray(cmdObj.colorIdentity) ? cmdObj.colorIdentity : [];
               const idClause = colorsArr.length > 0 ? `id<=${colorsArr.join('')}` : 'id:c';
               const synClause = buildSynergyClausesFromCommander(cmdObj);
-              const scryRes = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`${idClause} game:paper ${synClause || 'edhrec<1200'}`)}&order=edhrec&page=1`);
-              if (scryRes.ok) {
-                const scryData = await scryRes.json();
-                const frList = await prioritizeFrenchPrintings((scryData.data || []).slice(0, 24));
-                resolvedAdds = frList
-                  .filter((c) => !preconCardMapByLow.has(normalizeCleanCardKey(c.name)))
-                  .slice(0, 15);
+              const { ok, data: scryData } = await cachedScryfallFetchJson(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`${idClause} game:paper ${synClause || 'edhrec<1200'}`)}&order=edhrec&page=1`);
+              if (ok) {
+                const frList = await prioritizeFrenchPrintings((scryData.data || []).slice(0, 36));
+                frList.forEach((c) => {
+                  if (resolvedAdds.length >= 30) return;
+                  const low = normalizeCleanCardKey(c.name);
+                  if (!seenSyn.has(low) && !preconCardMapByLow.has(low)) {
+                    seenSyn.add(low);
+                    resolvedAdds.push(c);
+                  }
+                });
               }
             }
           }
 
-          if (resolvedCuts.length === 0) {
+          if (resolvedCuts.length < 12) {
             const nonBasicCards = resolvedPrecon.cards.filter((c) => {
               const tl = String(c.typeLine || '').toLowerCase();
               return !tl.includes('basic land') && !tl.includes('terrain de base');
@@ -5085,17 +5103,25 @@
                 return { card: c, weakScore };
               })
               .sort((a, b) => b.weakScore - a.weakScore)
-              .slice(0, 12)
               .map((x) => x.card);
-            resolvedCuts = scoredCuts;
+
+            scoredCuts.forEach((sc) => {
+              if (resolvedCuts.length >= 24) return;
+              if (!resolvedCuts.some((x) => x.id === sc.id)) {
+                resolvedCuts.push(sc);
+              }
+            });
           }
 
-          state.selectedPreconAdvice = {
+          const finalAdvice = {
             preconFileName: resolvedPrecon.meta.fileName,
             sourceLabel,
-            adds: resolvedAdds,
-            cuts: resolvedCuts
+            adds: resolvedAdds.slice(0, 36),
+            cuts: resolvedCuts.slice(0, 24)
           };
+
+          if (cacheKey) PRECON_ADVICE_CACHE.set(cacheKey, finalAdvice);
+          state.selectedPreconAdvice = finalAdvice;
         } catch (err) {
           showToast('Impossible de récupérer les conseils EDHREC pour ce précon.', 'error');
         } finally {
@@ -5193,9 +5219,7 @@
             const idx = wish.cards.findIndex((c) => String(c.id) === String(cid));
             if (idx === -1) return;
             wish.cards[idx].qty = (Number(wish.cards[idx].qty) || 1) - 1;
-            if (wish.cards[idx].qty <= 0) {
-              wish.cards.splice(idx, 1);
-            }
+            if (wish.cards[idx].qty <= 0) wish.cards.splice(idx, 1);
             saveState();
             renderAll();
           });
@@ -5294,6 +5318,8 @@
           }
         }
       }
+
+      let txtImportMode = 'deck';
 
       function bindEvents() {
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
@@ -5565,7 +5591,11 @@
         }
 
         if (dom.openImportDeckTxtModalBtn) {
-          dom.openImportDeckTxtModalBtn.addEventListener('click', openImportDeckTxtModal);
+          dom.openImportDeckTxtModalBtn.addEventListener('click', () => openImportDeckTxtModal('deck'));
+        }
+
+        if (dom.openImportWishlistTxtBtn) {
+          dom.openImportWishlistTxtBtn.addEventListener('click', () => openImportDeckTxtModal('wishlist'));
         }
 
         if (dom.importDeckTargetSelect && dom.importNewDeckNameWrapper) {
@@ -6007,15 +6037,9 @@
           });
         }
 
-        if (dom.closeDeleteConfirmModalBtn) {
-          dom.closeDeleteConfirmModalBtn.addEventListener('click', closeDeleteConfirmModal);
-        }
-        if (dom.cancelDeleteConfirmBtn) {
-          dom.cancelDeleteConfirmBtn.addEventListener('click', closeDeleteConfirmModal);
-        }
-        if (dom.confirmDeleteEntityBtn) {
-          dom.confirmDeleteEntityBtn.addEventListener('click', executeConfirmedDeletion);
-        }
+        if (dom.closeDeleteConfirmModalBtn) dom.closeDeleteConfirmModalBtn.addEventListener('click', closeDeleteConfirmModal);
+        if (dom.cancelDeleteConfirmBtn) dom.cancelDeleteConfirmBtn.addEventListener('click', closeDeleteConfirmModal);
+        if (dom.confirmDeleteEntityBtn) dom.confirmDeleteEntityBtn.addEventListener('click', executeConfirmedDeletion);
         if (dom.deleteConfirmModal) {
           dom.deleteConfirmModal.addEventListener('click', (e) => {
             if (e.target === dom.deleteConfirmModal) closeDeleteConfirmModal();
@@ -6049,14 +6073,8 @@
           });
         }
 
-        if (dom.linkPcFileBtn) {
-          dom.linkPcFileBtn.addEventListener('click', linkNewOrExistingPcFile);
-        }
-
-        if (dom.openPcFileBtn) {
-          dom.openPcFileBtn.addEventListener('click', openAndLinkPcFile);
-        }
-
+        if (dom.linkPcFileBtn) dom.linkPcFileBtn.addEventListener('click', linkNewOrExistingPcFile);
+        if (dom.openPcFileBtn) dom.openPcFileBtn.addEventListener('click', openAndLinkPcFile);
         if (dom.dismissPcReconnectBtn && dom.pcSyncReconnectBar) {
           dom.dismissPcReconnectBtn.addEventListener('click', () => dom.pcSyncReconnectBar.classList.add('hidden'));
         }
@@ -6175,16 +6193,35 @@
         }
       }
 
-      function openImportDeckTxtModal() {
+      function openImportDeckTxtModal(mode = 'deck') {
+        txtImportMode = mode === 'wishlist' ? 'wishlist' : 'deck';
         if (!dom.importDeckTxtModal) return;
-        if (dom.importDeckTargetSelect) {
-          const opts = ['<option value="__new__">+ Créer un nouveau deck</option>'].concat(
-            state.decks.map((d) => `<option value="${escapeHtml(d.id)}">Ajouter dans : ${escapeHtml(d.name)} (${escapeHtml(d.format)})</option>`)
-          );
-          dom.importDeckTargetSelect.innerHTML = opts.join('');
-          dom.importDeckTargetSelect.value = '__new__';
+        if (dom.importTxtModalTitle) {
+          dom.importTxtModalTitle.textContent = txtImportMode === 'wishlist'
+            ? '📥 Importer une liste .TXT dans Listes & Achats'
+            : '📥 Importer une decklist TXT';
         }
-        if (dom.importNewDeckNameWrapper) dom.importNewDeckNameWrapper.classList.remove('hidden');
+        if (dom.importFormatRow) {
+          dom.importFormatRow.classList.toggle('hidden', txtImportMode === 'wishlist');
+        }
+        if (dom.importDeckTargetSelect) {
+          if (txtImportMode === 'wishlist') {
+            const opts = ['<option value="__new__">+ Créer une nouvelle liste</option>'].concat(
+              state.wishlists.map((w) => `<option value="${escapeHtml(w.id)}" ${String(w.id) === String(state.activeWishlistId) ? 'selected' : ''}>Ajouter dans : ${escapeHtml(w.name)}</option>`)
+            );
+            dom.importDeckTargetSelect.innerHTML = opts.join('');
+            dom.importDeckTargetSelect.value = state.activeWishlistId || '__new__';
+          } else {
+            const opts = ['<option value="__new__">+ Créer un nouveau deck</option>'].concat(
+              state.decks.map((d) => `<option value="${escapeHtml(d.id)}">Ajouter dans : ${escapeHtml(d.name)} (${escapeHtml(d.format)})</option>`)
+            );
+            dom.importDeckTargetSelect.innerHTML = opts.join('');
+            dom.importDeckTargetSelect.value = '__new__';
+          }
+        }
+        if (dom.importNewDeckNameWrapper && dom.importDeckTargetSelect) {
+          dom.importNewDeckNameWrapper.classList.toggle('hidden', dom.importDeckTargetSelect.value !== '__new__');
+        }
         if (dom.importNewDeckNameInput) dom.importNewDeckNameInput.value = '';
         if (dom.importDeckTxtTextarea) dom.importDeckTxtTextarea.value = '';
         if (dom.importDeckTxtProgress) {
@@ -6230,7 +6267,7 @@
             qty = Math.max(1, parseInt(qtyMatch[1], 10) || 1);
             working = qtyMatch[2].trim();
           }
-          working = working.replace(/\s+\([A-Za-z0-9]{2,6}\)\s*[A-Za-z0-9\-★]*\s*$/, '').trim();
+          working = working.replace(/\s+\([A-Za-z0-9]{2,6}\)\s*#?[A-Za-z0-9\-★]*\s*$/, '').trim();
           if (!working) continue;
 
           entries.push({
@@ -6254,7 +6291,7 @@
           if (onProgress) onProgress(`Résolution Scryfall (${Math.min(i + chunk.length, uniqueNames.length)} / ${uniqueNames.length})...`);
           const identifiers = chunk.map((n) => ({ name: n.split('//')[0].trim() }));
           try {
-            const res = await fetch('https://api.scryfall.com/cards/collection', {
+            const res = await fetchWithTimeout('https://api.scryfall.com/cards/collection', 8000, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ identifiers })
@@ -6282,13 +6319,13 @@
               unresolved.push(origName);
             }
           });
-          if (i + 70 < uniqueNames.length) await sleepMs(90);
+          if (i + 70 < uniqueNames.length) await sleepMs(50);
         }
 
-        for (const miss of unresolved.slice(0, 40)) {
+        for (const miss of unresolved.slice(0, 60)) {
           const front = miss.split('//')[0].trim();
           try {
-            const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(front)}`);
+            const res = await fetchWithTimeout(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(front)}`, 5000);
             if (res.ok) {
               const card = await res.json();
               const [frCard] = await prioritizeFrenchPrintings([card]);
@@ -6300,7 +6337,7 @@
           } catch (e) {
             // Carte introuvable ignorée
           }
-          await sleepMs(75);
+          await sleepMs(45);
         }
 
         return resolvedMap;
@@ -6317,7 +6354,7 @@
         if (dom.confirmImportDeckTxtBtn) dom.confirmImportDeckTxtBtn.disabled = true;
         if (dom.importDeckTxtProgress) {
           dom.importDeckTxtProgress.classList.remove('hidden');
-          dom.importDeckTxtProgress.textContent = 'Analyse de la decklist en cours...';
+          dom.importDeckTxtProgress.textContent = 'Analyse de la liste en cours...';
         }
 
         try {
@@ -6326,6 +6363,38 @@
           });
 
           const targetVal = dom.importDeckTargetSelect?.value || '__new__';
+
+          if (txtImportMode === 'wishlist') {
+            let targetWish = null;
+            if (targetVal === '__new__') {
+              const wishName = (dom.importNewDeckNameInput?.value || '').trim() || `Liste importée #${state.wishlists.length + 1}`;
+              targetWish = createDefaultWishlist(wishName);
+              state.wishlists.push(targetWish);
+            } else {
+              targetWish = state.wishlists.find((w) => String(w.id) === String(targetVal)) || getActiveWishlist();
+            }
+
+            let importedCount = 0;
+            parsedEntries.forEach((entry) => {
+              const low = entry.name.toLowerCase();
+              const front = low.split('//')[0].trim();
+              const cardObj = resolvedMap.get(low) || resolvedMap.get(front);
+              if (!cardObj) return;
+              const serialized = serializeCardForDeck(cardObj, entry.qty);
+              const existing = targetWish.cards.find((c) => c.name === serialized.name);
+              if (existing) existing.qty += serialized.qty;
+              else targetWish.cards.push(serialized);
+              importedCount += entry.qty;
+            });
+
+            state.activeWishlistId = targetWish.id;
+            saveState();
+            renderAll();
+            if (dom.importDeckTxtModal) dom.importDeckTxtModal.classList.add('hidden');
+            showToast(`✅ ${importedCount} carte(s) importée(s) dans « ${targetWish.name} » !`, 'success');
+            return;
+          }
+
           let targetDeck = null;
           if (targetVal === '__new__') {
             const deckName = (dom.importNewDeckNameInput?.value || '').trim() || `Deck importé #${state.decks.length + 1}`;
@@ -6366,7 +6435,7 @@
           if (dom.importDeckTxtModal) dom.importDeckTxtModal.classList.add('hidden');
           showToast(`✅ ${importedCount} carte(s) importée(s) dans « ${targetDeck.name} » !`, 'success');
         } catch (err) {
-          showToast('Erreur lors de l’importation de la decklist.', 'error');
+          showToast('Erreur lors de l’importation de la liste.', 'error');
         } finally {
           if (dom.confirmImportDeckTxtBtn) dom.confirmImportDeckTxtBtn.disabled = false;
         }
@@ -6374,15 +6443,12 @@
 
       async function fetchJsonViaCorsFallback(targetUrl) {
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 7000);
-          const directRes = await fetch(targetUrl, { signal: controller.signal });
-          clearTimeout(timer);
+          const directRes = await fetchWithTimeout(targetUrl, 4500);
           if (directRes.ok) {
             return await directRes.json();
           }
         } catch (e) {
-          // Repli relais CORS
+          // Repli relais CORS parallèle
         }
 
         const proxies = [
@@ -6390,23 +6456,22 @@
           (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
           (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
         ];
-        for (const makeProxy of proxies) {
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 8500);
-            const res = await fetch(makeProxy(targetUrl), { signal: controller.signal });
-            clearTimeout(timer);
-            if (res.ok) {
+
+        try {
+          return await Promise.any(
+            proxies.map(async (makeProxy) => {
+              const res = await fetchWithTimeout(makeProxy(targetUrl), 5500);
+              if (!res.ok) throw new Error('proxy fail');
               const text = await res.text();
               if (text && text.trim().startsWith('{')) {
                 return JSON.parse(text);
               }
-            }
-          } catch (e) {
-            // Relais suivant
-          }
+              throw new Error('invalid json');
+            })
+          );
+        } catch (e) {
+          return null;
         }
-        return null;
       }
 
       async function loadPreconsCatalog(forceReload = false) {
@@ -6463,7 +6528,7 @@
           return;
         }
         try {
-          const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`"${q}" (lang:fr or lang:en)`)}&unique=cards`);
+          const res = await fetchWithTimeout(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`"${q}" (lang:fr or lang:en)`)}&unique=cards`, 6000);
           if (res.ok) {
             const data = await res.json();
             const names = (data.data || [])
@@ -6473,7 +6538,7 @@
             renderPreconsTab();
           }
         } catch (e) {
-          // Ignore erreur résolution FR
+          // Ignore
         }
       }
 
@@ -6618,7 +6683,7 @@
           for (let i = 0; i < identifiers.length; i += 70) {
             const chunk = identifiers.slice(i, i + 70);
             try {
-              const res = await fetch('https://api.scryfall.com/cards/collection', {
+              const res = await fetchWithTimeout('https://api.scryfall.com/cards/collection', 8000, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifiers: chunk })
@@ -6638,7 +6703,7 @@
             } catch (e) {
               // Lot suivant
             }
-            if (i + 70 < identifiers.length) await sleepMs(85);
+            if (i + 70 < identifiers.length) await sleepMs(50);
           }
 
           const mapRawToCard = (rawItem) => {
@@ -6678,9 +6743,10 @@
         }
       }
 
-      function importResolvedPreconIntoMyDecks(resolvedPrecon, applyAdvice = false) {
+      function importResolvedPreconIntoMyDecks(resolvedPrecon, applyAdvice = false, topN = 15) {
         if (!resolvedPrecon || !resolvedPrecon.meta) return;
-        const suffix = applyAdvice ? ' (Amélioré EDHREC)' : ' (Précon)';
+        const limit = Math.max(1, Number(topN) || 15);
+        const suffix = applyAdvice ? ` (Amélioré Top ${limit})` : ' (Précon)';
         const newDeck = createDefaultDeck(`${resolvedPrecon.meta.name}${suffix}`, 'Commander');
         if (resolvedPrecon.commanders[0]) {
           newDeck.commander = serializeCardForDeck(resolvedPrecon.commanders[0], 1);
@@ -6692,8 +6758,8 @@
         let deckCards = resolvedPrecon.cards.map((c) => serializeCardForDeck(c, c.qty || 1));
 
         if (applyAdvice && state.selectedPreconAdvice) {
-          const cutsToRemove = (state.selectedPreconAdvice.cuts || []).slice(0, 10);
-          const addsToInsert = (state.selectedPreconAdvice.adds || []).slice(0, 10);
+          const cutsToRemove = (state.selectedPreconAdvice.cuts || []).slice(0, limit);
+          const addsToInsert = (state.selectedPreconAdvice.adds || []).slice(0, limit);
           cutsToRemove.forEach((cutCard) => {
             const idx = deckCards.findIndex((c) => c.name.toLowerCase() === cutCard.name.toLowerCase());
             if (idx !== -1) {
@@ -6943,39 +7009,47 @@
           `;
 
           const adviceBtn = document.getElementById('preconLoadAdviceBtn');
-          if (adviceBtn) {
-            adviceBtn.addEventListener('click', () => fetchPreconUpgradeAdvice(resolved));
-          }
+          if (adviceBtn) adviceBtn.addEventListener('click', () => fetchPreconUpgradeAdvice(resolved));
 
           const importBtn = document.getElementById('importPreconToMyDecksBtn');
-          if (importBtn) {
-            importBtn.addEventListener('click', () => importResolvedPreconIntoMyDecks(resolved, false));
-          }
+          if (importBtn) importBtn.addEventListener('click', () => importResolvedPreconIntoMyDecks(resolved, false));
 
           const sectionsHtml = [];
 
           if (state.selectedPreconAdviceLoading || state.selectedPreconAdvice) {
             const adv = state.selectedPreconAdvice;
+            const selTop = state.selectedPreconUpgradeCount || 15;
             sectionsHtml.push(`
               <div id="preconAdviceSection" class="arcane-panel border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 class="font-magic text-base font-bold text-emerald-300">💡 Conseils d'amélioration — ${escapeHtml(resolved.meta.name)}</h4>
-                    <p class="text-xs text-slate-400">${adv ? `Source : ${escapeHtml(adv.sourceLabel)}` : 'Analyse des cartes à ajouter et à retirer sur EDHREC...'}</p>
+                    <p class="text-xs text-slate-400">${adv ? `Source : ${escapeHtml(adv.sourceLabel)} • ${adv.adds.length} ajouts / ${adv.cuts.length} retraits` : 'Analyse des cartes à ajouter et à retirer sur EDHREC...'}</p>
                   </div>
                   ${adv ? `
-                    <button type="button" id="importUpgradedPreconBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
-                      ✨ Importer la version améliorée (Top 10 Add / Cut)
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select id="preconTopCountSelect" class="bg-arcane-950 border border-emerald-500/40 rounded-xl px-2.5 py-2 text-xs font-semibold text-emerald-200 outline-none">
+                        <option value="10" ${selTop === 10 ? 'selected' : ''}>Top 10 Add / Cut</option>
+                        <option value="15" ${selTop === 15 ? 'selected' : ''}>Top 15 Add / Cut</option>
+                        <option value="20" ${selTop === 20 ? 'selected' : ''}>Top 20 Add / Cut</option>
+                        <option value="25" ${selTop === 25 ? 'selected' : ''}>Top 25 Add / Cut</option>
+                      </select>
+                      <button type="button" id="importUpgradedPreconBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                        ✨ Importer version améliorée
+                      </button>
+                      <button type="button" id="sendAllPreconAddsMaybeBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/40 transition">
+                        + Tout envoyer en Amél.
+                      </button>
+                    </div>
                   ` : ''}
                 </div>
                 ${state.selectedPreconAdviceLoading ? `
-                  <div class="text-center py-6 text-xs text-emerald-300">Chargement des recommandations Add / Cut depuis EDHREC...</div>
+                  <div class="text-center py-6 text-xs text-emerald-300">Chargement rapide des recommandations Add / Cut depuis EDHREC...</div>
                 ` : `
                   <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     <div class="bg-arcane-950/90 border border-emerald-500/30 rounded-xl p-3.5 space-y-3">
                       <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-300">🟢 Cartes à ajouter (${adv.adds.length})</h5>
-                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1">
                         ${adv.adds.map((ac, aIdx) => {
                           const title = ac.displayName || ac.printed_name || ac.name;
                           const img = ac.imageUrl || extractCardImage(ac);
@@ -6987,9 +7061,13 @@
                                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
                                 ${pctBadge ? `<span class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-extrabold">${escapeHtml(pctBadge)}</span>` : ''}
                               </button>
-                              <div class="text-[10px] font-semibold text-slate-200 truncate">${escapeHtml(title)}</div>
+                              <div class="flex items-center justify-between gap-1 text-[10px]">
+                                <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                                <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(price)}</span>
+                              </div>
                               <div class="flex items-center gap-1">
                                 <button type="button" data-adv-add-deck="${aIdx}" class="flex-1 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-bold">+ Deck</button>
+                                <button type="button" data-adv-add-maybe="${aIdx}" class="py-1 px-1.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-bold">+ Amél.</button>
                                 <button type="button" data-adv-add-wish="${aIdx}" class="py-1 px-1.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">★</button>
                               </div>
                             </div>
@@ -7000,18 +7078,22 @@
 
                     <div class="bg-arcane-950/90 border border-rose-500/30 rounded-xl p-3.5 space-y-3">
                       <h5 class="text-xs font-bold uppercase tracking-wider text-rose-300">🔴 Cartes à retirer / Cut (${adv.cuts.length})</h5>
-                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1">
                         ${adv.cuts.map((cc, cIdx) => {
                           const title = cc.displayName || cc.name;
                           const img = cc.imageUrl || extractCardImage(cc);
+                          const price = formatEurPrice(cc);
                           const pctBadge = typeof cc._advicePct === 'number' ? `-${cc._advicePct}%` : 'Cut';
                           return `
                             <div class="bg-arcane-900/95 border border-rose-500/25 rounded-lg p-1.5 flex flex-col justify-between gap-1.5">
-                              <button type="button" data-adv-cut-preview="${cIdx}" data-hover-img="${escapeHtml(img)}" data-hover-title="${escapeHtml(title)}" data-hover-price="${escapeHtml(formatEurPrice(cc))}" class="relative block w-full rounded overflow-hidden">
+                              <button type="button" data-adv-cut-preview="${cIdx}" data-hover-img="${escapeHtml(img)}" data-hover-title="${escapeHtml(title)}" data-hover-price="${escapeHtml(price)}" class="relative block w-full rounded overflow-hidden">
                                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
                                 <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">${escapeHtml(pctBadge)}</span>
                               </button>
-                              <div class="text-[10px] font-semibold text-slate-300 truncate">${escapeHtml(title)}</div>
+                              <div class="flex items-center justify-between gap-1 text-[10px]">
+                                <span class="font-semibold text-slate-300 truncate">${escapeHtml(title)}</span>
+                                <span class="text-rose-300 font-bold shrink-0">${escapeHtml(price)}</span>
+                              </div>
                             </div>
                           `;
                         }).join('')}
@@ -7077,9 +7159,26 @@
 
           dom.preconDetailCardsContainer.innerHTML = sectionsHtml.join('');
 
+          const topCountSel = document.getElementById('preconTopCountSelect');
+          if (topCountSel) {
+            topCountSel.addEventListener('change', () => {
+              state.selectedPreconUpgradeCount = Number(topCountSel.value) || 15;
+            });
+          }
+
           const upgBtn = document.getElementById('importUpgradedPreconBtn');
           if (upgBtn) {
-            upgBtn.addEventListener('click', () => importResolvedPreconIntoMyDecks(resolved, true));
+            upgBtn.addEventListener('click', () => {
+              importResolvedPreconIntoMyDecks(resolved, true, state.selectedPreconUpgradeCount || 15);
+            });
+          }
+
+          const sendAllMaybeBtn = document.getElementById('sendAllPreconAddsMaybeBtn');
+          if (sendAllMaybeBtn && state.selectedPreconAdvice) {
+            sendAllMaybeBtn.addEventListener('click', () => {
+              state.selectedPreconAdvice.adds.forEach((c) => addCardToMaybeboard(c, 1));
+              showToast(`✨ ${state.selectedPreconAdvice.adds.length} suggestions ajoutées dans la réserve d'amélioration`, 'success');
+            });
           }
 
           if (state.selectedPreconAdvice) {
@@ -7093,6 +7192,12 @@
               btn.addEventListener('click', () => {
                 const c = state.selectedPreconAdvice.adds[Number(btn.getAttribute('data-adv-add-deck'))];
                 if (c) addCardToDeck(c);
+              });
+            });
+            dom.preconDetailCardsContainer.querySelectorAll('[data-adv-add-maybe]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const c = state.selectedPreconAdvice.adds[Number(btn.getAttribute('data-adv-add-maybe'))];
+                if (c) addCardToMaybeboard(c);
               });
             });
             dom.preconDetailCardsContainer.querySelectorAll('[data-adv-add-wish]').forEach((btn) => {
@@ -7227,7 +7332,7 @@
             const idClause = colors.length > 0 ? `id<=${colors.join('')}` : 'id:c';
             const synClause = buildSynergyClausesFromCommander(cmdCard);
             const budgetClause = !Number.isNaN(budgetMax) && budgetMax > 0 ? ` eur<=${budgetMax}` : '';
-            const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`${idClause} game:paper ${synClause || 'edhrec<1000'}${budgetClause}`)}&order=edhrec&page=1`);
+            const res = await fetchWithTimeout(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`${idClause} game:paper ${synClause || 'edhrec<1000'}${budgetClause}`)}&order=edhrec&page=1`, 7500);
             if (res.ok) {
               const scry = await res.json();
               const frList = await prioritizeFrenchPrintings((scry.data || []).slice(0, 48));
@@ -7257,7 +7362,7 @@
 
         try {
           const searchQ = `${q} ((t:legendary t:creature) or is:commander) game:paper`;
-          const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(searchQ)}&order=edhrec`);
+          const res = await fetchWithTimeout(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(searchQ)}&order=edhrec`, 7500);
           if (res.ok) {
             const data = await res.json();
             const candidates = await prioritizeFrenchPrintings((data.data || []).slice(0, 12));
@@ -7273,7 +7378,7 @@
             }
           }
 
-          const fuzzyRes = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`);
+          const fuzzyRes = await fetchWithTimeout(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`, 6000);
           if (fuzzyRes.ok) {
             const card = await fuzzyRes.json();
             const [frCard] = await prioritizeFrenchPrintings([card]);
@@ -7367,9 +7472,7 @@
               </div>
             `;
             const setBtn = document.getElementById('setAnalyzedCmdToDeckBtn');
-            if (setBtn) {
-              setBtn.addEventListener('click', () => setCardAsCommander(cmd));
-            }
+            if (setBtn) setBtn.addEventListener('click', () => setCardAsCommander(cmd));
           } else {
             dom.communityCommanderHeader.classList.add('hidden');
           }
