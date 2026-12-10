@@ -169,91 +169,108 @@
   <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
     <!-- ONGLET 1 : ATELIER & RECHERCHE -->
-    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Colonne Gauche (3 cols) : Tous les Filtres -->
-      <aside class="lg:col-span-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto space-y-3 pr-0.5">
-        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-3.5 space-y-3.5 shadow-xl">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-            <h2 class="font-magic text-sm font-bold text-amber-300">🎛️ Filtres avancés</h2>
-            <button type="button" id="resetFiltersBtn" class="text-[11px] text-rose-300 hover:text-rose-200 underline">
-              Réinitialiser
-            </button>
-          </div>
-
-          <!-- Filtres Texte / Effet cumulables -->
-          <div class="space-y-1.5">
-            <label for="effectFilterInput" class="text-xs font-semibold text-slate-300 block">Effet / Texte de carte</label>
-            <div class="flex gap-1.5">
-              <input
-                id="effectFilterInput"
-                type="text"
-                placeholder="Ex : une fois de plus, jeton, pioche..."
-                class="flex-1 min-w-0 bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none"
-              />
-              <button type="button" id="addTextFilterBtn" title="Ajouter ce filtre d'effet cumulable" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
-                +
+      <!-- Colonne Gauche : Recherche & Résultats -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+          <form id="searchForm" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <input
+                  id="searchInput"
+                  type="text"
+                  placeholder="Recherche intelligente FR/EN (ex : une fois de plus, jeton, ne peut pas être contrecarré, dragon...)"
+                  class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+                />
+              </div>
+              <button type="button" id="addTextFilterBtn" title="Ajouter ce mot-clé comme filtre cumulable (Entrée)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
+                + Ajouter
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+                Rechercher
               </button>
             </div>
-            <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1 pt-1"></div>
-          </div>
 
-          <!-- Couleurs -->
-          <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
-              <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[10px] text-amber-300 outline-none">
-                <option value="playable">Jouable (≤)</option>
-                <option value="exact">Exacte (=)</option>
-                <option value="include">Contient (≥)</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" data-color="W" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-3.5 h-3.5 shrink-0" /> Blanc
-              </button>
-              <button type="button" data-color="U" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-3.5 h-3.5 shrink-0" /> Bleu
-              </button>
-              <button type="button" data-color="B" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-3.5 h-3.5 shrink-0" /> Noir
-              </button>
-              <button type="button" data-color="R" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-3.5 h-3.5 shrink-0" /> Rouge
-              </button>
-              <button type="button" data-color="G" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-3.5 h-3.5 shrink-0" /> Vert
-              </button>
-              <button type="button" data-color="C" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center justify-center gap-1">
-                <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-3.5 h-3.5 shrink-0" /> Inc.
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-medium">Mode :</span>
+                <button type="button" data-search-mode="all" class="search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
+                  Nom + Texte
+                </button>
+                <button type="button" data-search-mode="name" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                  Nom seul
+                </button>
+                <button type="button" data-search-mode="text" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+                  Texte / Effet seul
+                </button>
+              </div>
+              <button type="button" id="resetFiltersBtn" class="text-xs text-rose-300 hover:text-rose-200 underline">
+                Réinitialiser les filtres
               </button>
             </div>
-          </div>
 
-          <!-- Types de carte -->
-          <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
-            <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
-            <div class="flex flex-wrap gap-1">
-              <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Cmd</button>
-              <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
-              <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
-              <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
-              <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
-              <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
-              <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
-              <button type="button" data-type-toggle="land" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
+            <!-- Liste des filtres textuels cumulés -->
+            <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1.5 pt-1"></div>
+          </form>
+
+          <!-- Filtres Couleurs & Types -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
+                <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
+                  <option value="playable">Jouable dans ces couleurs (≤)</option>
+                  <option value="exact">Identité exacte (=)</option>
+                  <option value="include">Contient ces couleurs (≥)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-color="W" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-4 h-4 shrink-0" /> Blanc
+                </button>
+                <button type="button" data-color="U" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-4 h-4 shrink-0" /> Bleu
+                </button>
+                <button type="button" data-color="B" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-4 h-4 shrink-0" /> Noir
+                </button>
+                <button type="button" data-color="R" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-4 h-4 shrink-0" /> Rouge
+                </button>
+                <button type="button" data-color="G" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-4 h-4 shrink-0" /> Vert
+                </button>
+                <button type="button" data-color="C" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1.5">
+                  <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-4 h-4 shrink-0" /> Incolore
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
+                <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
+                <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
+                <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
+                <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
+                <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
+                <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
+                <button type="button" data-type-toggle="land" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
+              </div>
             </div>
           </div>
 
           <!-- Filtres secondaires -->
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-            <div class="col-span-2">
-              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-0.5">Sous-type / Tribu (FR/EN)</label>
-              <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Elfe, Dragon..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 placeholder-slate-500 outline-none" />
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
+            <div>
+              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
+              <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
             </div>
             <div>
-              <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-0.5">CCM</label>
-              <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+              <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
+              <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
                 <option value="">Tous</option>
                 <option value="0">0</option>
                 <option value="1">1</option>
@@ -261,12 +278,12 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
                 <option value="5">5</option>
-                <option value="6+">6+</option>
+                <option value="6+">6 ou plus</option>
               </select>
             </div>
             <div>
-              <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-0.5">Rareté</label>
-              <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+              <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
+              <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
                 <option value="">Toutes</option>
                 <option value="common">Commune</option>
                 <option value="uncommon">Unco</option>
@@ -275,15 +292,15 @@
               </select>
             </div>
             <div>
-              <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-0.5">Mot-clé</label>
-              <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+              <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
+              <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
                 <option value="">Tous</option>
                 <option value="flying">Vol</option>
                 <option value="deathtouch">Contact mortel</option>
                 <option value="lifelink">Lien de vie</option>
                 <option value="trample">Piétinement</option>
                 <option value="haste">Célérité</option>
-                <option value="hexproof">Défense talis.</option>
+                <option value="hexproof">Défense talismanique</option>
                 <option value="indestructible">Indestructible</option>
                 <option value="flash">Flash</option>
                 <option value="vigilance">Vigilance</option>
@@ -292,12 +309,12 @@
               </select>
             </div>
             <div>
-              <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-0.5">Prix max (€)</label>
-              <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 placeholder-slate-500 outline-none" />
+              <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
+              <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
             </div>
-            <div class="col-span-2">
-              <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-0.5">Trier par</label>
-              <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+            <div>
+              <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
+              <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
                 <option value="edhrec">Popularité EDHREC</option>
                 <option value="eur">Prix (€)</option>
                 <option value="cmc">Coût de mana</option>
@@ -308,135 +325,117 @@
           </div>
 
           <!-- Extensions multiples -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-semibold text-slate-300">Extensions</span>
-              <button type="button" id="clearSelectedSetsBtn" class="hidden text-[10px] text-rose-300 hover:text-rose-200 underline">
-                Effacer
+          <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-slate-300">Extensions (sélection multiple possible)</span>
+              <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
+                Effacer les extensions
               </button>
             </div>
-            <input
-              id="setSearchFilterInput"
-              type="text"
-              placeholder="Filtrer (MH3, Fondations...)"
-              class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2 py-1 text-xs text-slate-200 placeholder-slate-500 outline-none"
-            />
-            <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
-              <option value="">+ Ajouter une extension...</option>
-            </select>
-            <div id="selectedSetsPills" class="flex flex-wrap gap-1"></div>
-            <div id="setsMultiChecklist" class="max-h-24 overflow-y-auto grid grid-cols-1 gap-0.5 bg-arcane-950/80 border border-slate-800 rounded-lg p-1.5 text-[11px]"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                id="setSearchFilterInput"
+                type="text"
+                placeholder="Filtrer les extensions par nom ou code (ex : MH3, Fondations, Bloomburrow...)"
+                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+              />
+              <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
+                <option value="">+ Ajouter une extension rapide...</option>
+              </select>
+            </div>
+            <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="setsMultiChecklist" class="max-h-28 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
           </div>
 
           <!-- Mécaniques & Synergies -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-semibold text-slate-300">Mécaniques</span>
-              <button type="button" id="newReleasesToggleBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
-                🆕 New
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300">Mécaniques &amp; synergies (cumulables)</span>
+              <button type="button" id="newReleasesToggleBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
+                🆕 New (Dernières sorties)
               </button>
             </div>
-            <div class="grid grid-cols-2 gap-1 text-[11px]">
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
-                <span class="truncate">Pioche</span>
+                <span>Pioche</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
-                <span class="truncate">Card Adv.</span>
+                <span>Card Advantage</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
-                <span class="truncate">Jeton</span>
+                <span>Jeton</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
-                <span class="truncate">Marqueurs</span>
+                <span>Marqueurs</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
-                <span class="truncate">Mort / Départ</span>
+                <span>Effet de mort / Départ</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
-                <span class="truncate">Tuteur</span>
+                <span>Tuteur</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
-                <span class="truncate">Game Changer</span>
+                <span>Game Changer</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
-                <span class="truncate">Terrain supp.</span>
+                <span>Terrain supplémentaire</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
-                <span class="truncate">Mana supp.</span>
+                <span>Mana supplémentaire</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
-                <span class="truncate">Rase-table</span>
+                <span>Rase-table</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
-                <span class="truncate">Doubleur</span>
+                <span>Doubleur</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
-                <span class="truncate">Copie</span>
+                <span>Copie</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
-                <span class="truncate">Ramp</span>
+                <span>Ramp / Terrain</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
-                <span class="truncate">ETB</span>
+                <span>Arrivée en jeu (ETB)</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
-                <span class="truncate">Sacrifice</span>
+                <span>Sacrifice</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
-                <span class="truncate">Réanimation</span>
+                <span>Réanimation</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
-                <span class="truncate">Gestion</span>
+                <span>Gestion (Removal)</span>
               </label>
-              <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
                 <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
-                <span class="truncate">Contre-sort</span>
+                <span>Contre-sort</span>
               </label>
             </div>
           </div>
 
-          <div id="activeFiltersSummary" class="flex flex-wrap gap-1"></div>
-        </div>
-      </aside>
-
-      <!-- Colonne Centrale (6 cols) : Recherche par nom en haut + Résultats -->
-      <div class="lg:col-span-6 space-y-4">
-        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-xl">
-          <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
-            <div class="relative flex-1">
-              <input
-                id="searchInput"
-                type="text"
-                autocomplete="off"
-                placeholder="Recherche instantanée par nom de carte (FR/EN, accents & fautes tolérés)..."
-                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
-              />
-            </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
-              Rechercher
-            </button>
-          </form>
+          <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- Résultats de recherche -->
-        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-4 shadow-xl">
+        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Résultats de recherche</h2>
@@ -453,9 +452,9 @@
             </div>
           </div>
 
-          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-              Tapez le nom d'une carte ci-dessus ou utilisez les filtres à gauche pour afficher les cartes.
+              Lancez une recherche ci-dessus pour afficher les cartes en français.
             </div>
           </div>
 
@@ -474,8 +473,9 @@
         </div>
       </div>
 
-      <!-- Colonne Droite collante (3 cols) : Deck actif, Liste cible & Amélioration de deck -->
-      <aside class="lg:col-span-3 lg:sticky lg:top-20 space-y-4">
+      <!-- Colonne Droite collante : Deck actif, Liste cible & Amélioration de deck -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="builderDeckSelect" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Deck actif</label>
@@ -2226,7 +2226,6 @@
 
         dom.searchForm = document.getElementById('searchForm');
         dom.searchInput = document.getElementById('searchInput');
-        dom.effectFilterInput = document.getElementById('effectFilterInput');
         dom.addTextFilterBtn = document.getElementById('addTextFilterBtn');
         dom.textFilterTagsBar = document.getElementById('textFilterTagsBar');
         dom.resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -2533,51 +2532,19 @@
         return prefix ? `${prefix}"${clean}"` : `"${clean}"`;
       }
 
-      function buildFuzzyNameVariants(rawName) {
-        const clean = String(rawName || '').replace(/["()]/g, '').trim();
-        if (!clean) return [];
-        const noAccents = stripAccentsLow(clean);
-        const variants = new Set([clean, noAccents]);
-
-        // Normalisation tirets / apostrophes / espaces (ex: spiderman -> spider-man, urdragon -> ur-dragon)
-        const compactNoSep = noAccents.replace(/[-'’\s]+/g, '');
-        const hyphenated = noAccents.replace(/\s+/g, '-');
-        const spaced = noAccents.replace(/[-'’]+/g, ' ').replace(/\s+/g, ' ').trim();
-        if (hyphenated) variants.add(hyphenated);
-        if (spaced) variants.add(spaced);
-
-        // Réduction des doubles lettres accidentelles (ex: atraxxa -> atraxa, llaanoowar -> llanowar)
-        const dedupedLetters = noAccents.replace(/([a-z])\1+/g, '$1');
-        if (dedupedLetters.length >= 3) variants.add(dedupedLetters);
-
-        // Ajout des correspondances connues du dictionnaire FR/EN
-        const expanded = expandFrenchQueryVariants(clean);
-        expanded.forEach((v) => variants.add(v));
-        if (MULTI_CONCEPT_PREFIXES[compactNoSep]) {
-          MULTI_CONCEPT_PREFIXES[compactNoSep].forEach((v) => variants.add(v));
-        }
-
-        return Array.from(variants).filter((v) => v && v.length >= 1);
-      }
-
-      function buildNameSearchClause(rawName) {
-        const variants = buildFuzzyNameVariants(rawName);
-        if (variants.length === 0) return '';
-        const parts = variants.map((v) => formatScryfallTermToken('', v)).filter(Boolean);
-        return parts.length === 1 ? parts[0] : `(${parts.join(' or ')})`;
-      }
-
       function buildSingleTextClause(rawText, mode = 'all') {
         const clean = String(rawText || '').replace(/["()]/g, '').trim();
         if (!clean) return '';
 
-        if (mode === 'name') {
-          return buildNameSearchClause(clean);
-        }
-
         const normLow = stripAccentsLow(clean);
         const expandedVariants = expandFrenchQueryVariants(clean);
         const allVariants = [...new Set([clean, normLow, ...expandedVariants].filter(Boolean))];
+
+        if (mode === 'name') {
+          const nameParts = allVariants.map((v) => formatScryfallTermToken('', v)).filter(Boolean);
+          if (nameParts.length === 0) return '';
+          return nameParts.length === 1 ? nameParts[0] : `(${nameParts.join(' or ')})`;
+        }
 
         if (mode === 'text') {
           const oracleParts = allVariants.map((v) => formatScryfallTermToken('o:', v)).filter(Boolean);
@@ -2591,7 +2558,52 @@
         if (combined.length === 0) return '';
         return combined.length === 1 ? combined[0] : `(${combined.join(' or ')})`;
       }
-      function addTextFilterTag(rawTerm, mode = 'text') {
+
+      function renderTextFilterTags() {
+        if (!dom.textFilterTagsBar) return;
+        const list = Array.isArray(state.textFilters) ? state.textFilters : [];
+        if (list.length === 0) {
+          dom.textFilterTagsBar.classList.add('hidden');
+          dom.textFilterTagsBar.classList.remove('flex');
+          dom.textFilterTagsBar.innerHTML = '';
+          return;
+        }
+
+        const modeShortLabels = {
+          all: 'Nom + Texte',
+          name: 'Nom',
+          text: 'Texte'
+        };
+
+        dom.textFilterTagsBar.classList.remove('hidden');
+        dom.textFilterTagsBar.classList.add('flex');
+        dom.textFilterTagsBar.innerHTML = [
+          '<span class="text-[11px] font-semibold text-slate-400 mr-1">Filtres texte cumulés :</span>',
+          ...list.map((tf, idx) => `
+            <button
+              type="button"
+              data-remove-text-filter="${idx}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/45 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/45 transition"
+            >
+              <span class="text-[10px] uppercase tracking-wider text-sky-400 font-bold">${escapeHtml(modeShortLabels[tf.mode] || 'Nom + Texte')} :</span>
+              <span>« ${escapeHtml(tf.term)} »</span>
+              <span class="font-bold">✕</span>
+            </button>
+          `)
+        ].join('');
+
+        dom.textFilterTagsBar.querySelectorAll('[data-remove-text-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-remove-text-filter'));
+            state.textFilters.splice(idx, 1);
+            renderTextFilterTags();
+            updateActiveFiltersSummary();
+            executeSearch(1);
+          });
+        });
+      }
+
+      function addTextFilterTag(rawTerm, mode = state.searchMode) {
         const clean = String(rawTerm || '').trim();
         if (!clean) return false;
         const exists = state.textFilters.some(
@@ -2600,7 +2612,7 @@
         if (!exists) {
           state.textFilters.push({ term: clean, mode });
         }
-        if (dom.effectFilterInput) dom.effectFilterInput.value = '';
+        if (dom.searchInput) dom.searchInput.value = '';
         renderTextFilterTags();
         updateActiveFiltersSummary();
         return true;
@@ -2610,6 +2622,7 @@
         const todayStr = new Date().toISOString().slice(0, 10);
         const clauses = [
           'game:paper',
+          '-is:extra',
           '-is:token',
           '-is:upcoming',
           `date<=${todayStr}`,
@@ -2637,7 +2650,8 @@
           '-t:scheme',
           '-t:vanguard',
           '-t:conspiracy',
-          '-t:card'
+          '-t:card',
+          '-is:funny'
         ];
 
         if (state.onlyNewReleases) {
@@ -2648,20 +2662,14 @@
         }
 
         (state.textFilters || []).forEach((tf) => {
-          const c = buildSingleTextClause(tf.term, tf.mode || 'text');
+          const c = buildSingleTextClause(tf.term, tf.mode);
           if (c) clauses.push(c);
         });
 
-        const pendingEffect = (dom.effectFilterInput?.value || '').trim().replace(/"/g, '');
-        if (pendingEffect) {
-          const effClause = buildSingleTextClause(pendingEffect, 'text');
-          if (effClause) clauses.push(effClause);
-        }
-
-        const rawNameText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
-        if (rawNameText) {
-          const nameClause = buildNameSearchClause(rawNameText);
-          if (nameClause) clauses.push(nameClause);
+        const rawText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
+        if (rawText) {
+          const currentClause = buildSingleTextClause(rawText, state.searchMode);
+          if (currentClause) clauses.push(currentClause);
         }
 
         if (state.selectedColors.length > 0) {
@@ -2736,43 +2744,6 @@
         if (m.counterspell) clauses.push('(o:"counter target spell" or o:"counter target activated" or o:"counter target triggered")');
 
         return clauses.join(' ').trim();
-      }
-
-      function renderTextFilterTags() {
-        if (!dom.textFilterTagsBar) return;
-        const list = state.textFilters || [];
-        if (list.length === 0) {
-          dom.textFilterTagsBar.classList.add('hidden');
-          dom.textFilterTagsBar.classList.remove('flex');
-          dom.textFilterTagsBar.innerHTML = '';
-          return;
-        }
-
-        dom.textFilterTagsBar.classList.remove('hidden');
-        dom.textFilterTagsBar.classList.add('flex');
-        dom.textFilterTagsBar.innerHTML = [
-          '<span class="text-[10px] font-semibold text-slate-400 mr-1">Effets cumulés :</span>',
-          ...list.map((tf, idx) => `
-            <button
-              type="button"
-              data-remove-text-filter="${idx}"
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/45 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-400/45 transition"
-            >
-              <span>« ${escapeHtml(tf.term)} »</span>
-              <span class="font-bold">✕</span>
-            </button>
-          `)
-        ].join('');
-
-        dom.textFilterTagsBar.querySelectorAll('[data-remove-text-filter]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.getAttribute('data-remove-text-filter'));
-            state.textFilters.splice(idx, 1);
-            renderTextFilterTags();
-            updateActiveFiltersSummary();
-            executeSearch(1);
-          });
-        });
       }
 
       async function prioritizeFrenchPrintings(cardsList) {
@@ -2855,27 +2826,6 @@
             if (fbRes.ok && Array.isArray(fbRes.data?.data)) {
               ok = true;
               data = fbRes.data;
-            }
-          }
-
-          // Repli tolérant aux fautes d'orthographe via l'autocomplétion Scryfall si aucun résultat direct
-          const typedName = (dom.searchInput?.value || '').trim();
-          if ((!ok || !Array.isArray(data?.data) || data.data.length === 0) && typedName.length >= 3) {
-            try {
-              const autoRes = await cachedScryfallFetchJson(`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(stripAccentsLow(typedName))}`);
-              const suggestions = Array.isArray(autoRes.data?.data) ? autoRes.data.data.slice(0, 8) : [];
-              if (suggestions.length > 0) {
-                const fuzzyOrClause = `(${suggestions.map((s) => `!"${s}"`).join(' or ')})`;
-                const baseFiltersWithoutName = q.replace(buildNameSearchClause(typedName), '').trim();
-                const fuzzyQuery = `${baseFiltersWithoutName} ${fuzzyOrClause}`.trim();
-                const fuzzyFetch = await cachedScryfallFetchJson(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(fuzzyQuery)}&order=${encodeURIComponent(orderParam)}&dir=${dirParam}&page=${scryfallPage}&unique=cards`);
-                if (fuzzyFetch.ok && Array.isArray(fuzzyFetch.data?.data) && fuzzyFetch.data.data.length > 0) {
-                  ok = true;
-                  data = fuzzyFetch.data;
-                }
-              }
-            } catch (e) {
-              // Ignore autocomplete fallback error
             }
           }
 
@@ -7638,31 +7588,34 @@
       function switchMainTab(tabName) {
         if (!['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].includes(tabName)) return;
         state.activeTab = tabName;
-
+        ['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].forEach((t) => {
+          const sec = document.getElementById(`tab-${t}`);
+          if (sec) sec.classList.toggle('hidden', t !== tabName);
+        });
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
-          const isMatch = btn.getAttribute('data-main-tab') === tabName;
-          btn.classList.toggle('bg-amber-500', isMatch);
-          btn.classList.toggle('text-slate-950', isMatch);
-          btn.classList.toggle('text-slate-300', !isMatch);
-          btn.classList.toggle('hover:text-white', !isMatch);
+          const isCurrent = btn.getAttribute('data-main-tab') === tabName;
+          btn.className = isCurrent
+            ? 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950'
+            : 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
         });
-
-        ['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].forEach((name) => {
-          const panel = document.getElementById(`tab-${name}`);
-          if (!panel) return;
-          panel.classList.toggle('hidden', name !== tabName);
-        });
-
-        if (tabName === 'precons') {
+        if (tabName === 'builder') {
+          renderBuilderSidebar();
+        } else if (tabName === 'decks') {
+          renderDecksTab();
+        } else if (tabName === 'wishlists') {
+          renderWishlistsTab();
+        } else if (tabName === 'community-decks') {
+          renderCommunityDecksTab();
+        } else if (tabName === 'precons') {
           loadPreconsCatalog(false);
-        } else if (tabName === 'spoilers' && state.spoilerResults.length === 0) {
-          executeSpoilerSearch(1);
-        } else {
-          renderAll();
+        } else if (tabName === 'spoilers') {
+          renderUpcomingSetsControls();
+          syncSpoilerFilterButtonsUi();
+          if (state.spoilerResults.length === 0) {
+            executeSpoilerSearch(1);
+          }
         }
       }
-
-      let liveNameSearchTimer = null;
 
       function bindEvents() {
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
@@ -7671,50 +7624,36 @@
 
         dom.searchForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          clearTimeout(liveNameSearchTimer);
-          const pendingEffect = (dom.effectFilterInput?.value || '').trim();
-          if (pendingEffect) {
-            addTextFilterTag(pendingEffect, 'text');
+          const pending = (dom.searchInput?.value || '').trim();
+          if (pending) {
+            addTextFilterTag(pending, state.searchMode);
           }
           executeSearch(1);
         });
 
-        // Recherche instantanée dès la frappe dans le nom de la carte
-        dom.searchInput?.addEventListener('input', () => {
-          clearTimeout(liveNameSearchTimer);
-          const val = (dom.searchInput.value || '').trim();
-          if (val.length === 0) {
-            liveNameSearchTimer = setTimeout(() => executeSearch(1), 220);
-            return;
-          }
-          if (val.length < 2) return;
-          liveNameSearchTimer = setTimeout(() => {
-            executeSearch(1);
-          }, 320);
-        });
-
-        dom.effectFilterInput?.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            const pending = (dom.effectFilterInput.value || '').trim();
-            if (pending && addTextFilterTag(pending, 'text')) {
-              executeSearch(1);
-            }
-          }
-        });
-
         dom.addTextFilterBtn?.addEventListener('click', () => {
-          const pending = (dom.effectFilterInput?.value || '').trim();
-          if (pending && addTextFilterTag(pending, 'text')) {
+          const pending = (dom.searchInput?.value || '').trim();
+          if (pending && addTextFilterTag(pending, state.searchMode)) {
             executeSearch(1);
           }
+        });
+
+        document.querySelectorAll('.search-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.searchMode = btn.getAttribute('data-search-mode') || 'all';
+            document.querySelectorAll('.search-mode-btn').forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition'
+                : 'search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+            });
+          });
         });
 
         dom.colorMatchModeSelect?.addEventListener('change', () => {
           state.colorMatchMode = dom.colorMatchModeSelect.value;
           saveState();
           updateActiveFiltersSummary();
-          executeSearch(1);
         });
 
         document.querySelectorAll('.color-filter-btn').forEach((btn) => {
@@ -7724,7 +7663,6 @@
             if (state.selectedColors.includes(c)) state.selectedColors = state.selectedColors.filter((x) => x !== c);
             else state.selectedColors.push(c);
             syncFilterButtonsUi();
-            executeSearch(1);
           });
         });
 
@@ -7735,30 +7673,24 @@
             if (state.selectedTypes.includes(t)) state.selectedTypes = state.selectedTypes.filter((x) => x !== t);
             else state.selectedTypes.push(t);
             syncFilterButtonsUi();
-            executeSearch(1);
           });
         });
 
         dom.subtypeFilterInput?.addEventListener('input', () => {
           state.subtype = dom.subtypeFilterInput.value.trim();
           updateActiveFiltersSummary();
-          clearTimeout(liveNameSearchTimer);
-          liveNameSearchTimer = setTimeout(() => executeSearch(1), 350);
         });
         dom.cmcFilterSelect?.addEventListener('change', () => {
           state.cmc = dom.cmcFilterSelect.value;
           updateActiveFiltersSummary();
-          executeSearch(1);
         });
         dom.rarityFilterSelect?.addEventListener('change', () => {
           state.rarity = dom.rarityFilterSelect.value;
           updateActiveFiltersSummary();
-          executeSearch(1);
         });
         dom.keywordFilterSelect?.addEventListener('change', () => {
           state.keyword = dom.keywordFilterSelect.value;
           updateActiveFiltersSummary();
-          executeSearch(1);
         });
         dom.setSearchFilterInput?.addEventListener('input', () => {
           state.setFilterSearch = dom.setSearchFilterInput.value;
@@ -7770,7 +7702,6 @@
             state.selectedSets.push(code);
             renderSetsControls();
             updateActiveFiltersSummary();
-            executeSearch(1);
           }
           dom.setFilterSelect.value = '';
         });
@@ -7778,17 +7709,14 @@
           state.selectedSets = [];
           renderSetsControls();
           updateActiveFiltersSummary();
-          executeSearch(1);
         });
         dom.maxPriceInput?.addEventListener('input', () => {
           state.maxPrice = dom.maxPriceInput.value.trim();
           updateActiveFiltersSummary();
-          clearTimeout(liveNameSearchTimer);
-          liveNameSearchTimer = setTimeout(() => executeSearch(1), 350);
         });
         dom.sortFilterSelect?.addEventListener('change', () => {
           state.sortBy = dom.sortFilterSelect.value;
-          executeSearch(1);
+          if (state.searchResults.length > 0) executeSearch(1);
         });
         dom.newReleasesToggleBtn?.addEventListener('click', () => {
           state.onlyNewReleases = !state.onlyNewReleases;
@@ -7806,7 +7734,6 @@
             if (k && Object.prototype.hasOwnProperty.call(state.mechanics, k)) {
               state.mechanics[k] = cb.checked;
               updateActiveFiltersSummary();
-              executeSearch(1);
             }
           });
         });
@@ -7827,7 +7754,6 @@
           Object.keys(state.mechanics).forEach((k) => { state.mechanics[k] = false; });
           document.querySelectorAll('.mech-checkbox').forEach((cb) => { cb.checked = false; });
           if (dom.searchInput) dom.searchInput.value = '';
-          if (dom.effectFilterInput) dom.effectFilterInput.value = '';
           if (dom.subtypeFilterInput) dom.subtypeFilterInput.value = '';
           if (dom.cmcFilterSelect) dom.cmcFilterSelect.value = '';
           if (dom.rarityFilterSelect) dom.rarityFilterSelect.value = '';
