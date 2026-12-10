@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PALPADECK — Constructeur de Decklists Magic</title>
+  <title>PALPADECK V1.02 — Constructeur de Decklists Magic</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2307090f'/%3E%3Cpath d='M9 41C10 27 16 14 24 10C32 14 38 27 39 41H9Z' fill='%23131929' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='19.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3Ccircle cx='28.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -101,6 +101,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-magic text-lg sm:text-xl font-extrabold tracking-wider text-amber-400">PALPADECK</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+              V1.02
+            </span>
             <span id="saveStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
               Sauvegardé
             </span>
@@ -168,293 +171,292 @@
 
   <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
-    <!-- ONGLET 1 : ATELIER & RECHERCHE -->
-    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- ONGLET 1 : ATELIER & RECHERCHE (3 COLONNES : FILTRES À GAUCHE / RECHERCHE PAR NOM AU MILIEU / DECK & LISTE À DROITE) -->
+    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- Colonne Gauche : Recherche & Résultats -->
-      <div class="lg:col-span-8 space-y-4">
-        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-          <form id="searchForm" class="space-y-3">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <div class="relative flex-1">
-                <input
-                  id="searchInput"
-                  type="text"
-                  placeholder="Recherche intelligente FR/EN (ex : une fois de plus, jeton, ne peut pas être contrecarré, dragon...)"
-                  class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
-                />
-              </div>
-              <button type="button" id="addTextFilterBtn" title="Ajouter ce mot-clé comme filtre cumulable (Entrée)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
-                + Ajouter
-              </button>
-              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
-                Rechercher
-              </button>
-            </div>
+      <!-- Colonne Gauche (3 cols) : Tous les Filtres -->
+      <div class="lg:col-span-3 arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-magic text-sm font-bold text-amber-300">🎛️ Filtres</h2>
+          <button type="button" id="resetFiltersBtn" class="text-[11px] text-rose-300 hover:text-rose-200 underline">
+            Réinitialiser
+          </button>
+        </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-slate-400 font-medium">Mode :</span>
-                <button type="button" data-search-mode="all" class="search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
-                  Nom + Texte
-                </button>
-                <button type="button" data-search-mode="name" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                  Nom seul
-                </button>
-                <button type="button" data-search-mode="text" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                  Texte / Effet seul
-                </button>
-              </div>
-              <button type="button" id="resetFiltersBtn" class="text-xs text-rose-300 hover:text-rose-200 underline">
-                Réinitialiser les filtres
-              </button>
-            </div>
-
-            <!-- Liste des filtres textuels cumulés -->
-            <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1.5 pt-1"></div>
-          </form>
-
-          <!-- Filtres Couleurs & Types -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
-                <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
-                  <option value="playable">Jouable dans ces couleurs (≤)</option>
-                  <option value="exact">Identité exacte (=)</option>
-                  <option value="include">Contient ces couleurs (≥)</option>
-                </select>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-color="W" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-4 h-4 shrink-0" /> Blanc
-                </button>
-                <button type="button" data-color="U" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-4 h-4 shrink-0" /> Bleu
-                </button>
-                <button type="button" data-color="B" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-4 h-4 shrink-0" /> Noir
-                </button>
-                <button type="button" data-color="R" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-4 h-4 shrink-0" /> Rouge
-                </button>
-                <button type="button" data-color="G" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-4 h-4 shrink-0" /> Vert
-                </button>
-                <button type="button" data-color="C" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-4 h-4 shrink-0" /> Incolore
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
-                <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
-                <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
-                <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
-                <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
-                <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
-                <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
-                <button type="button" data-type-toggle="land" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
-              </div>
-            </div>
+        <!-- Filtres Texte / Effet cumulables -->
+        <div class="space-y-1.5">
+          <label for="effectFilterInput" class="text-xs font-semibold text-slate-300 block">Effet / Texte de carte</label>
+          <div class="flex gap-1.5">
+            <input
+              id="effectFilterInput"
+              type="text"
+              placeholder="Ex : une fois de plus, jeton, pioche..."
+              class="flex-1 min-w-0 bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none"
+            />
+            <button type="button" id="addTextFilterBtn" title="Ajouter ce filtre d'effet cumulable" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
+              +
+            </button>
           </div>
+          <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1 pt-1"></div>
+        </div>
 
-          <!-- Filtres secondaires -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
-            <div>
-              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
-              <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
-            </div>
-            <div>
-              <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
-              <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Tous</option>
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6+">6 ou plus</option>
-              </select>
-            </div>
-            <div>
-              <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
-              <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Toutes</option>
-                <option value="common">Commune</option>
-                <option value="uncommon">Unco</option>
-                <option value="rare">Rare</option>
-                <option value="mythic">Mythique</option>
-              </select>
-            </div>
-            <div>
-              <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
-              <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Tous</option>
-                <option value="flying">Vol</option>
-                <option value="deathtouch">Contact mortel</option>
-                <option value="lifelink">Lien de vie</option>
-                <option value="trample">Piétinement</option>
-                <option value="haste">Célérité</option>
-                <option value="hexproof">Défense talismanique</option>
-                <option value="indestructible">Indestructible</option>
-                <option value="flash">Flash</option>
-                <option value="vigilance">Vigilance</option>
-                <option value="menace">Menace</option>
-                <option value="reach">Portée</option>
-              </select>
-            </div>
-            <div>
-              <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
-              <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
-            </div>
-            <div>
-              <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
-              <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="edhrec">Popularité EDHREC</option>
-                <option value="eur">Prix (€)</option>
-                <option value="cmc">Coût de mana</option>
-                <option value="released">Date de sortie</option>
-                <option value="name">Nom</option>
-              </select>
-            </div>
+        <!-- Couleurs -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
+            <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
+              <option value="playable">Jouable (≤)</option>
+              <option value="exact">Exacte (=)</option>
+              <option value="include">Contient (≥)</option>
+            </select>
           </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-color="W" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-3.5 h-3.5 shrink-0" /> Blanc
+            </button>
+            <button type="button" data-color="U" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-3.5 h-3.5 shrink-0" /> Bleu
+            </button>
+            <button type="button" data-color="B" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-3.5 h-3.5 shrink-0" /> Noir
+            </button>
+            <button type="button" data-color="R" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-3.5 h-3.5 shrink-0" /> Rouge
+            </button>
+            <button type="button" data-color="G" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-3.5 h-3.5 shrink-0" /> Vert
+            </button>
+            <button type="button" data-color="C" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-3.5 h-3.5 shrink-0" /> Incolore
+            </button>
+          </div>
+        </div>
 
-          <!-- Extensions multiples -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-slate-300">Extensions (sélection multiple possible)</span>
-              <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
-                Effacer les extensions
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <!-- Types de carte -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+          <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
+            <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
+            <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
+            <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
+            <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
+            <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
+            <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
+            <button type="button" data-type-toggle="land" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
+          </div>
+        </div>
+
+        <!-- Filtres secondaires -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+          <div class="col-span-2">
+            <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
+            <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
+            <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6+">6 ou plus</option>
+            </select>
+          </div>
+          <div>
+            <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
+            <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Toutes</option>
+              <option value="common">Commune</option>
+              <option value="uncommon">Unco</option>
+              <option value="rare">Rare</option>
+              <option value="mythic">Mythique</option>
+            </select>
+          </div>
+          <div>
+            <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
+            <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="flying">Vol</option>
+              <option value="deathtouch">Contact mortel</option>
+              <option value="lifelink">Lien de vie</option>
+              <option value="trample">Piétinement</option>
+              <option value="haste">Célérité</option>
+              <option value="hexproof">Défense talismanique</option>
+              <option value="indestructible">Indestructible</option>
+              <option value="flash">Flash</option>
+              <option value="vigilance">Vigilance</option>
+              <option value="menace">Menace</option>
+              <option value="reach">Portée</option>
+            </select>
+          </div>
+          <div>
+            <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
+            <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
+            <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="edhrec">Popularité EDHREC</option>
+              <option value="eur">Prix (€)</option>
+              <option value="cmc">Coût de mana</option>
+              <option value="released">Date de sortie</option>
+              <option value="name">Nom</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Extensions multiples -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-slate-300">Extensions</span>
+            <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
+              Effacer
+            </button>
+          </div>
+          <input
+            id="setSearchFilterInput"
+            type="text"
+            placeholder="Filtrer (MH3, Fondations, Bloomburrow...)"
+            class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+          />
+          <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+            <option value="">+ Ajouter une extension rapide...</option>
+          </select>
+          <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="setsMultiChecklist" class="max-h-24 overflow-y-auto grid grid-cols-1 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
+        </div>
+
+        <!-- Mécaniques & Synergies -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Mécaniques</span>
+            <button type="button" id="newReleasesToggleBtn" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
+              🆕 New
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 text-[11px]">
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
+              <span class="truncate">Pioche</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
+              <span class="truncate">Card Advantage</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
+              <span class="truncate">Jeton</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
+              <span class="truncate">Marqueurs</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
+              <span class="truncate">Effet de mort</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
+              <span class="truncate">Tuteur</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
+              <span class="truncate">Game Changer</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
+              <span class="truncate">Terrain supp.</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
+              <span class="truncate">Mana supp.</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
+              <span class="truncate">Rase-table</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
+              <span class="truncate">Doubleur</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
+              <span class="truncate">Copie</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
+              <span class="truncate">Ramp</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
+              <span class="truncate">ETB</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
+              <span class="truncate">Sacrifice</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
+              <span class="truncate">Réanimation</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
+              <span class="truncate">Gestion</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
+              <span class="truncate">Contre-sort</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Colonne Milieu (5 cols) : Recherche par nom + Résultats (50 cartes max / page) -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+          <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
               <input
-                id="setSearchFilterInput"
+                id="searchInput"
                 type="text"
-                placeholder="Filtrer les extensions par nom ou code (ex : MH3, Fondations, Bloomburrow...)"
-                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+                autocomplete="off"
+                placeholder="Recherche par nom de carte (FR/EN, accents & fautes tolérés)..."
+                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
               />
-              <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
-                <option value="">+ Ajouter une extension rapide...</option>
-              </select>
             </div>
-            <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="setsMultiChecklist" class="max-h-28 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
-          </div>
-
-          <!-- Mécaniques & Synergies -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-300">Mécaniques &amp; synergies (cumulables)</span>
-              <button type="button" id="newReleasesToggleBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
-                🆕 New (Dernières sorties)
-              </button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs">
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
-                <span>Pioche</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
-                <span>Card Advantage</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
-                <span>Jeton</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
-                <span>Marqueurs</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
-                <span>Effet de mort / Départ</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
-                <span>Tuteur</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
-                <span>Game Changer</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
-                <span>Terrain supplémentaire</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
-                <span>Mana supplémentaire</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
-                <span>Rase-table</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
-                <span>Doubleur</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
-                <span>Copie</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
-                <span>Ramp / Terrain</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
-                <span>Arrivée en jeu (ETB)</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
-                <span>Sacrifice</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
-                <span>Réanimation</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
-                <span>Gestion (Removal)</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
-                <span>Contre-sort</span>
-              </label>
-            </div>
-          </div>
-
-          <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+              Rechercher
+            </button>
+          </form>
         </div>
 
         <!-- Résultats de recherche -->
-        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Résultats de recherche</h2>
+              <h2 class="font-magic text-base font-bold text-amber-300">Résultats</h2>
               <span id="searchResultsCount" class="text-xs text-slate-400"></span>
             </div>
             <div class="flex items-center gap-2 text-xs">
               <button type="button" id="prevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                ← Préc.
+                ← Page arrière
               </button>
               <span id="pageIndicator" class="text-slate-300 font-semibold">Page 1</span>
               <button type="button" id="nextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                Suiv. →
+                Page suivante →
               </button>
             </div>
           </div>
 
-          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-              Lancez une recherche ci-dessus pour afficher les cartes en français.
+              Tapez le nom d'une carte au milieu ou utilisez les filtres à gauche pour afficher les cartes en français.
             </div>
           </div>
 
@@ -462,18 +464,18 @@
             <span id="searchBottomResultsCount" class="text-slate-400"></span>
             <div class="flex items-center gap-2 ml-auto">
               <button type="button" id="bottomPrevPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                ← Préc.
+                ← Page arrière
               </button>
               <span id="bottomPageIndicator" class="text-slate-300 font-semibold">Page 1</span>
               <button type="button" id="bottomNextPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                Suiv. →
+                Page suivante →
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Colonne Droite collante : Deck actif, Liste cible & Amélioration de deck -->
+      <!-- Colonne Droite (4 cols) : Sélection Deck et Liste -->
       <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
         <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
           <div class="space-y-1.5">
@@ -570,6 +572,38 @@
 
       <div id="decksOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
 
+      <!-- Recherche rapide par nom pour ajouter directement au deck affiché -->
+      <div id="dedicatedQuickSearchPanel" class="arcane-panel border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-magic text-sm sm:text-base font-bold text-amber-300">
+              🔍 Recherche rapide par nom — Ajouter au deck actif
+            </h3>
+            <p id="dedicatedQuickSearchTargetLabel" class="text-xs text-slate-400">
+              Recherchez une carte (FR ou EN, accents et fautes tolérés) pour l’ajouter directement à la decklist.
+            </p>
+          </div>
+          <button type="button" id="dedQuickSearchClearBtn" class="hidden self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            Effacer les résultats
+          </button>
+        </div>
+
+        <form id="dedQuickSearchForm" class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="dedQuickSearchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Ex : Sol Ring, Contresort, Lathril, Tour de commandement..."
+            class="flex-1 bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+            + Chercher &amp; ajouter
+          </button>
+        </form>
+
+        <div id="dedQuickSearchResults" class="hidden grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1"></div>
+      </div>
+
       <div id="dedicatedDeckView" class="space-y-4">
         <div id="dedicatedDeckHeader" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3"></div>
         <div id="dedicatedDeckContent"></div>
@@ -582,7 +616,7 @@
         <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div>
             <h2 class="font-magic text-lg sm:text-xl font-bold text-amber-300">📦 DECK PRECON — Decks Préconstruits Officiels</h2>
-            <p class="text-xs text-slate-400">Parcourez les précons avec leur <strong class="text-amber-200">Commandant</strong>, leur <strong class="text-amber-200">identité couleur</strong> et recherchez une carte précise incluse dans le deck (FR ou EN).</p>
+            <p class="text-xs text-slate-400">Parcourez les précons avec leur <strong class="text-amber-200">Commandant</strong>, filtrez par <strong class="text-amber-200">identité couleur exacte</strong> (ex. Blanc + Bleu + Noir = uniquement Esper) ou recherchez une carte incluse (FR/EN).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="preconTypeFilterSelect" class="bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-amber-300 font-semibold outline-none">
@@ -618,7 +652,7 @@
             />
           </div>
           <div class="md:col-span-4">
-            <span class="text-[11px] font-semibold text-slate-300 block mb-1">Identité couleur du deck</span>
+            <span class="text-[11px] font-semibold text-slate-300 block mb-1">Identité couleur exacte du deck (=)</span>
             <div class="flex flex-wrap items-center gap-1">
               <button type="button" data-precon-color="W" title="Blanc" class="precon-color-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-arcane-950 border border-slate-800 hover:border-amber-300 opacity-75 transition inline-flex items-center gap-1">
                 <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="W" class="w-4 h-4" />
@@ -1948,8 +1982,8 @@
         { code: 'NecronDynasties_40K', name: 'Necron Dynasties', releaseDate: '2022-10-07', type: 'Commander Deck', setCode: '40K', setName: 'Warhammer 40,000 Commander' },
         { code: 'RidersOfRohan_LTC', name: 'Riders of Rohan', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
         { code: 'FoodAndFellowship_LTC', name: 'Food and Fellowship', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
-        { code: 'DraconicDissent_CLB', name: 'Draconic Dissent', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' },
-        { code: 'PartyTime_CLB', name: 'Party Time', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' }
+        { code: 'DraconicDissent_CLB', name: 'Draconic Dissent', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: "Commander Legends: Battle for Baldur's Gate" },
+        { code: 'PartyTime_CLB', name: 'Party Time', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: "Commander Legends: Battle for Baldur's Gate" }
       ];
 
       const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -1959,7 +1993,7 @@
       const PRECON_ADVICE_CACHE = new Map();
       const SEARCH_PAGE_CACHE = new Map();
       const SEARCH_RAW_CHUNK_CACHE = new Map();
-      const CARDS_PER_PAGE = 25;
+      const CARDS_PER_PAGE = 50;
       const SCRYFALL_CHUNK_SIZE = 175;
 
       async function cachedScryfallFetchJson(url) {
@@ -2100,7 +2134,7 @@
 
       const state = {
         activeTab: 'builder',
-        searchMode: 'all',
+        searchMode: 'name',
         textFilters: [],
         colorMatchMode: 'playable',
         selectedColors: [],
@@ -2147,6 +2181,7 @@
         preconCardSearchFilter: '',
         preconSelectedColors: [],
         preconIndexCache: {},
+        preconBgIndexingActive: false,
         preconFrToEnNames: [],
         preconFrResolveTimer: null,
         preconPage: 1,
@@ -2226,6 +2261,7 @@
 
         dom.searchForm = document.getElementById('searchForm');
         dom.searchInput = document.getElementById('searchInput');
+        dom.effectFilterInput = document.getElementById('effectFilterInput');
         dom.addTextFilterBtn = document.getElementById('addTextFilterBtn');
         dom.textFilterTagsBar = document.getElementById('textFilterTagsBar');
         dom.resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -2603,7 +2639,7 @@
         });
       }
 
-      function addTextFilterTag(rawTerm, mode = state.searchMode) {
+      function addTextFilterTag(rawTerm, mode = 'text') {
         const clean = String(rawTerm || '').trim();
         if (!clean) return false;
         const exists = state.textFilters.some(
@@ -2612,7 +2648,7 @@
         if (!exists) {
           state.textFilters.push({ term: clean, mode });
         }
-        if (dom.searchInput) dom.searchInput.value = '';
+        if (dom.effectFilterInput) dom.effectFilterInput.value = '';
         renderTextFilterTags();
         updateActiveFiltersSummary();
         return true;
@@ -2662,14 +2698,20 @@
         }
 
         (state.textFilters || []).forEach((tf) => {
-          const c = buildSingleTextClause(tf.term, tf.mode);
+          const c = buildSingleTextClause(tf.term, tf.mode || 'text');
           if (c) clauses.push(c);
         });
 
-        const rawText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
-        if (rawText) {
-          const currentClause = buildSingleTextClause(rawText, state.searchMode);
-          if (currentClause) clauses.push(currentClause);
+        const effectText = (dom.effectFilterInput?.value || '').trim().replace(/"/g, '');
+        if (effectText) {
+          const effectClause = buildSingleTextClause(effectText, 'text');
+          if (effectClause) clauses.push(effectClause);
+        }
+
+        const rawNameText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
+        if (rawNameText) {
+          const nameClause = buildSingleTextClause(rawNameText, 'name');
+          if (nameClause) clauses.push(nameClause);
         }
 
         if (state.selectedColors.length > 0) {
@@ -3037,7 +3079,7 @@
           });
         });
 
-        bindHoverPreview(dom.searchResultsGrid);
+        bindHoverPreview();
       }
 
       // ==================== SPOILERS ====================
@@ -3199,7 +3241,7 @@
           });
         });
 
-        bindHoverPreview(dom.spoilerResultsGrid);
+        bindHoverPreview();
       }
 
       // ==================== DECKS & LISTES ====================
@@ -5057,7 +5099,7 @@
         });
 
         attachCardDragListeners(dom.deckCardsContainer, deck, '[data-drag-card-id]', '.builder-dropzone', 'data-drop-kind', 'data-drop-value');
-        bindHoverPreview(dom.deckCardsContainer);
+        bindHoverPreview();
       }
 
       // ==================== ONGLET MES DECKS ====================
@@ -5549,12 +5591,54 @@
         });
 
         attachCardDragListeners(dom.dedicatedDeckContent, current, '[data-drag-card-id]', '.ded-dropzone', 'data-ded-drop-kind', 'data-ded-drop-value');
-        bindHoverPreview(dom.dedicatedDeckContent);
+        bindHoverPreview();
       }
 
       // ==================== DECK PRECON & CONSEILS ADD / CUT ====================
 
       const MANA_COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
+
+      const COLOR_COMBINATION_LABELS = {
+        C: 'Incolore (C)',
+        W: 'Mono-Blanc (W)',
+        U: 'Mono-Bleu (U)',
+        B: 'Mono-Noir (B)',
+        R: 'Mono-Rouge (R)',
+        G: 'Mono-Vert (G)',
+        WU: 'Azorius (WU)',
+        WB: 'Orzhov (WB)',
+        WR: 'Boros (WR)',
+        WG: 'Selesnya (WG)',
+        UB: 'Dimir (UB)',
+        UR: 'Izzet (UR)',
+        UG: 'Simic (UG)',
+        BR: 'Rakdos (BR)',
+        BG: 'Golgari (BG)',
+        RG: 'Gruul (RG)',
+        WUB: 'Esper (WUB)',
+        WUR: 'Jeskai (WUR)',
+        WUG: 'Bant (WUG)',
+        WBR: 'Mardu (WBR)',
+        WBG: 'Abzan (WBG)',
+        WRG: 'Naya (WRG)',
+        UBR: 'Grixis (UBR)',
+        UBG: 'Sultai (UBG)',
+        URG: 'Temur (URG)',
+        BRG: 'Jund (BRG)',
+        WUBR: 'Yore-Tiller / Sans-Vert (WUBR)',
+        WUBG: 'Witch-Maw / Sans-Rouge (WUBG)',
+        WURG: 'Ink-Treader / Sans-Noir (WURG)',
+        WBRG: 'Dune-Brood / Sans-Bleu (WBRG)',
+        UBRG: 'Glint-Eye / Sans-Blanc (UBRG)',
+        WUBRG: '5 Couleurs / WUBRG'
+      };
+
+      function getPreconExactColorLabel(selectedCols) {
+        const hasC = selectedCols.includes('C');
+        const wubrg = MANA_COLOR_ORDER.filter((c) => selectedCols.includes(c));
+        const key = (hasC && wubrg.length === 0) ? 'C' : wubrg.join('');
+        return COLOR_COMBINATION_LABELS[key] || key;
+      }
 
       function renderManaIdentityIcons(colorsArr, sizeClass = 'w-4 h-4') {
         const raw = Array.isArray(colorsArr) ? colorsArr : [];
@@ -5595,24 +5679,32 @@
           `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
         ];
         try {
-          return await Promise.any(urls.map((u) => fetchJsonWithTimeout(u, 4500)));
+          return await Promise.any(urls.map((u) => fetchJsonWithTimeout(u, 6000)));
         } catch (e) {
           return null;
         }
       }
 
-      async function fetchMtgjsonDeckJsonWithMirrors(fileName) {
-        const cleanFile = encodeURIComponent(String(fileName || '').trim());
+      async function fetchMtgjsonDeckJsonWithMirrors(fileName, fallbackMeta = null) {
+        const rawClean = String(fileName || '').replace(/\.json$/i, '').trim();
+        const cleanFile = encodeURIComponent(rawClean);
         if (!cleanFile) return null;
 
         const candidateUrls = [
           `https://mtgjson.com/api/v5/decks/${cleanFile}.json`,
-          `https://raw.githubusercontent.com/mtgjson/mtgjson-website/main/public/api/v5/decks/${cleanFile}.json`
+          `https://raw.githubusercontent.com/mtgjson/mtgjson-website/main/public/api/v5/decks/${cleanFile}.json`,
+          `https://api.github.com/repos/mtgjson/mtgjson-website/contents/public/api/v5/decks/${cleanFile}.json`
         ];
 
         for (const u of candidateUrls) {
           try {
-            const payload = await fetchJsonWithTimeout(u, 6500);
+            const payload = await fetchJsonWithTimeout(u, 7000);
+            if (payload && payload.content && payload.encoding === 'base64') {
+              const decoded = JSON.parse(decodeURIComponent(escape(atob(payload.content.replace(/\s+/g, '')))));
+              if (decoded && (decoded.data || decoded.mainBoard || decoded.commander)) {
+                return decoded.data || decoded;
+              }
+            }
             if (payload && (payload.data || payload.mainBoard || payload.commander)) {
               return payload.data || payload;
             }
@@ -5624,6 +5716,51 @@
         const viaProxy = await fetchJsonViaCorsFallback(`https://mtgjson.com/api/v5/decks/${cleanFile}.json`);
         if (viaProxy && (viaProxy.data || viaProxy.mainBoard || viaProxy.commander)) {
           return viaProxy.data || viaProxy;
+        }
+
+        // Repli Scryfall par code d'extension si le fichier MTGJSON est inaccessible
+        const setCode = String(fallbackMeta?.setCode || fallbackMeta?.code || '').trim().toLowerCase();
+        if (setCode && setCode.length >= 2 && setCode.length <= 5) {
+          try {
+            const { ok, data } = await cachedScryfallFetchJson(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`e:${setCode} game:paper`)}&unique=cards&order=edhrec`);
+            if (ok && Array.isArray(data?.data) && data.data.length > 0) {
+              const commanders = data.data
+                .filter((c) => {
+                  const tl = String(c.type_line || '').toLowerCase();
+                  return (tl.includes('legendary') && tl.includes('creature')) || String(c.oracle_text || '').toLowerCase().includes('can be your commander');
+                })
+                .slice(0, 2)
+                .map((c) => ({
+                  name: c.name,
+                  count: 1,
+                  type: c.type_line || '',
+                  manaValue: c.cmc || 0,
+                  colorIdentity: c.color_identity || [],
+                  identifiers: { scryfallId: c.id }
+                }));
+
+              const cmdNamesSet = new Set(commanders.map((cm) => cm.name.toLowerCase()));
+              const mainBoard = data.data
+                .filter((c) => !cmdNamesSet.has(String(c.name || '').toLowerCase()))
+                .slice(0, 98)
+                .map((c) => ({
+                  name: c.name,
+                  count: 1,
+                  type: c.type_line || '',
+                  manaValue: c.cmc || 0,
+                  colorIdentity: c.color_identity || [],
+                  identifiers: { scryfallId: c.id }
+                }));
+
+              return {
+                name: fallbackMeta?.name || rawClean,
+                commander: commanders,
+                mainBoard
+              };
+            }
+          } catch (e) {
+            // Ignore
+          }
         }
         return null;
       }
@@ -5714,7 +5851,7 @@
                       if (matched.printed_name) {
                         entry.commanderFrNames[0] = matched.printed_name;
                       }
-                      if (Array.isArray(matched.color_identity) && matched.color_identity.length > 0) {
+                      if (Array.isArray(matched.color_identity) && matched.color_identity.length > 0 && (!entry.colorIdentity || entry.colorIdentity.length === 0)) {
                         entry.colorIdentity = MANA_COLOR_ORDER.filter((col) => matched.color_identity.includes(col));
                       }
                     }
@@ -5737,6 +5874,44 @@
           if (state.activeTab === 'precons') {
             renderPreconsTab();
           }
+        }
+      }
+
+      async function startPreconsBackgroundIndexing() {
+        if (state.preconBgIndexingActive) return;
+        const catalog = state.preconsCatalog || [];
+        if (catalog.length === 0) return;
+
+        state.preconBgIndexingActive = true;
+        try {
+          while (state.activeTab === 'precons') {
+            const typeFilter = state.preconTypeFilter || 'Commander Deck';
+            const prioritized = catalog.filter((p) => {
+              const entry = state.preconIndexCache[p.fileName];
+              if (entry && (entry.ready || entry.loading || entry.failed)) return false;
+              if (typeFilter === 'ALL') return true;
+              const tLow = String(p.type || '').toLowerCase();
+              return typeFilter === 'Commander Deck'
+                ? tLow.includes('commander')
+                : tLow.includes(typeFilter.toLowerCase());
+            });
+
+            const candidates = prioritized.length > 0
+              ? prioritized
+              : catalog.filter((p) => {
+                  const entry = state.preconIndexCache[p.fileName];
+                  return !entry || (!entry.ready && !entry.loading && !entry.failed);
+                });
+
+            if (candidates.length === 0) break;
+
+            const batch = candidates.slice(0, 8);
+            await Promise.all(batch.map((p) => ensurePreconIndexEntry(p, true)));
+            renderPreconsTab();
+            await sleepMs(40);
+          }
+        } finally {
+          state.preconBgIndexingActive = false;
         }
       }
 
@@ -5992,6 +6167,7 @@
         if (state.preconsCatalogLoading) return;
         if (!forceReload && state.preconsCatalog.length > 0) {
           renderPreconsTab();
+          startPreconsBackgroundIndexing();
           return;
         }
 
@@ -6031,6 +6207,7 @@
         } finally {
           state.preconsCatalogLoading = false;
           renderPreconsTab();
+          startPreconsBackgroundIndexing();
         }
       }
 
@@ -6056,15 +6233,15 @@
         }
       }
 
-      async function ensurePreconIndexEntry(preconMeta) {
+      async function ensurePreconIndexEntry(preconMeta, skipRender = false) {
         if (!preconMeta?.fileName) return null;
         if (state.preconIndexCache[preconMeta.fileName]) {
           return state.preconIndexCache[preconMeta.fileName];
         }
         state.preconIndexCache[preconMeta.fileName] = { loading: true, ready: false };
-        const deckData = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName);
+        const deckData = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName, preconMeta);
         if (!deckData) {
-          state.preconIndexCache[preconMeta.fileName] = { loading: false, ready: false };
+          state.preconIndexCache[preconMeta.fileName] = { loading: false, ready: false, failed: true };
           return null;
         }
 
@@ -6074,12 +6251,18 @@
         ];
         const cmdEnNames = [];
         let cmdScryId = '';
-        const colorSet = new Set();
+        const cmdColorSet = new Set();
+        const deckColorSet = new Set();
 
         rawCmds.forEach((c) => {
           if (c?.name && !cmdEnNames.includes(c.name)) cmdEnNames.push(c.name);
           if (!cmdScryId && c?.identifiers?.scryfallId) cmdScryId = c.identifiers.scryfallId;
-          if (Array.isArray(c?.colorIdentity)) c.colorIdentity.forEach((col) => colorSet.add(col));
+          if (Array.isArray(c?.colorIdentity)) {
+            c.colorIdentity.forEach((col) => {
+              cmdColorSet.add(col);
+              deckColorSet.add(col);
+            });
+          }
         });
 
         const allBoards = [
@@ -6093,14 +6276,19 @@
           if (firstLeg?.name) {
             cmdEnNames.push(firstLeg.name);
             cmdScryId = firstLeg.identifiers?.scryfallId || '';
+            if (Array.isArray(firstLeg.colorIdentity)) {
+              firstLeg.colorIdentity.forEach((col) => cmdColorSet.add(col));
+            }
           }
         }
 
         const cardNamesNorm = [];
         allBoards.forEach((c) => {
-          if (Array.isArray(c?.colorIdentity)) c.colorIdentity.forEach((col) => colorSet.add(col));
+          if (Array.isArray(c?.colorIdentity)) c.colorIdentity.forEach((col) => deckColorSet.add(col));
           if (c?.name) cardNamesNorm.push(normalizePreconCardSearchStr(c.name));
         });
+
+        const effectiveColorSet = cmdColorSet.size > 0 ? cmdColorSet : deckColorSet;
 
         const entry = {
           loading: false,
@@ -6109,14 +6297,14 @@
           commanderFrNames: [...cmdEnNames],
           commanderScryfallId: cmdScryId,
           commanderImageUrl: '',
-          colorIdentity: MANA_COLOR_ORDER.filter((col) => colorSet.has(col)),
+          colorIdentity: MANA_COLOR_ORDER.filter((col) => effectiveColorSet.has(col)),
           cardNamesNorm,
           cmdResolved: false,
           cmdQueued: false
         };
         state.preconIndexCache[preconMeta.fileName] = entry;
         schedulePreconCommandersResolution(preconMeta);
-        if (state.activeTab === 'precons') renderPreconsTab();
+        if (!skipRender && state.activeTab === 'precons') renderPreconsTab();
         return entry;
       }
 
@@ -6134,7 +6322,7 @@
         }
 
         try {
-          const deckData = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName);
+          const deckData = await fetchMtgjsonDeckJsonWithMirrors(preconMeta.fileName, preconMeta);
           if (!deckData) {
             state.selectedPreconLoading = false;
             renderPreconsTab();
@@ -6193,6 +6381,7 @@
 
           const resolvedById = new Map();
           const resolvedByName = new Map();
+          const unresolvedItems = [];
 
           for (let i = 0; i < identifiers.length; i += 70) {
             const chunk = identifiers.slice(i, i + 70);
@@ -6216,6 +6405,40 @@
               }
             } catch (e) {
               // Lot suivant
+            }
+          }
+
+          allItems.forEach((item) => {
+            const scryId = String(item?.identifiers?.scryfallId || '').toLowerCase();
+            const enFull = String(item?.name || '').trim().toLowerCase();
+            const enFront = enFull.split('//')[0].trim();
+            if ((!scryId || !resolvedById.has(scryId)) && !resolvedByName.has(enFull) && !resolvedByName.has(enFront) && enFront) {
+              unresolvedItems.push(enFront);
+            }
+          });
+
+          const uniqueFallbackNames = [...new Set(unresolvedItems)];
+          for (let i = 0; i < uniqueFallbackNames.length; i += 70) {
+            const nameChunk = uniqueFallbackNames.slice(i, i + 70).map((n) => ({ name: n }));
+            try {
+              const res = await fetch('https://api.scryfall.com/cards/collection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers: nameChunk })
+              });
+              if (res.ok) {
+                const payload = await res.json();
+                const found = Array.isArray(payload.data) ? payload.data : [];
+                const frCards = await prioritizeFrenchPrintings(found);
+                frCards.forEach((c) => {
+                  const enFull = String(c.name || '').trim().toLowerCase();
+                  const enFront = enFull.split('//')[0].trim();
+                  if (enFull) resolvedByName.set(enFull, c);
+                  if (enFront) resolvedByName.set(enFront, c);
+                });
+              }
+            } catch (e) {
+              // Ignore
             }
           }
 
@@ -6321,16 +6544,21 @@
         const textQuery = normalizePreconCardSearchStr(state.preconSearchFilter);
         const cardQuery = normalizePreconCardSearchStr(state.preconCardSearchFilter);
 
-        const filtered = (state.preconsCatalog || []).filter((p) => {
-          if (typeFilter !== 'ALL') {
-            const tLow = String(p.type || '').toLowerCase();
-            if (typeFilter === 'Commander Deck') {
-              if (!tLow.includes('commander')) return false;
-            } else if (!tLow.includes(typeFilter.toLowerCase())) {
-              return false;
-            }
-          }
+        const typeMatchingCatalog = (state.preconsCatalog || []).filter((p) => {
+          if (typeFilter === 'ALL') return true;
+          const tLow = String(p.type || '').toLowerCase();
+          return typeFilter === 'Commander Deck'
+            ? tLow.includes('commander')
+            : tLow.includes(typeFilter.toLowerCase());
+        });
 
+        let indexedTypeCount = 0;
+        typeMatchingCatalog.forEach((p) => {
+          const c = state.preconIndexCache[p.fileName];
+          if (c && (c.ready || c.failed)) indexedTypeCount += 1;
+        });
+
+        const filtered = typeMatchingCatalog.filter((p) => {
           const cached = state.preconIndexCache[p.fileName];
           if (textQuery) {
             const cmdJoined = cached && cached.ready
@@ -6342,14 +6570,16 @@
 
           if (state.preconSelectedColors.length > 0) {
             if (!cached || !cached.ready) return false;
-            const deckCols = cached.colorIdentity || [];
+            const deckCols = MANA_COLOR_ORDER.filter((col) => (cached.colorIdentity || []).includes(col));
             const hasC = state.preconSelectedColors.includes('C');
-            const wubrgReq = state.preconSelectedColors.filter((c) => c !== 'C');
+            const wubrgReq = MANA_COLOR_ORDER.filter((col) => state.preconSelectedColors.includes(col));
+
             if (hasC && wubrgReq.length === 0) {
-              if (deckCols.length > 0) return false;
-            } else if (wubrgReq.length > 0) {
-              const allMatch = wubrgReq.every((col) => deckCols.includes(col));
-              if (!allMatch) return false;
+              if (deckCols.length !== 0) return false;
+            } else {
+              if (deckCols.length !== wubrgReq.length) return false;
+              const isExactMatch = wubrgReq.every((col) => deckCols.includes(col));
+              if (!isExactMatch) return false;
             }
           }
 
@@ -6373,9 +6603,17 @@
         const pageItems = filtered.slice(startIdx, startIdx + pageSize);
 
         if (dom.preconsStatusBar) {
-          dom.preconsStatusBar.textContent = state.preconsCatalogLoading
-            ? 'Chargement des decks préconstruits...'
-            : `${totalFiltered} deck(s) préconstruit(s) trouvé(s)`;
+          if (state.preconsCatalogLoading) {
+            dom.preconsStatusBar.textContent = 'Chargement des decks préconstruits...';
+          } else {
+            const colorInfo = state.preconSelectedColors.length > 0
+              ? ` • Identité exacte : ${getPreconExactColorLabel(state.preconSelectedColors)}`
+              : '';
+            const indexInfo = indexedTypeCount < typeMatchingCatalog.length
+              ? ` • Indexation des couleurs : ${indexedTypeCount} / ${typeMatchingCatalog.length}...`
+              : '';
+            dom.preconsStatusBar.textContent = `${totalFiltered} deck(s) préconstruit(s) trouvé(s)${colorInfo}${indexInfo}`;
+          }
         }
 
         if (dom.preconsPaginationBar) {
@@ -6391,9 +6629,12 @@
         }
 
         if (pageItems.length === 0) {
+          const isStillIndexing = (state.preconSelectedColors.length > 0 || cardQuery) && indexedTypeCount < typeMatchingCatalog.length;
           dom.preconsListGrid.innerHTML = `
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-              Aucun deck préconstruit ne correspond à ces critères.
+              ${isStillIndexing
+                ? `Recherche en cours dans les précons (${indexedTypeCount} / ${typeMatchingCatalog.length} analysés)...`
+                : 'Aucun deck préconstruit ne correspond exactement à ces critères.'}
             </div>
           `;
         } else {
@@ -6473,7 +6714,7 @@
             });
           });
 
-          bindHoverPreview(dom.preconsListGrid);
+          bindHoverPreview();
         }
 
         if (dom.preconDetailWorkspace && dom.preconDetailHeader && dom.preconDetailCardsContainer) {
@@ -6727,7 +6968,7 @@
             });
           });
 
-          bindHoverPreview(dom.preconDetailCardsContainer);
+          bindHoverPreview();
         }
       }
 
@@ -7106,7 +7347,7 @@
             });
           });
 
-          bindHoverPreview(dom.communityResultsContainer);
+          bindHoverPreview();
         }
       }
 
@@ -7249,7 +7490,7 @@
           });
         });
 
-        bindHoverPreview(dom.wishlistCardsGrid);
+        bindHoverPreview();
       }
 
       // ==================== EXPORT & IMPORT TXT ====================
@@ -7381,29 +7622,23 @@
           }
           if (section === 'ignore') continue;
 
-          let working = line;
-          let isCmdTag = section === 'commander';
-          if (/\*CMDR\*/i.test(working)) {
-            isCmdTag = true;
-            working = working.replace(/\*CMDR\*/gi, '').trim();
-          }
-          working = working.replace(/\*[A-Z0-9]+\*/gi, '').trim();
+          const cleanedLine = line
+            .replace(/^\[[^\]]+\]\s*/g, '')
+            .replace(/\s*\*F\*\s*$/i, '')
+            .trim();
+          if (!cleanedLine) continue;
 
-          let qty = 1;
-          const qtyMatch = working.match(/^(\d+)\s*[xX]?\s+(.+)$/);
-          if (qtyMatch) {
-            qty = Math.max(1, parseInt(qtyMatch[1], 10) || 1);
-            working = qtyMatch[2].trim();
-          }
-          working = working.replace(/\s+\([A-Za-z0-9]{2,6}\)\s*#?[A-Za-z0-9\-★]*\s*$/, '').trim();
-          if (!working) continue;
+          const qtyMatch = cleanedLine.match(/^(\d+)\s*[xX]?\s+(.+)$/);
+          const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1;
+          let rest = qtyMatch ? qtyMatch[2].trim() : cleanedLine;
 
-          entries.push({
-            name: working,
-            qty,
-            isCommander: isCmdTag,
-            isMaybeboard: section === 'maybeboard'
-          });
+          rest = rest
+            .replace(/\s*#\S+\s*$/g, '')
+            .replace(/\s*\([A-Za-z0-9]{2,6}\)\s*$/g, '')
+            .trim();
+
+          if (!rest) continue;
+          entries.push({ qty, name: rest, section });
         }
         return entries;
       }
@@ -7413,10 +7648,13 @@
         const uniqueNames = [...new Set((entries || []).map((e) => String(e.name || '').trim()).filter(Boolean))];
         if (uniqueNames.length === 0) return resolvedMap;
 
-        const unresolved = [];
+        const chunks = [];
         for (let i = 0; i < uniqueNames.length; i += 70) {
-          const chunk = uniqueNames.slice(i, i + 70);
-          if (onProgress) onProgress(`Résolution Scryfall (${Math.min(i + chunk.length, uniqueNames.length)} / ${uniqueNames.length})...`);
+          chunks.push(uniqueNames.slice(i, i + 70));
+        }
+
+        let done = 0;
+        for (const chunk of chunks) {
           const identifiers = chunk.map((n) => ({ name: n.split('//')[0].trim() }));
           try {
             const res = await fetch('https://api.scryfall.com/cards/collection', {
@@ -7438,230 +7676,353 @@
               });
             }
           } catch (e) {
-            // Repli individuel ci-dessous
+            // Lot suivant
           }
-          chunk.forEach((origName) => {
-            const low = origName.toLowerCase();
+
+          for (const rawName of chunk) {
+            const low = rawName.toLowerCase();
             const front = low.split('//')[0].trim();
             if (!resolvedMap.has(low) && !resolvedMap.has(front)) {
-              unresolved.push(origName);
+              try {
+                const fRes = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(front)}`);
+                if (fRes.ok) {
+                  const fCard = await fRes.json();
+                  const [frCard] = await prioritizeFrenchPrintings([fCard]);
+                  const chosen = frCard || fCard;
+                  resolvedMap.set(low, chosen);
+                  resolvedMap.set(front, chosen);
+                }
+              } catch (e) {
+                // Ignore
+              }
             }
-          });
-          if (i + 70 < uniqueNames.length) await sleepMs(90);
-        }
-
-        for (const miss of unresolved.slice(0, 60)) {
-          const front = miss.split('//')[0].trim();
-          try {
-            const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(front)}`);
-            if (res.ok) {
-              const card = await res.json();
-              const [frCard] = await prioritizeFrenchPrintings([card]);
-              const finalC = frCard || card;
-              resolvedMap.set(miss.toLowerCase(), finalC);
-              resolvedMap.set(front.toLowerCase(), finalC);
-              if (finalC.name) resolvedMap.set(finalC.name.toLowerCase(), finalC);
-            }
-          } catch (e) {
-            // Carte introuvable ignorée
           }
-          await sleepMs(75);
+
+          done += chunk.length;
+          if (typeof onProgress === 'function') {
+            onProgress(Math.min(done, uniqueNames.length), uniqueNames.length);
+          }
+          await sleepMs(60);
         }
 
         return resolvedMap;
       }
 
-      async function executeImportTxt() {
-        const rawTxt = dom.importDeckTxtTextarea?.value || '';
-        const parsedEntries = parseDecklistTxtLines(rawTxt);
-        if (parsedEntries.length === 0) {
-          showToast('Aucune carte valide détectée dans le texte.', 'error');
+      // ==================== RECHERCHE RAPIDE DANS L'ONGLET MES DECKS ====================
+
+      let dedQuickSearchResults = [];
+      let dedQuickSearchTimer = null;
+
+      function addCardToDedicatedDeck(cardObj, qty = 1) {
+        const deck = getDedicatedDeck();
+        if (!deck || !cardObj) return;
+        state.activeDeckId = deck.id;
+        const serialized = serializeCardForDeck(cardObj, qty);
+        const existing = deck.cards.find((c) => c.name === serialized.name);
+        if (existing) existing.qty += serialized.qty;
+        else deck.cards.push(serialized);
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`« ${serialized.displayName} » ajouté à « ${deck.name} »`, 'success');
+      }
+
+      function setCardAsDedicatedCommander(cardObj) {
+        const deck = getDedicatedDeck();
+        if (!deck || !cardObj) return;
+        state.activeDeckId = deck.id;
+        const serialized = serializeCardForDeck(cardObj, 1);
+        deck.commander = serialized;
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`👑 « ${serialized.displayName} » défini comme Commandant de « ${deck.name} » !`, 'success');
+      }
+
+      function renderDedicatedQuickSearchResults(message = '') {
+        const gridEl = document.getElementById('dedQuickSearchResults');
+        const clearBtn = document.getElementById('dedQuickSearchClearBtn');
+        const targetLabel = document.getElementById('dedicatedQuickSearchTargetLabel');
+        const currentDeck = getDedicatedDeck();
+
+        if (targetLabel && currentDeck) {
+          targetLabel.textContent = `Cible actuelle : « ${currentDeck.name} » (${currentDeck.format}) — ajout direct dans la decklist.`;
+        }
+
+        if (!gridEl) return;
+
+        if (!message && dedQuickSearchResults.length === 0) {
+          gridEl.classList.add('hidden');
+          gridEl.classList.remove('grid');
+          gridEl.innerHTML = '';
+          if (clearBtn) clearBtn.classList.add('hidden');
           return;
         }
 
-        if (dom.confirmImportDeckTxtBtn) dom.confirmImportDeckTxtBtn.disabled = true;
-        if (dom.importDeckTxtProgress) {
-          dom.importDeckTxtProgress.classList.remove('hidden');
-          dom.importDeckTxtProgress.textContent = 'Analyse de la liste en cours...';
+        gridEl.classList.remove('hidden');
+        gridEl.classList.add('grid');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+
+        if (message) {
+          gridEl.innerHTML = `
+            <div class="col-span-full text-center py-6 text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">
+              ${escapeHtml(message)}
+            </div>
+          `;
+          return;
         }
+
+        gridEl.innerHTML = dedQuickSearchResults.map((card, idx) => {
+          const title = card.printed_name || card.name;
+          const img = extractCardImage(card);
+          const price = formatEurPrice(card);
+          return `
+            <div class="bg-arcane-950/95 border border-slate-800 hover:border-amber-400/60 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+              <button
+                type="button"
+                data-ded-qs-preview="${idx}"
+                data-hover-img="${escapeHtml(img)}"
+                data-hover-title="${escapeHtml(title)}"
+                data-hover-price="${escapeHtml(price)}"
+                class="block w-full rounded-lg overflow-hidden bg-arcane-900"
+              >
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+              </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-[11px]">
+                  <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                  <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(price)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-ded-qs-add="${idx}" class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                    + Ajouter
+                  </button>
+                  <button type="button" data-ded-qs-cmd="${idx}" title="Définir comme Commandant" class="py-1 px-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition">
+                    👑
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('[data-ded-qs-preview]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = dedQuickSearchResults[Number(btn.getAttribute('data-ded-qs-preview'))];
+            if (c) openCardDetailModal(c);
+          });
+        });
+
+        gridEl.querySelectorAll('[data-ded-qs-add]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = dedQuickSearchResults[Number(btn.getAttribute('data-ded-qs-add'))];
+            if (c) addCardToDedicatedDeck(c, 1);
+          });
+        });
+
+        gridEl.querySelectorAll('[data-ded-qs-cmd]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = dedQuickSearchResults[Number(btn.getAttribute('data-ded-qs-cmd'))];
+            if (c) setCardAsDedicatedCommander(c);
+          });
+        });
+
+        bindHoverPreview();
+      }
+
+      async function runDedicatedQuickSearch(rawQuery) {
+        const clean = String(rawQuery || '').trim();
+        if (!clean) {
+          dedQuickSearchResults = [];
+          renderDedicatedQuickSearchResults();
+          return;
+        }
+
+        renderDedicatedQuickSearchResults('Recherche en cours...');
+        const nameClause = buildSingleTextClause(clean, 'name');
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const q = `game:paper -is:extra -is:token -is:upcoming date<=${todayStr} ${nameClause}`;
 
         try {
-          const resolvedMap = await resolveCardsBatchForTxtImport(parsedEntries, (msg) => {
-            if (dom.importDeckTxtProgress) dom.importDeckTxtProgress.textContent = msg;
-          });
-
-          const targetVal = dom.importDeckTargetSelect?.value || '__new__';
-
-          if (importModalMode === 'wishlist') {
-            let targetWish = null;
-            if (targetVal === '__new__') {
-              const listName = (dom.importNewDeckNameInput?.value || '').trim() || `Liste importée #${state.wishlists.length + 1}`;
-              targetWish = createDefaultWishlist(listName);
-              state.wishlists.push(targetWish);
-            } else {
-              targetWish = state.wishlists.find((w) => String(w.id) === String(targetVal)) || getActiveWishlist();
+          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=edhrec&page=1&unique=cards`;
+          let { ok, data } = await cachedScryfallFetchJson(url);
+          if (!ok || !Array.isArray(data?.data) || data.data.length === 0) {
+            const fb = await cachedScryfallFetchJson(`${url}&include_multilingual=true`);
+            if (fb.ok && Array.isArray(fb.data?.data)) {
+              ok = true;
+              data = fb.data;
             }
-
-            let importedCount = 0;
-            parsedEntries.forEach((entry) => {
-              const low = entry.name.toLowerCase();
-              const front = low.split('//')[0].trim();
-              const cardObj = resolvedMap.get(low) || resolvedMap.get(front);
-              if (!cardObj) return;
-              const serialized = serializeCardForDeck(cardObj, entry.qty);
-              const existing = targetWish.cards.find((c) => c.name === serialized.name);
-              if (existing) existing.qty += serialized.qty;
-              else targetWish.cards.push(serialized);
-              importedCount += entry.qty;
-            });
-
-            state.activeWishlistId = targetWish.id;
-            saveState();
-            renderAll();
-            if (dom.importDeckTxtModal) dom.importDeckTxtModal.classList.add('hidden');
-            showToast(`✅ ${importedCount} carte(s) importée(s) dans la liste « ${targetWish.name} » !`, 'success');
-          } else {
-            let targetDeck = null;
-            if (targetVal === '__new__') {
-              const deckName = (dom.importNewDeckNameInput?.value || '').trim() || `Deck importé #${state.decks.length + 1}`;
-              const fmt = dom.importNewDeckFormatSelect?.value || 'Commander';
-              targetDeck = createDefaultDeck(deckName, fmt);
-              state.decks.push(targetDeck);
-            } else {
-              targetDeck = state.decks.find((d) => String(d.id) === String(targetVal)) || getActiveDeck();
-            }
-
-            let importedCount = 0;
-            parsedEntries.forEach((entry) => {
-              const low = entry.name.toLowerCase();
-              const front = low.split('//')[0].trim();
-              const cardObj = resolvedMap.get(low) || resolvedMap.get(front);
-              if (!cardObj) return;
-              const serialized = serializeCardForDeck(cardObj, entry.qty);
-              if (entry.isCommander) {
-                if (!targetDeck.commander) targetDeck.commander = serializeCardForDeck(cardObj, 1);
-                else if (!targetDeck.partnerCommander) targetDeck.partnerCommander = serializeCardForDeck(cardObj, 1);
-                else targetDeck.cards.push(serialized);
-              } else if (entry.isMaybeboard) {
-                if (!Array.isArray(targetDeck.maybeboard)) targetDeck.maybeboard = [];
-                targetDeck.maybeboard.push(serialized);
-              } else {
-                const existing = targetDeck.cards.find((c) => c.name === serialized.name);
-                if (existing) existing.qty += serialized.qty;
-                else targetDeck.cards.push(serialized);
-              }
-              importedCount += entry.qty;
-            });
-
-            targetDeck.updatedAt = Date.now();
-            state.activeDeckId = targetDeck.id;
-            state.dedicatedDeckId = targetDeck.id;
-            saveState();
-            renderAll();
-            if (dom.importDeckTxtModal) dom.importDeckTxtModal.classList.add('hidden');
-            showToast(`✅ ${importedCount} carte(s) importée(s) dans « ${targetDeck.name} » !`, 'success');
           }
+          if (!ok || !Array.isArray(data?.data) || data.data.length === 0) {
+            dedQuickSearchResults = [];
+            renderDedicatedQuickSearchResults(`Aucune carte trouvée pour « ${clean} ».`);
+            return;
+          }
+
+          const slice = data.data.slice(0, 12);
+          dedQuickSearchResults = await prioritizeFrenchPrintings(slice);
+          renderDedicatedQuickSearchResults();
         } catch (err) {
-          showToast('Erreur lors de l’importation de la liste.', 'error');
-        } finally {
-          if (dom.confirmImportDeckTxtBtn) dom.confirmImportDeckTxtBtn.disabled = false;
+          dedQuickSearchResults = [];
+          renderDedicatedQuickSearchResults('Erreur réseau lors de la recherche.');
         }
       }
 
-      // ==================== NAVIGATION & ÉVÉNEMENTS ====================
-
-      function renderAll() {
-        syncFilterButtonsUi();
-        if (state.activeTab === 'builder') {
-          renderBuilderSidebar();
-        } else if (state.activeTab === 'decks') {
-          renderDecksTab();
-        } else if (state.activeTab === 'wishlists') {
-          renderWishlistsTab();
-        } else if (state.activeTab === 'community-decks') {
-          renderCommunityDecksTab();
-        } else if (state.activeTab === 'precons') {
-          renderPreconsTab();
-        }
-      }
+      // ==================== NAVIGATION, RENDU GLOBAL & ÉVÉNEMENTS ====================
 
       function switchMainTab(tabName) {
-        if (!['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].includes(tabName)) return;
         state.activeTab = tabName;
-        ['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'].forEach((t) => {
+        const tabs = ['builder', 'decks', 'precons', 'community-decks', 'spoilers', 'wishlists'];
+        tabs.forEach((t) => {
           const sec = document.getElementById(`tab-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tabName);
         });
+
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
           const isCurrent = btn.getAttribute('data-main-tab') === tabName;
           btn.className = isCurrent
             ? 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950'
             : 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
         });
-        if (tabName === 'builder') {
-          renderBuilderSidebar();
-        } else if (tabName === 'decks') {
-          renderDecksTab();
-        } else if (tabName === 'wishlists') {
-          renderWishlistsTab();
+
+        if (tabName === 'precons') {
+          loadPreconsCatalog(false);
+          renderPreconsTab();
         } else if (tabName === 'community-decks') {
           renderCommunityDecksTab();
-        } else if (tabName === 'precons') {
-          loadPreconsCatalog(false);
         } else if (tabName === 'spoilers') {
           renderUpcomingSetsControls();
           syncSpoilerFilterButtonsUi();
-          if (state.spoilerResults.length === 0) {
+          if (state.spoilerResults.length === 0 && !state.spoilerLoading) {
             executeSpoilerSearch(1);
           }
+        } else if (tabName === 'decks') {
+          renderDecksTab();
+          renderDedicatedQuickSearchResults();
+        } else if (tabName === 'wishlists') {
+          renderWishlistsTab();
+        } else if (tabName === 'builder') {
+          renderBuilderSidebar();
         }
+      }
+
+      function renderAll() {
+        renderBuilderSidebar();
+        renderDecksTab();
+        renderDedicatedQuickSearchResults();
+        renderPreconsTab();
+        renderCommunityDecksTab();
+        renderWishlistsTab();
+      }
+
+      function resetAllBuilderFilters() {
+        state.textFilters = [];
+        state.selectedColors = [];
+        state.selectedTypes = [];
+        state.subtype = '';
+        state.cmc = '';
+        state.rarity = '';
+        state.keyword = '';
+        state.selectedSets = [];
+        state.setFilterSearch = '';
+        state.maxPrice = '';
+        state.onlyNewReleases = false;
+        state.sortBy = 'edhrec';
+        Object.keys(state.mechanics).forEach((k) => { state.mechanics[k] = false; });
+
+        if (dom.searchInput) dom.searchInput.value = '';
+        if (dom.effectFilterInput) dom.effectFilterInput.value = '';
+        if (dom.subtypeFilterInput) dom.subtypeFilterInput.value = '';
+        if (dom.cmcFilterSelect) dom.cmcFilterSelect.value = '';
+        if (dom.rarityFilterSelect) dom.rarityFilterSelect.value = '';
+        if (dom.keywordFilterSelect) dom.keywordFilterSelect.value = '';
+        if (dom.maxPriceInput) dom.maxPriceInput.value = '';
+        if (dom.sortFilterSelect) dom.sortFilterSelect.value = 'edhrec';
+        if (dom.setSearchFilterInput) dom.setSearchFilterInput.value = '';
+        document.querySelectorAll('.mech-checkbox').forEach((cb) => { cb.checked = false; });
+
+        renderTextFilterTags();
+        renderSetsControls();
+        syncFilterButtonsUi();
+        executeSearch(1);
       }
 
       function bindEvents() {
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
-        });
-
-        dom.searchForm?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const pending = (dom.searchInput?.value || '').trim();
-          if (pending) {
-            addTextFilterTag(pending, state.searchMode);
-          }
-          executeSearch(1);
-        });
-
-        dom.addTextFilterBtn?.addEventListener('click', () => {
-          const pending = (dom.searchInput?.value || '').trim();
-          if (pending && addTextFilterTag(pending, state.searchMode)) {
-            executeSearch(1);
-          }
-        });
-
-        document.querySelectorAll('.search-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.searchMode = btn.getAttribute('data-search-mode') || 'all';
-            document.querySelectorAll('.search-mode-btn').forEach((b) => {
-              const active = b === btn;
-              b.className = active
-                ? 'search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition'
-                : 'search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
-            });
+            const tab = btn.getAttribute('data-main-tab');
+            if (tab) switchMainTab(tab);
           });
         });
 
-        dom.colorMatchModeSelect?.addEventListener('change', () => {
-          state.colorMatchMode = dom.colorMatchModeSelect.value;
+        // Recherche rapide dans l'onglet Mes decks
+        const dedQsForm = document.getElementById('dedQuickSearchForm');
+        const dedQsInput = document.getElementById('dedQuickSearchInput');
+        const dedQsClearBtn = document.getElementById('dedQuickSearchClearBtn');
+
+        if (dedQsForm && dedQsInput) {
+          dedQsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runDedicatedQuickSearch(dedQsInput.value);
+          });
+          dedQsInput.addEventListener('input', () => {
+            clearTimeout(dedQuickSearchTimer);
+            const val = dedQsInput.value.trim();
+            if (!val) {
+              dedQuickSearchResults = [];
+              renderDedicatedQuickSearchResults();
+              return;
+            }
+            dedQuickSearchTimer = setTimeout(() => {
+              runDedicatedQuickSearch(val);
+            }, 320);
+          });
+        }
+        if (dedQsClearBtn && dedQsInput) {
+          dedQsClearBtn.addEventListener('click', () => {
+            dedQsInput.value = '';
+            dedQuickSearchResults = [];
+            renderDedicatedQuickSearchResults();
+          });
+        }
+
+        // Recherche Atelier
+        dom.searchForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          executeSearch(1, false);
+        });
+
+        dom.addTextFilterBtn?.addEventListener('click', () => {
+          if (addTextFilterTag(dom.effectFilterInput?.value || '', 'text')) {
+            executeSearch(1);
+          }
+        });
+        dom.effectFilterInput?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (addTextFilterTag(dom.effectFilterInput.value, 'text')) {
+              executeSearch(1);
+            }
+          }
+        });
+
+        dom.resetFiltersBtn?.addEventListener('click', resetAllBuilderFilters);
+
+        dom.colorMatchModeSelect?.addEventListener('change', (e) => {
+          state.colorMatchMode = e.target.value;
           saveState();
           updateActiveFiltersSummary();
         });
 
         document.querySelectorAll('.color-filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const c = btn.getAttribute('data-color');
-            if (!c) return;
-            if (state.selectedColors.includes(c)) state.selectedColors = state.selectedColors.filter((x) => x !== c);
-            else state.selectedColors.push(c);
+            const col = btn.getAttribute('data-color');
+            if (!col) return;
+            if (state.selectedColors.includes(col)) {
+              state.selectedColors = state.selectedColors.filter((c) => c !== col);
+            } else {
+              state.selectedColors.push(col);
+            }
             syncFilterButtonsUi();
           });
         });
@@ -7670,103 +8031,76 @@
           btn.addEventListener('click', () => {
             const t = btn.getAttribute('data-type-toggle');
             if (!t) return;
-            if (state.selectedTypes.includes(t)) state.selectedTypes = state.selectedTypes.filter((x) => x !== t);
-            else state.selectedTypes.push(t);
+            if (state.selectedTypes.includes(t)) {
+              state.selectedTypes = state.selectedTypes.filter((x) => x !== t);
+            } else {
+              state.selectedTypes.push(t);
+            }
             syncFilterButtonsUi();
           });
         });
 
-        dom.subtypeFilterInput?.addEventListener('input', () => {
-          state.subtype = dom.subtypeFilterInput.value.trim();
+        dom.subtypeFilterInput?.addEventListener('input', (e) => {
+          state.subtype = e.target.value.trim();
           updateActiveFiltersSummary();
         });
-        dom.cmcFilterSelect?.addEventListener('change', () => {
-          state.cmc = dom.cmcFilterSelect.value;
+        dom.cmcFilterSelect?.addEventListener('change', (e) => {
+          state.cmc = e.target.value;
           updateActiveFiltersSummary();
         });
-        dom.rarityFilterSelect?.addEventListener('change', () => {
-          state.rarity = dom.rarityFilterSelect.value;
+        dom.rarityFilterSelect?.addEventListener('change', (e) => {
+          state.rarity = e.target.value;
           updateActiveFiltersSummary();
         });
-        dom.keywordFilterSelect?.addEventListener('change', () => {
-          state.keyword = dom.keywordFilterSelect.value;
+        dom.keywordFilterSelect?.addEventListener('change', (e) => {
+          state.keyword = e.target.value;
           updateActiveFiltersSummary();
         });
-        dom.setSearchFilterInput?.addEventListener('input', () => {
-          state.setFilterSearch = dom.setSearchFilterInput.value;
+        dom.maxPriceInput?.addEventListener('input', (e) => {
+          state.maxPrice = e.target.value;
+          updateActiveFiltersSummary();
+        });
+        dom.sortFilterSelect?.addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          executeSearch(1);
+        });
+
+        dom.setSearchFilterInput?.addEventListener('input', (e) => {
+          state.setFilterSearch = e.target.value;
           renderSetsControls();
         });
-        dom.setFilterSelect?.addEventListener('change', () => {
-          const code = dom.setFilterSelect.value;
+        dom.setFilterSelect?.addEventListener('change', (e) => {
+          const code = e.target.value;
           if (code && !state.selectedSets.includes(code)) {
             state.selectedSets.push(code);
             renderSetsControls();
             updateActiveFiltersSummary();
           }
-          dom.setFilterSelect.value = '';
+          e.target.value = '';
         });
         dom.clearSelectedSetsBtn?.addEventListener('click', () => {
           state.selectedSets = [];
           renderSetsControls();
           updateActiveFiltersSummary();
         });
-        dom.maxPriceInput?.addEventListener('input', () => {
-          state.maxPrice = dom.maxPriceInput.value.trim();
-          updateActiveFiltersSummary();
-        });
-        dom.sortFilterSelect?.addEventListener('change', () => {
-          state.sortBy = dom.sortFilterSelect.value;
-          if (state.searchResults.length > 0) executeSearch(1);
-        });
+
         dom.newReleasesToggleBtn?.addEventListener('click', () => {
           state.onlyNewReleases = !state.onlyNewReleases;
-          if (state.onlyNewReleases && dom.sortFilterSelect) {
-            state.sortBy = 'released';
-            dom.sortFilterSelect.value = 'released';
-          }
           syncFilterButtonsUi();
           executeSearch(1);
         });
 
         document.querySelectorAll('.mech-checkbox').forEach((cb) => {
           cb.addEventListener('change', () => {
-            const k = cb.getAttribute('data-mech-key');
-            if (k && Object.prototype.hasOwnProperty.call(state.mechanics, k)) {
-              state.mechanics[k] = cb.checked;
+            const key = cb.getAttribute('data-mech-key');
+            if (key && key in state.mechanics) {
+              state.mechanics[key] = cb.checked;
               updateActiveFiltersSummary();
             }
           });
         });
 
-        dom.resetFiltersBtn?.addEventListener('click', () => {
-          state.textFilters = [];
-          state.selectedColors = [];
-          state.selectedTypes = [];
-          state.subtype = '';
-          state.cmc = '';
-          state.rarity = '';
-          state.keyword = '';
-          state.selectedSets = [];
-          state.setFilterSearch = '';
-          state.maxPrice = '';
-          state.onlyNewReleases = false;
-          state.colorMatchMode = 'playable';
-          Object.keys(state.mechanics).forEach((k) => { state.mechanics[k] = false; });
-          document.querySelectorAll('.mech-checkbox').forEach((cb) => { cb.checked = false; });
-          if (dom.searchInput) dom.searchInput.value = '';
-          if (dom.subtypeFilterInput) dom.subtypeFilterInput.value = '';
-          if (dom.cmcFilterSelect) dom.cmcFilterSelect.value = '';
-          if (dom.rarityFilterSelect) dom.rarityFilterSelect.value = '';
-          if (dom.keywordFilterSelect) dom.keywordFilterSelect.value = '';
-          if (dom.setSearchFilterInput) dom.setSearchFilterInput.value = '';
-          if (dom.setFilterSelect) dom.setFilterSelect.value = '';
-          if (dom.maxPriceInput) dom.maxPriceInput.value = '';
-          renderTextFilterTags();
-          renderSetsControls();
-          syncFilterButtonsUi();
-          showToast('Filtres réinitialisés');
-        });
-
+        // Pagination recherche Atelier
         dom.prevPageBtn?.addEventListener('click', () => {
           if (state.currentPage > 1) executeSearch(state.currentPage - 1, true);
         });
@@ -7780,9 +8114,10 @@
           if (state.hasMore) executeSearch(state.currentPage + 1, true);
         });
 
-        dom.builderDeckSelect?.addEventListener('change', () => {
-          state.activeDeckId = dom.builderDeckSelect.value;
-          state.dedicatedDeckId = state.activeDeckId;
+        // Sidebar Builder
+        dom.builderDeckSelect?.addEventListener('change', (e) => {
+          state.activeDeckId = e.target.value;
+          state.dedicatedDeckId = e.target.value;
           saveState();
           renderAll();
         });
@@ -7791,16 +8126,17 @@
           if (d) openRenameModal('deck', d.id);
         });
         dom.newDeckQuickBtn?.addEventListener('click', () => {
-          const d = createDefaultDeck(`Deck #${state.decks.length + 1}`, 'Commander');
-          state.decks.push(d);
-          state.activeDeckId = d.id;
-          state.dedicatedDeckId = d.id;
+          const created = createDefaultDeck(`Deck ${state.decks.length + 1}`, 'Commander');
+          state.decks.push(created);
+          state.activeDeckId = created.id;
+          state.dedicatedDeckId = created.id;
           saveState();
           renderAll();
-          showToast(`Nouveau deck « ${d.name} » créé`, 'success');
+          showToast(`Nouveau deck « ${created.name} » créé`, 'success');
         });
-        dom.builderTargetWishlistSelect?.addEventListener('change', () => {
-          state.activeWishlistId = dom.builderTargetWishlistSelect.value;
+
+        dom.builderTargetWishlistSelect?.addEventListener('change', (e) => {
+          state.activeWishlistId = e.target.value;
           saveState();
           renderWishlistsTab();
         });
@@ -7809,32 +8145,32 @@
           if (w) openRenameModal('wishlist', w.id);
         });
         dom.builderQuickNewWishlistBtn?.addEventListener('click', () => {
-          const name = window.prompt('Nom de la nouvelle liste :', `Liste #${state.wishlists.length + 1}`);
-          if (!name || !name.trim()) return;
-          const w = createDefaultWishlist(name.trim());
+          const w = createDefaultWishlist(`Liste ${state.wishlists.length + 1}`);
           state.wishlists.push(w);
           state.activeWishlistId = w.id;
           saveState();
           renderAll();
           showToast(`Liste « ${w.name} » créée`, 'success');
         });
-        dom.builderDeckGroupModeSelect?.addEventListener('change', () => {
-          setDeckGroupMode(getActiveDeck(), dom.builderDeckGroupModeSelect.value);
-        });
-        if (dom.builderCustomCategoryForm && dom.builderCustomCategoryInput) {
-          dom.builderCustomCategoryForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (addCustomCategoryToDeck(getActiveDeck(), dom.builderCustomCategoryInput.value)) {
-              dom.builderCustomCategoryInput.value = '';
-            }
-          });
-        }
 
+        dom.builderDeckGroupModeSelect?.addEventListener('change', (e) => {
+          const d = getActiveDeck();
+          if (d) setDeckGroupMode(d, e.target.value);
+        });
+        dom.builderCustomCategoryForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const d = getActiveDeck();
+          if (d && dom.builderCustomCategoryInput && addCustomCategoryToDeck(d, dom.builderCustomCategoryInput.value)) {
+            dom.builderCustomCategoryInput.value = '';
+          }
+        });
+
+        // Onglet Mes decks
         dom.createDeckForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const name = (dom.newDeckNameInput?.value || '').trim() || `Deck #${state.decks.length + 1}`;
-          const format = dom.newDeckFormatSelect?.value || 'Commander';
-          const d = createDefaultDeck(name, format);
+          const name = (dom.newDeckNameInput?.value || '').trim() || `Deck ${state.decks.length + 1}`;
+          const fmt = dom.newDeckFormatSelect?.value || 'Commander';
+          const d = createDefaultDeck(name, fmt);
           state.decks.push(d);
           state.activeDeckId = d.id;
           state.dedicatedDeckId = d.id;
@@ -7844,67 +8180,45 @@
           showToast(`Deck « ${d.name} » créé`, 'success');
         });
 
-        dom.openImportDeckTxtModalBtn?.addEventListener('click', () => openImportTxtModal('deck'));
-        dom.openImportWishlistTxtBtn?.addEventListener('click', () => openImportTxtModal('wishlist'));
-
-        if (dom.importDeckTargetSelect && dom.importNewDeckNameWrapper) {
-          dom.importDeckTargetSelect.addEventListener('change', () => {
-            dom.importNewDeckNameWrapper.classList.toggle('hidden', dom.importDeckTargetSelect.value !== '__new__');
-          });
-        }
-        if (dom.loadTxtFileForImportBtn && dom.importTxtFileInput) {
-          dom.loadTxtFileForImportBtn.addEventListener('click', () => dom.importTxtFileInput.click());
-          dom.importTxtFileInput.addEventListener('change', () => {
-            const file = dom.importTxtFileInput.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              if (dom.importDeckTxtTextarea) dom.importDeckTxtTextarea.value = String(reader.result || '');
-              if (dom.importNewDeckNameInput && !dom.importNewDeckNameInput.value.trim()) {
-                dom.importNewDeckNameInput.value = file.name.replace(/\.txt$/i, '');
-              }
-              dom.importTxtFileInput.value = '';
-            };
-            reader.readAsText(file);
-          });
-        }
-        dom.confirmImportDeckTxtBtn?.addEventListener('click', executeImportTxt);
-        dom.closeImportDeckTxtModalBtn?.addEventListener('click', () => dom.importDeckTxtModal?.classList.add('hidden'));
-        dom.importDeckTxtModal?.addEventListener('click', (e) => {
-          if (e.target === dom.importDeckTxtModal) dom.importDeckTxtModal.classList.add('hidden');
+        // Onglet Précons
+        dom.preconTypeFilterSelect?.addEventListener('change', (e) => {
+          state.preconTypeFilter = e.target.value;
+          state.preconPage = 1;
+          renderPreconsTab();
+          startPreconsBackgroundIndexing();
         });
-        dom.cancelImportDeckTxtBtn?.addEventListener('click', () => dom.importDeckTxtModal?.classList.add('hidden'));
-
-        dom.preconTypeFilterSelect?.addEventListener('change', () => {
-          state.preconTypeFilter = dom.preconTypeFilterSelect.value;
+        dom.preconSearchInput?.addEventListener('input', (e) => {
+          state.preconSearchFilter = e.target.value;
           state.preconPage = 1;
           renderPreconsTab();
         });
-        dom.preconSearchInput?.addEventListener('input', () => {
-          state.preconSearchFilter = dom.preconSearchInput.value;
+        dom.preconCardSearchInput?.addEventListener('input', (e) => {
+          state.preconCardSearchFilter = e.target.value;
           state.preconPage = 1;
           renderPreconsTab();
-        });
-        dom.preconCardSearchInput?.addEventListener('input', () => {
-          state.preconCardSearchFilter = dom.preconCardSearchInput.value;
-          state.preconPage = 1;
+          startPreconsBackgroundIndexing();
           clearTimeout(state.preconFrResolveTimer);
           state.preconFrResolveTimer = setTimeout(() => {
-            resolveFrenchCardQueryForPrecons(state.preconCardSearchFilter);
-          }, 350);
-          renderPreconsTab();
+            resolveFrenchCardQueryForPrecons(e.target.value);
+          }, 300);
         });
         document.querySelectorAll('.precon-color-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const col = btn.getAttribute('data-precon-color');
             if (!col) return;
-            if (state.preconSelectedColors.includes(col)) {
-              state.preconSelectedColors = state.preconSelectedColors.filter((c) => c !== col);
+            if (col === 'C') {
+              state.preconSelectedColors = state.preconSelectedColors.includes('C') ? [] : ['C'];
             } else {
-              state.preconSelectedColors.push(col);
+              state.preconSelectedColors = state.preconSelectedColors.filter((c) => c !== 'C');
+              if (state.preconSelectedColors.includes(col)) {
+                state.preconSelectedColors = state.preconSelectedColors.filter((c) => c !== col);
+              } else {
+                state.preconSelectedColors.push(col);
+              }
             }
             state.preconPage = 1;
             renderPreconsTab();
+            startPreconsBackgroundIndexing();
           });
         });
         dom.clearPreconFiltersBtn?.addEventListener('click', () => {
@@ -7912,9 +8226,9 @@
           state.preconCardSearchFilter = '';
           state.preconSelectedColors = [];
           state.preconFrToEnNames = [];
-          state.preconPage = 1;
           if (dom.preconSearchInput) dom.preconSearchInput.value = '';
           if (dom.preconCardSearchInput) dom.preconCardSearchInput.value = '';
+          state.preconPage = 1;
           renderPreconsTab();
         });
         dom.reloadPreconsBtn?.addEventListener('click', () => loadPreconsCatalog(true));
@@ -7929,26 +8243,38 @@
           renderPreconsTab();
         });
 
-        dom.communityActiveDeckSelect?.addEventListener('change', () => {
-          state.activeDeckId = dom.communityActiveDeckSelect.value;
-          state.dedicatedDeckId = state.activeDeckId;
+        // Onglet Synergies Commandant
+        dom.communityActiveDeckSelect?.addEventListener('change', (e) => {
+          state.activeDeckId = e.target.value;
+          state.dedicatedDeckId = e.target.value;
           saveState();
-          renderAll();
+          renderBuilderSidebar();
         });
-        dom.communityTargetWishlistSelect?.addEventListener('change', () => {
-          state.activeWishlistId = dom.communityTargetWishlistSelect.value;
+        dom.communityTargetWishlistSelect?.addEventListener('change', (e) => {
+          state.activeWishlistId = e.target.value;
           saveState();
-          renderAll();
+          renderWishlistsTab();
         });
         dom.communityLoadDeckCmdBtn?.addEventListener('click', () => {
-          const deck = getActiveDeck();
-          if (!deck?.commander) {
-            showToast(`Le deck « ${deck?.name || ''} » n'a pas encore de commandant défini.`, 'error');
+          const d = getActiveDeck();
+          const cmd = d?.commander || d?.partnerCommander;
+          if (!cmd) {
+            showToast('Aucun commandant défini sur le deck actif.', 'error');
             return;
           }
-          const cmdSearchName = deck.commander.name || deck.commander.displayName;
-          if (dom.communityCommanderInput) dom.communityCommanderInput.value = deck.commander.displayName || cmdSearchName;
-          exploreCommunityCommander(cmdSearchName, dom.communityBudgetInput?.value || '');
+          if (dom.communityCommanderInput) dom.communityCommanderInput.value = cmd.displayName || cmd.name;
+          exploreCommunityCommander(cmd.name || cmd.displayName, dom.communityBudgetInput?.value || '');
+        });
+        dom.communityExploreForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          exploreCommunityCommander(dom.communityCommanderInput?.value || '', dom.communityBudgetInput?.value || '');
+        });
+        document.querySelectorAll('.quick-comm-cmd-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cmdName = btn.getAttribute('data-quick-comm-cmd') || '';
+            if (dom.communityCommanderInput) dom.communityCommanderInput.value = cmdName;
+            exploreCommunityCommander(cmdName, dom.communityBudgetInput?.value || '');
+          });
         });
         dom.commPrevPageBtn?.addEventListener('click', () => {
           if (state.communityPage > 1) {
@@ -7960,25 +8286,12 @@
           state.communityPage += 1;
           renderCommunityDecksTab();
         });
-        dom.communityExploreForm?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          exploreCommunityCommander(
-            dom.communityCommanderInput?.value || '',
-            dom.communityBudgetInput?.value || ''
-          );
-        });
-        document.querySelectorAll('.quick-comm-cmd-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const cmdName = btn.getAttribute('data-quick-comm-cmd') || '';
-            if (dom.communityCommanderInput) dom.communityCommanderInput.value = cmdName;
-            exploreCommunityCommander(cmdName, dom.communityBudgetInput?.value || '');
-          });
-        });
 
+        // Onglet Spoilers
         dom.syncMagicVilleSpoilersBtn?.addEventListener('click', syncSpoilersFromMagicVille);
         dom.spoilerSearchForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          executeSpoilerSearch(1);
+          executeSpoilerSearch(1, false);
         });
         document.querySelectorAll('.spoiler-search-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -7991,9 +8304,31 @@
             });
           });
         });
-        dom.spoilerColorMatchModeSelect?.addEventListener('change', () => {
-          state.spoilerColorMatchMode = dom.spoilerColorMatchModeSelect.value;
-          updateSpoilerFiltersSummary();
+        dom.resetSpoilerFiltersBtn?.addEventListener('click', () => {
+          state.spoilerSelectedColors = [];
+          state.spoilerSelectedTypes = [];
+          state.spoilerSubtype = '';
+          state.spoilerCmc = '';
+          state.spoilerRarity = '';
+          state.spoilerKeyword = '';
+          state.spoilerSelectedSets = [];
+          state.spoilerMaxPrice = '';
+          state.spoilerSortBy = 'spoiled';
+          Object.keys(state.spoilerMechanics).forEach((k) => { state.spoilerMechanics[k] = false; });
+          if (dom.spoilerSearchInput) dom.spoilerSearchInput.value = '';
+          if (dom.spoilerSubtypeFilterInput) dom.spoilerSubtypeFilterInput.value = '';
+          if (dom.spoilerCmcFilterSelect) dom.spoilerCmcFilterSelect.value = '';
+          if (dom.spoilerRarityFilterSelect) dom.spoilerRarityFilterSelect.value = '';
+          if (dom.spoilerKeywordFilterSelect) dom.spoilerKeywordFilterSelect.value = '';
+          if (dom.spoilerMaxPriceInput) dom.spoilerMaxPriceInput.value = '';
+          if (dom.spoilerSortFilterSelect) dom.spoilerSortFilterSelect.value = 'spoiled';
+          document.querySelectorAll('.spoiler-mech-checkbox').forEach((cb) => { cb.checked = false; });
+          renderUpcomingSetsControls();
+          syncSpoilerFilterButtonsUi();
+          executeSpoilerSearch(1);
+        });
+        dom.spoilerColorMatchModeSelect?.addEventListener('change', (e) => {
+          state.spoilerColorMatchMode = e.target.value;
           executeSpoilerSearch(1);
         });
         document.querySelectorAll('.spoiler-color-filter-btn').forEach((btn) => {
@@ -8022,31 +8357,28 @@
             executeSpoilerSearch(1);
           });
         });
-        dom.spoilerSubtypeFilterInput?.addEventListener('input', () => {
-          state.spoilerSubtype = dom.spoilerSubtypeFilterInput.value.trim();
+        dom.spoilerSubtypeFilterInput?.addEventListener('input', (e) => {
+          state.spoilerSubtype = e.target.value.trim();
           updateSpoilerFiltersSummary();
         });
-        dom.spoilerCmcFilterSelect?.addEventListener('change', () => {
-          state.spoilerCmc = dom.spoilerCmcFilterSelect.value;
-          updateSpoilerFiltersSummary();
+        dom.spoilerCmcFilterSelect?.addEventListener('change', (e) => {
+          state.spoilerCmc = e.target.value;
           executeSpoilerSearch(1);
         });
-        dom.spoilerRarityFilterSelect?.addEventListener('change', () => {
-          state.spoilerRarity = dom.spoilerRarityFilterSelect.value;
-          updateSpoilerFiltersSummary();
+        dom.spoilerRarityFilterSelect?.addEventListener('change', (e) => {
+          state.spoilerRarity = e.target.value;
           executeSpoilerSearch(1);
         });
-        dom.spoilerKeywordFilterSelect?.addEventListener('change', () => {
-          state.spoilerKeyword = dom.spoilerKeywordFilterSelect.value;
-          updateSpoilerFiltersSummary();
+        dom.spoilerKeywordFilterSelect?.addEventListener('change', (e) => {
+          state.spoilerKeyword = e.target.value;
           executeSpoilerSearch(1);
         });
-        dom.spoilerMaxPriceInput?.addEventListener('input', () => {
-          state.spoilerMaxPrice = dom.spoilerMaxPriceInput.value.trim();
+        dom.spoilerMaxPriceInput?.addEventListener('input', (e) => {
+          state.spoilerMaxPrice = e.target.value;
           updateSpoilerFiltersSummary();
         });
-        dom.spoilerSortFilterSelect?.addEventListener('change', () => {
-          state.spoilerSortBy = dom.spoilerSortFilterSelect.value;
+        dom.spoilerSortFilterSelect?.addEventListener('change', (e) => {
+          state.spoilerSortBy = e.target.value;
           executeSpoilerSearch(1);
         });
         dom.clearSpoilerSetsBtn?.addEventListener('click', () => {
@@ -8057,35 +8389,13 @@
         });
         document.querySelectorAll('.spoiler-mech-checkbox').forEach((cb) => {
           cb.addEventListener('change', () => {
-            const k = cb.getAttribute('data-spoiler-mech-key');
-            if (k && Object.prototype.hasOwnProperty.call(state.spoilerMechanics, k)) {
-              state.spoilerMechanics[k] = cb.checked;
+            const key = cb.getAttribute('data-spoiler-mech-key');
+            if (key && key in state.spoilerMechanics) {
+              state.spoilerMechanics[key] = cb.checked;
               updateSpoilerFiltersSummary();
               executeSpoilerSearch(1);
             }
           });
-        });
-        dom.resetSpoilerFiltersBtn?.addEventListener('click', () => {
-          state.spoilerSelectedColors = [];
-          state.spoilerSelectedTypes = [];
-          state.spoilerSubtype = '';
-          state.spoilerCmc = '';
-          state.spoilerRarity = '';
-          state.spoilerKeyword = '';
-          state.spoilerSelectedSets = [];
-          state.spoilerMaxPrice = '';
-          state.spoilerColorMatchMode = 'playable';
-          Object.keys(state.spoilerMechanics).forEach((k) => { state.spoilerMechanics[k] = false; });
-          document.querySelectorAll('.spoiler-mech-checkbox').forEach((cb) => { cb.checked = false; });
-          if (dom.spoilerSearchInput) dom.spoilerSearchInput.value = '';
-          if (dom.spoilerSubtypeFilterInput) dom.spoilerSubtypeFilterInput.value = '';
-          if (dom.spoilerCmcFilterSelect) dom.spoilerCmcFilterSelect.value = '';
-          if (dom.spoilerRarityFilterSelect) dom.spoilerRarityFilterSelect.value = '';
-          if (dom.spoilerKeywordFilterSelect) dom.spoilerKeywordFilterSelect.value = '';
-          if (dom.spoilerMaxPriceInput) dom.spoilerMaxPriceInput.value = '';
-          renderUpcomingSetsControls();
-          syncSpoilerFilterButtonsUi();
-          executeSpoilerSearch(1);
         });
         dom.spoilerPrevPageBtn?.addEventListener('click', () => {
           if (state.spoilerCurrentPage > 1) executeSpoilerSearch(state.spoilerCurrentPage - 1, true);
@@ -8100,69 +8410,11 @@
           if (state.spoilerHasMore) executeSpoilerSearch(state.spoilerCurrentPage + 1, true);
         });
 
-        dom.copyWishlistEnTxtBtn?.addEventListener('click', async () => {
-          const wish = getActiveWishlist();
-          if (!wish || wish.cards.length === 0) {
-            showToast('La liste active est vide.', 'error');
-            return;
-          }
-          const txt = await buildEnglishWishlistTxt(wish);
-          try {
-            await navigator.clipboard.writeText(txt);
-            showToast(`Liste « ${wish.name} » copiée en anglais !`, 'success');
-          } catch (e) {
-            openEnglishTxtExportModal(wish.name, txt);
-          }
-        });
-        dom.downloadWishlistEnTxtBtn?.addEventListener('click', async () => {
-          const wish = getActiveWishlist();
-          if (!wish || wish.cards.length === 0) {
-            showToast('La liste active est vide.', 'error');
-            return;
-          }
-          const txt = await buildEnglishWishlistTxt(wish);
-          openEnglishTxtExportModal(wish.name, txt);
-        });
-        dom.closeExportTxtModalBtn?.addEventListener('click', () => dom.exportTxtModal?.classList.add('hidden'));
-        dom.exportTxtModal?.addEventListener('click', (e) => {
-          if (e.target === dom.exportTxtModal) dom.exportTxtModal.classList.add('hidden');
-        });
-        dom.copyExportTxtBtn?.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(dom.exportTxtTextarea.value);
-            showToast('Texte copié dans le presse-papiers !', 'success');
-          } catch (e) {
-            dom.exportTxtTextarea.select();
-            document.execCommand('copy');
-            showToast('Texte sélectionné et copié !', 'success');
-          }
-        });
-        dom.downloadExportTxtBtn?.addEventListener('click', () => {
-          const blob = new Blob([dom.exportTxtTextarea.value || ''], { type: 'text/plain;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = currentExportFilename;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast(`Fichier ${currentExportFilename} téléchargé`, 'success');
-        });
-
-        dom.createWishlistForm?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = (dom.newWishlistNameInput?.value || '').trim() || `Liste #${state.wishlists.length + 1}`;
-          const w = createDefaultWishlist(name);
-          state.wishlists.push(w);
-          state.activeWishlistId = w.id;
-          if (dom.newWishlistNameInput) dom.newWishlistNameInput.value = '';
+        // Onglet Listes & Achats
+        dom.wishlistSelect?.addEventListener('change', (e) => {
+          state.activeWishlistId = e.target.value;
           saveState();
-          renderAll();
-          showToast(`Liste « ${w.name} » créée`, 'success');
-        });
-        dom.wishlistSelect?.addEventListener('change', () => {
-          state.activeWishlistId = dom.wishlistSelect.value;
-          saveState();
-          renderAll();
+          renderWishlistsTab();
         });
         dom.renameWishlistBtn?.addEventListener('click', () => {
           const w = getActiveWishlist();
@@ -8172,36 +8424,180 @@
           const w = getActiveWishlist();
           if (w) openDeleteConfirmModal('wishlist', w.id);
         });
-
-        dom.closeDeleteConfirmModalBtn?.addEventListener('click', closeDeleteConfirmModal);
-        dom.cancelDeleteConfirmBtn?.addEventListener('click', closeDeleteConfirmModal);
-        dom.confirmDeleteEntityBtn?.addEventListener('click', executeConfirmedDeletion);
-        dom.deleteConfirmModal?.addEventListener('click', (e) => {
-          if (e.target === dom.deleteConfirmModal) closeDeleteConfirmModal();
-        });
-
-        dom.renameEntityForm?.addEventListener('submit', (e) => {
+        dom.createWishlistForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          applyRenameFromModal(dom.renameEntityInput.value);
+          const name = (dom.newWishlistNameInput?.value || '').trim() || `Liste ${state.wishlists.length + 1}`;
+          const w = createDefaultWishlist(name);
+          state.wishlists.push(w);
+          state.activeWishlistId = w.id;
+          if (dom.newWishlistNameInput) dom.newWishlistNameInput.value = '';
+          saveState();
+          renderAll();
+          showToast(`Liste « ${w.name} » créée`, 'success');
         });
-        dom.closeRenameEntityModalBtn?.addEventListener('click', () => {
-          renameContext = null;
-          dom.renameEntityModal?.classList.add('hidden');
-        });
-        dom.renameEntityModal?.addEventListener('click', (e) => {
-          if (e.target === dom.renameEntityModal) {
-            renameContext = null;
-            dom.renameEntityModal.classList.add('hidden');
+        dom.copyWishlistEnTxtBtn?.addEventListener('click', async () => {
+          const w = getActiveWishlist();
+          if (!w) return;
+          const txt = await buildEnglishWishlistTxt(w);
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast('📋 Liste copiée en anglais dans le presse-papiers !', 'success');
+          } catch (e) {
+            openEnglishTxtExportModal(w.name, txt);
           }
         });
-        dom.cancelRenameEntityBtn?.addEventListener('click', () => {
-          renameContext = null;
-          dom.renameEntityModal?.classList.add('hidden');
+        dom.downloadWishlistEnTxtBtn?.addEventListener('click', async () => {
+          const w = getActiveWishlist();
+          if (!w) return;
+          const txt = await buildEnglishWishlistTxt(w);
+          openEnglishTxtExportModal(w.name, txt);
         });
 
+        // Import / Export TXT
+        dom.openImportDeckTxtModalBtn?.addEventListener('click', () => openImportTxtModal('deck'));
+        dom.openImportWishlistTxtBtn?.addEventListener('click', () => openImportTxtModal('wishlist'));
+        dom.closeImportDeckTxtModalBtn?.addEventListener('click', () => dom.importDeckTxtModal?.classList.add('hidden'));
+        dom.cancelImportDeckTxtBtn?.addEventListener('click', () => dom.importDeckTxtModal?.classList.add('hidden'));
+        dom.importDeckTargetSelect?.addEventListener('change', () => {
+          if (dom.importNewDeckNameWrapper) {
+            dom.importNewDeckNameWrapper.classList.toggle('hidden', dom.importDeckTargetSelect.value !== '__new__');
+          }
+        });
+        dom.loadTxtFileForImportBtn?.addEventListener('click', () => dom.importTxtFileInput?.click());
+        dom.importTxtFileInput?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const text = await file.text();
+          if (dom.importDeckTxtTextarea) dom.importDeckTxtTextarea.value = text;
+          if (dom.importNewDeckNameInput && !dom.importNewDeckNameInput.value.trim()) {
+            dom.importNewDeckNameInput.value = file.name.replace(/\.txt$/i, '');
+          }
+          e.target.value = '';
+        });
+
+        dom.confirmImportDeckTxtBtn?.addEventListener('click', async () => {
+          const rawTxt = dom.importDeckTxtTextarea?.value || '';
+          const parsedEntries = parseDecklistTxtLines(rawTxt);
+          if (parsedEntries.length === 0) {
+            showToast('Aucune carte détectée dans le texte collé.', 'error');
+            return;
+          }
+
+          if (dom.importDeckTxtProgress) {
+            dom.importDeckTxtProgress.classList.remove('hidden');
+            dom.importDeckTxtProgress.textContent = `Résolution de ${parsedEntries.length} ligne(s) sur Scryfall...`;
+          }
+
+          const resolvedMap = await resolveCardsBatchForTxtImport(parsedEntries, (done, total) => {
+            if (dom.importDeckTxtProgress) {
+              dom.importDeckTxtProgress.textContent = `Résolution des cartes : ${done} / ${total}...`;
+            }
+          });
+
+          const targetVal = dom.importDeckTargetSelect?.value || '__new__';
+
+          if (importModalMode === 'wishlist') {
+            let wish;
+            if (targetVal === '__new__') {
+              const wName = (dom.importNewDeckNameInput?.value || '').trim() || `Liste importée ${state.wishlists.length + 1}`;
+              wish = createDefaultWishlist(wName);
+              state.wishlists.push(wish);
+            } else {
+              wish = state.wishlists.find((w) => String(w.id) === String(targetVal)) || getActiveWishlist();
+            }
+
+            parsedEntries.forEach((entry) => {
+              const low = entry.name.toLowerCase();
+              const front = low.split('//')[0].trim();
+              const found = resolvedMap.get(low) || resolvedMap.get(front);
+              const cardObj = found
+                ? serializeCardForDeck(found, entry.qty)
+                : serializeCardForDeck({ name: entry.name, displayName: entry.name }, entry.qty);
+              const existing = wish.cards.find((c) => c.name.toLowerCase() === cardObj.name.toLowerCase());
+              if (existing) existing.qty += cardObj.qty;
+              else wish.cards.push(cardObj);
+            });
+
+            state.activeWishlistId = wish.id;
+            saveState();
+            renderAll();
+            dom.importDeckTxtModal?.classList.add('hidden');
+            switchMainTab('wishlists');
+            showToast(`✅ Import terminé dans « ${wish.name} » !`, 'success');
+            return;
+          }
+
+          let targetDeck;
+          if (targetVal === '__new__') {
+            const dName = (dom.importNewDeckNameInput?.value || '').trim() || `Deck importé ${state.decks.length + 1}`;
+            const dFmt = dom.importNewDeckFormatSelect?.value || 'Commander';
+            targetDeck = createDefaultDeck(dName, dFmt);
+            state.decks.push(targetDeck);
+          } else {
+            targetDeck = state.decks.find((d) => String(d.id) === String(targetVal)) || getActiveDeck();
+          }
+
+          parsedEntries.forEach((entry) => {
+            const low = entry.name.toLowerCase();
+            const front = low.split('//')[0].trim();
+            const found = resolvedMap.get(low) || resolvedMap.get(front);
+            const cardObj = found
+              ? serializeCardForDeck(found, entry.qty)
+              : serializeCardForDeck({ name: entry.name, displayName: entry.name }, entry.qty);
+
+            if (entry.section === 'commander') {
+              if (!targetDeck.commander) targetDeck.commander = serializeCardForDeck(cardObj, 1);
+              else if (!targetDeck.partnerCommander) targetDeck.partnerCommander = serializeCardForDeck(cardObj, 1);
+              else targetDeck.cards.push(cardObj);
+            } else if (entry.section === 'maybeboard') {
+              if (!Array.isArray(targetDeck.maybeboard)) targetDeck.maybeboard = [];
+              const exM = targetDeck.maybeboard.find((c) => c.name.toLowerCase() === cardObj.name.toLowerCase());
+              if (exM) exM.qty += cardObj.qty;
+              else targetDeck.maybeboard.push(cardObj);
+            } else {
+              const ex = targetDeck.cards.find((c) => c.name.toLowerCase() === cardObj.name.toLowerCase());
+              if (ex) ex.qty += cardObj.qty;
+              else targetDeck.cards.push(cardObj);
+            }
+          });
+
+          targetDeck.updatedAt = Date.now();
+          state.activeDeckId = targetDeck.id;
+          state.dedicatedDeckId = targetDeck.id;
+          saveState();
+          renderAll();
+          dom.importDeckTxtModal?.classList.add('hidden');
+          switchMainTab('decks');
+          showToast(`✅ Decklist importée dans « ${targetDeck.name} » !`, 'success');
+        });
+
+        dom.closeExportTxtModalBtn?.addEventListener('click', () => dom.exportTxtModal?.classList.add('hidden'));
+        dom.copyExportTxtBtn?.addEventListener('click', async () => {
+          const val = dom.exportTxtTextarea?.value || '';
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast('📋 Copié dans le presse-papiers !', 'success');
+          } catch (e) {
+            showToast('Impossible de copier automatiquement.', 'error');
+          }
+        });
+        dom.downloadExportTxtBtn?.addEventListener('click', () => {
+          const val = dom.exportTxtTextarea?.value || '';
+          const blob = new Blob([val], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = currentExportFilename;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        // Sauvegarde / Restauration JSON & Fichier PC
         dom.linkPcFileBtn?.addEventListener('click', linkNewOrExistingPcFile);
         dom.openPcFileBtn?.addEventListener('click', openAndLinkPcFile);
-        dom.dismissPcReconnectBtn?.addEventListener('click', () => dom.pcSyncReconnectBar?.classList.add('hidden'));
+        dom.dismissPcReconnectBtn?.addEventListener('click', () => {
+          dom.pcSyncReconnectBar?.classList.add('hidden');
+        });
 
         dom.exportJsonBtn?.addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(buildFullBackupPayload(), null, 2)], { type: 'application/json' });
@@ -8211,27 +8607,39 @@
           a.download = `palpadeck-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           URL.revokeObjectURL(url);
-          showToast('Sauvegarde JSON téléchargée', 'success');
+          showToast('💾 Sauvegarde JSON téléchargée !', 'success');
         });
+
         dom.importJsonBtn?.addEventListener('click', () => dom.importJsonFileInput?.click());
-        dom.importJsonFileInput?.addEventListener('change', () => {
-          const file = dom.importJsonFileInput.files?.[0];
+        dom.importJsonFileInput?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = async () => {
-            try {
-              const parsed = JSON.parse(String(reader.result || '{}'));
-              await applyParsedBackupObject(parsed);
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (await applyParsedBackupObject(parsed)) {
               saveState();
               renderAll();
-              showToast('Sauvegarde restaurée avec succès', 'success');
-            } catch (err) {
-              showToast('Fichier JSON invalide', 'error');
+              showToast('✅ Sauvegarde JSON restaurée !', 'success');
+            } else {
+              showToast('Fichier JSON invalide.', 'error');
             }
-            dom.importJsonFileInput.value = '';
-          };
-          reader.readAsText(file);
+          } catch (err) {
+            showToast('Erreur de lecture du fichier JSON.', 'error');
+          }
+          e.target.value = '';
         });
+
+        // Modales Renommage, Suppression, Détails, Art Picker & Touche Échap
+        dom.closeRenameEntityModalBtn?.addEventListener('click', () => dom.renameEntityModal?.classList.add('hidden'));
+        dom.cancelRenameEntityBtn?.addEventListener('click', () => dom.renameEntityModal?.classList.add('hidden'));
+        dom.renameEntityForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          applyRenameFromModal(dom.renameEntityInput?.value || '');
+        });
+
+        dom.closeDeleteConfirmModalBtn?.addEventListener('click', closeDeleteConfirmModal);
+        dom.cancelDeleteConfirmBtn?.addEventListener('click', closeDeleteConfirmModal);
+        dom.confirmDeleteEntityBtn?.addEventListener('click', executeConfirmedDeletion);
 
         dom.closeCardModalBtn?.addEventListener('click', () => dom.cardDetailModal?.classList.add('hidden'));
         dom.cardDetailModal?.addEventListener('click', (e) => {
@@ -8242,17 +8650,29 @@
         dom.cardArtPickerModal?.addEventListener('click', (e) => {
           if (e.target === dom.cardArtPickerModal) dom.cardArtPickerModal.classList.add('hidden');
         });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            dom.cardDetailModal?.classList.add('hidden');
+            dom.cardArtPickerModal?.classList.add('hidden');
+            dom.renameEntityModal?.classList.add('hidden');
+            dom.deleteConfirmModal?.classList.add('hidden');
+            dom.exportTxtModal?.classList.add('hidden');
+            dom.importDeckTxtModal?.classList.add('hidden');
+          }
+        });
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        cacheDom();
-        loadState();
-        checkPreviousPcFileHandle();
-        loadScryfallSets();
-        switchMainTab(state.activeTab);
-        bindEvents();
-        renderAll();
-      });
+      // Démarrage
+      cacheDom();
+      loadState();
+      bindEvents();
+      syncFilterButtonsUi();
+      renderSetsControls();
+      renderAll();
+      loadScryfallSets();
+      checkPreviousPcFileHandle();
+      executeSearch(1);
     })();
   </script>
 </body>
