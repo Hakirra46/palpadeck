@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PALPADECK — Constructeur de Decklists Magic</title>
+  <title>PALPADECK V1.07 — Constructeur de Decklists Magic</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2307090f'/%3E%3Cpath d='M9 41C10 27 16 14 24 10C32 14 38 27 39 41H9Z' fill='%23131929' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='19.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3Ccircle cx='28.5' cy='25' r='2.3' fill='%23ef4444'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -168,293 +168,292 @@
 
   <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
-    <!-- ONGLET 1 : ATELIER & RECHERCHE -->
-    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- ONGLET 1 : ATELIER & RECHERCHE (3 COLONNES : FILTRES À GAUCHE / RECHERCHE PAR NOM AU MILIEU / DECK & LISTE À DROITE) -->
+    <section id="tab-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- Colonne Gauche : Recherche & Résultats -->
-      <div class="lg:col-span-8 space-y-4">
-        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-          <form id="searchForm" class="space-y-3">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <div class="relative flex-1">
-                <input
-                  id="searchInput"
-                  type="text"
-                  placeholder="Recherche intelligente FR/EN (ex : une fois de plus, jeton, ne peut pas être contrecarré, dragon...)"
-                  class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
-                />
-              </div>
-              <button type="button" id="addTextFilterBtn" title="Ajouter ce mot-clé comme filtre cumulable (Entrée)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
-                + Ajouter
-              </button>
-              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
-                Rechercher
-              </button>
-            </div>
+      <!-- Colonne Gauche (3 cols) : Tous les Filtres -->
+      <div class="lg:col-span-3 arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-magic text-sm font-bold text-amber-300">🎛️ Filtres</h2>
+          <button type="button" id="resetFiltersBtn" class="text-[11px] text-rose-300 hover:text-rose-200 underline">
+            Réinitialiser
+          </button>
+        </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-slate-400 font-medium">Mode :</span>
-                <button type="button" data-search-mode="all" class="search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition">
-                  Nom + Texte
-                </button>
-                <button type="button" data-search-mode="name" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                  Nom seul
-                </button>
-                <button type="button" data-search-mode="text" class="search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">
-                  Texte / Effet seul
-                </button>
-              </div>
-              <button type="button" id="resetFiltersBtn" class="text-xs text-rose-300 hover:text-rose-200 underline">
-                Réinitialiser les filtres
-              </button>
-            </div>
-
-            <!-- Liste des filtres textuels cumulés -->
-            <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1.5 pt-1"></div>
-          </form>
-
-          <!-- Filtres Couleurs & Types -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
-                <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
-                  <option value="playable">Jouable dans ces couleurs (≤)</option>
-                  <option value="exact">Identité exacte (=)</option>
-                  <option value="include">Contient ces couleurs (≥)</option>
-                </select>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-color="W" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-4 h-4 shrink-0" /> Blanc
-                </button>
-                <button type="button" data-color="U" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-4 h-4 shrink-0" /> Bleu
-                </button>
-                <button type="button" data-color="B" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-4 h-4 shrink-0" /> Noir
-                </button>
-                <button type="button" data-color="R" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-4 h-4 shrink-0" /> Rouge
-                </button>
-                <button type="button" data-color="G" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-4 h-4 shrink-0" /> Vert
-                </button>
-                <button type="button" data-color="C" class="color-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1.5">
-                  <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-4 h-4 shrink-0" /> Incolore
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
-                <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
-                <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
-                <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
-                <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
-                <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
-                <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
-                <button type="button" data-type-toggle="land" class="type-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
-              </div>
-            </div>
+        <!-- Filtres Texte / Effet cumulables -->
+        <div class="space-y-1.5">
+          <label for="effectFilterInput" class="text-xs font-semibold text-slate-300 block">Effet / Texte de carte</label>
+          <div class="flex gap-1.5">
+            <input
+              id="effectFilterInput"
+              type="text"
+              placeholder="Ex : une fois de plus, jeton, pioche..."
+              class="flex-1 min-w-0 bg-arcane-950 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none"
+            />
+            <button type="button" id="addTextFilterBtn" title="Ajouter ce filtre d'effet cumulable" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 transition shrink-0">
+              +
+            </button>
           </div>
+          <div id="textFilterTagsBar" class="hidden flex-wrap items-center gap-1 pt-1"></div>
+        </div>
 
-          <!-- Filtres secondaires -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
-            <div>
-              <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
-              <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
-            </div>
-            <div>
-              <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
-              <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Tous</option>
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6+">6 ou plus</option>
-              </select>
-            </div>
-            <div>
-              <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
-              <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Toutes</option>
-                <option value="common">Commune</option>
-                <option value="uncommon">Unco</option>
-                <option value="rare">Rare</option>
-                <option value="mythic">Mythique</option>
-              </select>
-            </div>
-            <div>
-              <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
-              <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="">Tous</option>
-                <option value="flying">Vol</option>
-                <option value="deathtouch">Contact mortel</option>
-                <option value="lifelink">Lien de vie</option>
-                <option value="trample">Piétinement</option>
-                <option value="haste">Célérité</option>
-                <option value="hexproof">Défense talismanique</option>
-                <option value="indestructible">Indestructible</option>
-                <option value="flash">Flash</option>
-                <option value="vigilance">Vigilance</option>
-                <option value="menace">Menace</option>
-                <option value="reach">Portée</option>
-              </select>
-            </div>
-            <div>
-              <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
-              <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
-            </div>
-            <div>
-              <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
-              <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
-                <option value="edhrec">Popularité EDHREC</option>
-                <option value="eur">Prix (€)</option>
-                <option value="cmc">Coût de mana</option>
-                <option value="released">Date de sortie</option>
-                <option value="name">Nom</option>
-              </select>
-            </div>
+        <!-- Couleurs -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Identité couleur</span>
+            <select id="colorMatchModeSelect" class="bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-300 outline-none">
+              <option value="playable">Jouable (≤)</option>
+              <option value="exact">Exacte (=)</option>
+              <option value="include">Contient (≥)</option>
+            </select>
           </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-color="W" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-slate-900 border border-amber-200 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/W.svg" alt="Blanc" class="w-3.5 h-3.5 shrink-0" /> Blanc
+            </button>
+            <button type="button" data-color="U" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/U.svg" alt="Bleu" class="w-3.5 h-3.5 shrink-0" /> Bleu
+            </button>
+            <button type="button" data-color="B" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-purple-950/60 text-purple-200 border border-purple-500/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/B.svg" alt="Noir" class="w-3.5 h-3.5 shrink-0" /> Noir
+            </button>
+            <button type="button" data-color="R" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/R.svg" alt="Rouge" class="w-3.5 h-3.5 shrink-0" /> Rouge
+            </button>
+            <button type="button" data-color="G" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/G.svg" alt="Vert" class="w-3.5 h-3.5 shrink-0" /> Vert
+            </button>
+            <button type="button" data-color="C" class="color-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-700/50 text-slate-200 border border-slate-500/40 opacity-75 transition inline-flex items-center gap-1">
+              <img src="https://svgs.scryfall.io/card-symbols/C.svg" alt="Incolore" class="w-3.5 h-3.5 shrink-0" /> Incolore
+            </button>
+          </div>
+        </div>
 
-          <!-- Extensions multiples -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-slate-300">Extensions (sélection multiple possible)</span>
-              <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
-                Effacer les extensions
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <!-- Types de carte -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+          <span class="text-xs font-semibold text-slate-300 block">Types de carte</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-type-toggle="commander" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:border-amber-300 transition">👑 Commandant</button>
+            <button type="button" data-type-toggle="creature" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Créature</button>
+            <button type="button" data-type-toggle="instant" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Éphémère</button>
+            <button type="button" data-type-toggle="sorcery" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Rituel</button>
+            <button type="button" data-type-toggle="artifact" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Artefact</button>
+            <button type="button" data-type-toggle="enchantment" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Enchantement</button>
+            <button type="button" data-type-toggle="planeswalker" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Planeswalker</button>
+            <button type="button" data-type-toggle="land" class="type-toggle-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition">Terrain</button>
+          </div>
+        </div>
+
+        <!-- Filtres secondaires -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+          <div class="col-span-2">
+            <label for="subtypeFilterInput" class="text-[11px] text-slate-400 block mb-1">Sous-type / Tribu (FR/EN)</label>
+            <input id="subtypeFilterInput" type="text" placeholder="Ex : Héros, Hero, Elfe, Araignée..." class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label for="cmcFilterSelect" class="text-[11px] text-slate-400 block mb-1">Coût de mana (CCM)</label>
+            <select id="cmcFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6+">6 ou plus</option>
+            </select>
+          </div>
+          <div>
+            <label for="rarityFilterSelect" class="text-[11px] text-slate-400 block mb-1">Rareté</label>
+            <select id="rarityFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Toutes</option>
+              <option value="common">Commune</option>
+              <option value="uncommon">Unco</option>
+              <option value="rare">Rare</option>
+              <option value="mythic">Mythique</option>
+            </select>
+          </div>
+          <div>
+            <label for="keywordFilterSelect" class="text-[11px] text-slate-400 block mb-1">Mot-clé</label>
+            <select id="keywordFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="">Tous</option>
+              <option value="flying">Vol</option>
+              <option value="deathtouch">Contact mortel</option>
+              <option value="lifelink">Lien de vie</option>
+              <option value="trample">Piétinement</option>
+              <option value="haste">Célérité</option>
+              <option value="hexproof">Défense talismanique</option>
+              <option value="indestructible">Indestructible</option>
+              <option value="flash">Flash</option>
+              <option value="vigilance">Vigilance</option>
+              <option value="menace">Menace</option>
+              <option value="reach">Portée</option>
+            </select>
+          </div>
+          <div>
+            <label for="maxPriceInput" class="text-[11px] text-slate-400 block mb-1">Prix max (€)</label>
+            <input id="maxPriceInput" type="number" step="0.5" min="0" placeholder="Ex : 5" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label for="sortFilterSelect" class="text-[11px] text-slate-400 block mb-1">Trier par</label>
+            <select id="sortFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+              <option value="edhrec">Popularité EDHREC</option>
+              <option value="eur">Prix (€)</option>
+              <option value="cmc">Coût de mana</option>
+              <option value="released">Date de sortie</option>
+              <option value="name">Nom</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Extensions multiples -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-slate-300">Extensions</span>
+            <button type="button" id="clearSelectedSetsBtn" class="hidden text-[11px] text-rose-300 hover:text-rose-200 underline">
+              Effacer
+            </button>
+          </div>
+          <input
+            id="setSearchFilterInput"
+            type="text"
+            placeholder="Filtrer (MH3, Fondations, Bloomburrow...)"
+            class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+          />
+          <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 outline-none">
+            <option value="">+ Ajouter une extension rapide...</option>
+          </select>
+          <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="setsMultiChecklist" class="max-h-24 overflow-y-auto grid grid-cols-1 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
+        </div>
+
+        <!-- Mécaniques & Synergies -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Mécaniques</span>
+            <button type="button" id="newReleasesToggleBtn" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
+              🆕 New
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 text-[11px]">
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
+              <span class="truncate">Pioche</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
+              <span class="truncate">Card Advantage</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
+              <span class="truncate">Jeton</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
+              <span class="truncate">Marqueurs</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
+              <span class="truncate">Effet de mort</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
+              <span class="truncate">Tuteur</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
+              <span class="truncate">Game Changer</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
+              <span class="truncate">Terrain supp.</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
+              <span class="truncate">Mana supp.</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
+              <span class="truncate">Rase-table</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
+              <span class="truncate">Doubleur</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
+              <span class="truncate">Copie</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
+              <span class="truncate">Ramp</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
+              <span class="truncate">ETB</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
+              <span class="truncate">Sacrifice</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
+              <span class="truncate">Réanimation</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
+              <span class="truncate">Gestion</span>
+            </label>
+            <label class="flex items-center gap-1.5 bg-arcane-950/90 border border-slate-800 rounded-lg px-2 py-1 cursor-pointer hover:border-slate-700">
+              <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
+              <span class="truncate">Contre-sort</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Colonne Milieu (5 cols) : Recherche par nom + Résultats (50 cartes max / page) -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="arcane-panel border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+          <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
               <input
-                id="setSearchFilterInput"
+                id="searchInput"
                 type="text"
-                placeholder="Filtrer les extensions par nom ou code (ex : MH3, Fondations, Bloomburrow...)"
-                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none"
+                autocomplete="off"
+                placeholder="Recherche par nom de carte (FR/EN, accents & fautes tolérés)..."
+                class="w-full bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
               />
-              <select id="setFilterSelect" class="w-full bg-arcane-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
-                <option value="">+ Ajouter une extension rapide...</option>
-              </select>
             </div>
-            <div id="selectedSetsPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="setsMultiChecklist" class="max-h-28 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 bg-arcane-950/80 border border-slate-800 rounded-xl p-2 text-[11px]"></div>
-          </div>
-
-          <!-- Mécaniques & Synergies -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-300">Mécaniques &amp; synergies (cumulables)</span>
-              <button type="button" id="newReleasesToggleBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition">
-                🆕 New (Dernières sorties)
-              </button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs">
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="draw" />
-                <span>Pioche</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="cardAdvantage" />
-                <span>Card Advantage</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="token" />
-                <span>Jeton</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counter" />
-                <span>Marqueurs</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="deathTrigger" />
-                <span>Effet de mort / Départ</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="tutor" />
-                <span>Tuteur</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="gameChanger" />
-                <span>Game Changer</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraLand" />
-                <span>Terrain supplémentaire</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="extraMana" />
-                <span>Mana supplémentaire</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="boardwipe" />
-                <span>Rase-table</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="doubler" />
-                <span>Doubleur</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="copy" />
-                <span>Copie</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="ramp" />
-                <span>Ramp / Terrain</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="etb" />
-                <span>Arrivée en jeu (ETB)</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="sacrifice" />
-                <span>Sacrifice</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="reanimate" />
-                <span>Réanimation</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="removal" />
-                <span>Gestion (Removal)</span>
-              </label>
-              <label class="flex items-center gap-2 bg-arcane-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" class="mech-checkbox accent-amber-400" data-mech-key="counterspell" />
-                <span>Contre-sort</span>
-              </label>
-            </div>
-          </div>
-
-          <div id="activeFiltersSummary" class="flex flex-wrap gap-1.5"></div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+              Rechercher
+            </button>
+          </form>
         </div>
 
         <!-- Résultats de recherche -->
-        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div id="searchResultsPanel" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="font-magic text-base sm:text-lg font-bold text-amber-300">Résultats de recherche</h2>
+              <h2 class="font-magic text-base font-bold text-amber-300">Résultats</h2>
               <span id="searchResultsCount" class="text-xs text-slate-400"></span>
             </div>
             <div class="flex items-center gap-2 text-xs">
               <button type="button" id="prevPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                ← Préc.
+                ← Page arrière
               </button>
               <span id="pageIndicator" class="text-slate-300 font-semibold">Page 1</span>
               <button type="button" id="nextPageBtn" disabled class="px-3 py-1 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                Suiv. →
+                Page suivante →
               </button>
             </div>
           </div>
 
-          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div id="searchResultsGrid" class="card-grid-virtual grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div class="col-span-full text-center py-10 text-xs sm:text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl">
-              Lancez une recherche ci-dessus pour afficher les cartes en français.
+              Tapez le nom d'une carte au milieu ou utilisez les filtres à gauche pour afficher les cartes en français.
             </div>
           </div>
 
@@ -462,18 +461,18 @@
             <span id="searchBottomResultsCount" class="text-slate-400"></span>
             <div class="flex items-center gap-2 ml-auto">
               <button type="button" id="bottomPrevPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                ← Préc.
+                ← Page arrière
               </button>
               <span id="bottomPageIndicator" class="text-slate-300 font-semibold">Page 1</span>
               <button type="button" id="bottomNextPageBtn" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 font-semibold transition">
-                Suiv. →
+                Page suivante →
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Colonne Droite collante : Deck actif, Liste cible & Amélioration de deck -->
+      <!-- Colonne Droite (4 cols) : Sélection Deck et Liste -->
       <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
         <div class="arcane-panel border border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-xl">
           <div class="space-y-1.5">
@@ -569,6 +568,38 @@
       </div>
 
       <div id="decksOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+
+      <!-- Recherche rapide par nom pour ajouter directement au deck affiché -->
+      <div id="dedicatedQuickSearchPanel" class="arcane-panel border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-magic text-sm sm:text-base font-bold text-amber-300">
+              🔍 Recherche rapide par nom — Ajouter au deck affiché
+            </h3>
+            <p id="dedicatedQuickSearchTargetLabel" class="text-xs text-slate-400">
+              Recherchez une carte (FR ou EN, accents et fautes tolérés) pour l’ajouter directement au deck affiché.
+            </p>
+          </div>
+          <button type="button" id="dedQuickSearchClearBtn" class="hidden self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            Effacer les résultats
+          </button>
+        </div>
+
+        <form id="dedQuickSearchForm" class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="dedQuickSearchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Ex : Sol Ring, Contresort, Lathril, Tour de commandement..."
+            class="flex-1 bg-arcane-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition shrink-0">
+            + Chercher &amp; ajouter
+          </button>
+        </form>
+
+        <div id="dedQuickSearchResults" class="hidden grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1"></div>
+      </div>
 
       <div id="dedicatedDeckView" class="space-y-4">
         <div id="dedicatedDeckHeader" class="arcane-panel border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3"></div>
@@ -1937,21 +1968,6 @@
         'Terrains'
       ];
 
-      const FALLBACK_POPULAR_PRECONS = [
-        { code: 'VelociRampTor_LCC', name: 'Veloci-ramp-tor', releaseDate: '2023-11-17', type: 'Commander Deck', setCode: 'LCC', setName: 'Lost Caverns of Ixalan Commander' },
-        { code: 'EldraziUnbound_CMM', name: 'Eldrazi Unbound', releaseDate: '2023-08-04', type: 'Commander Deck', setCode: 'CMM', setName: 'Commander Masters' },
-        { code: 'EldraziIncursion_M3C', name: 'Eldrazi Incursion', releaseDate: '2024-06-14', type: 'Commander Deck', setCode: 'M3C', setName: 'Modern Horizons 3 Commander' },
-        { code: 'EndlessPunishment_DSC', name: 'Endless Punishment', releaseDate: '2024-09-27', type: 'Commander Deck', setCode: 'DSC', setName: 'Duskmourn: House of Horror Commander' },
-        { code: 'AnimatedArmy_BLC', name: 'Animated Army', releaseDate: '2024-08-02', type: 'Commander Deck', setCode: 'BLC', setName: 'Bloomburrow Commander' },
-        { code: 'SquirreledAway_BLC', name: 'Squirreled Away', releaseDate: '2024-08-02', type: 'Commander Deck', setCode: 'BLC', setName: 'Bloomburrow Commander' },
-        { code: 'ExplorersOfTheDeep_LCC', name: 'Explorers of the Deep', releaseDate: '2023-11-17', type: 'Commander Deck', setCode: 'LCC', setName: 'Lost Caverns of Ixalan Commander' },
-        { code: 'NecronDynasties_40K', name: 'Necron Dynasties', releaseDate: '2022-10-07', type: 'Commander Deck', setCode: '40K', setName: 'Warhammer 40,000 Commander' },
-        { code: 'RidersOfRohan_LTC', name: 'Riders of Rohan', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
-        { code: 'FoodAndFellowship_LTC', name: 'Food and Fellowship', releaseDate: '2023-06-23', type: 'Commander Deck', setCode: 'LTC', setName: 'Tales of Middle-earth Commander' },
-        { code: 'DraconicDissent_CLB', name: 'Draconic Dissent', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' },
-        { code: 'PartyTime_CLB', name: 'Party Time', releaseDate: '2022-06-10', type: 'Commander Deck', setCode: 'CLB', setName: 'Commander Legends: Battle for Baldur\'s Gate' }
-      ];
-
       const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const FRENCH_ORACLE_CACHE = new Map();
       const SCRYFALL_JSON_CACHE = new Map();
@@ -1959,7 +1975,7 @@
       const PRECON_ADVICE_CACHE = new Map();
       const SEARCH_PAGE_CACHE = new Map();
       const SEARCH_RAW_CHUNK_CACHE = new Map();
-      const CARDS_PER_PAGE = 25;
+      const CARDS_PER_PAGE = 50;
       const SCRYFALL_CHUNK_SIZE = 175;
 
       async function cachedScryfallFetchJson(url) {
@@ -2100,7 +2116,7 @@
 
       const state = {
         activeTab: 'builder',
-        searchMode: 'all',
+        searchMode: 'name',
         textFilters: [],
         colorMatchMode: 'playable',
         selectedColors: [],
@@ -2226,6 +2242,7 @@
 
         dom.searchForm = document.getElementById('searchForm');
         dom.searchInput = document.getElementById('searchInput');
+        dom.effectFilterInput = document.getElementById('effectFilterInput');
         dom.addTextFilterBtn = document.getElementById('addTextFilterBtn');
         dom.textFilterTagsBar = document.getElementById('textFilterTagsBar');
         dom.resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -2603,7 +2620,7 @@
         });
       }
 
-      function addTextFilterTag(rawTerm, mode = state.searchMode) {
+      function addTextFilterTag(rawTerm, mode = 'text') {
         const clean = String(rawTerm || '').trim();
         if (!clean) return false;
         const exists = state.textFilters.some(
@@ -2612,7 +2629,7 @@
         if (!exists) {
           state.textFilters.push({ term: clean, mode });
         }
-        if (dom.searchInput) dom.searchInput.value = '';
+        if (dom.effectFilterInput) dom.effectFilterInput.value = '';
         renderTextFilterTags();
         updateActiveFiltersSummary();
         return true;
@@ -2662,14 +2679,20 @@
         }
 
         (state.textFilters || []).forEach((tf) => {
-          const c = buildSingleTextClause(tf.term, tf.mode);
+          const c = buildSingleTextClause(tf.term, tf.mode || 'text');
           if (c) clauses.push(c);
         });
 
-        const rawText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
-        if (rawText) {
-          const currentClause = buildSingleTextClause(rawText, state.searchMode);
-          if (currentClause) clauses.push(currentClause);
+        const effectText = (dom.effectFilterInput?.value || '').trim().replace(/"/g, '');
+        if (effectText) {
+          const effectClause = buildSingleTextClause(effectText, 'text');
+          if (effectClause) clauses.push(effectClause);
+        }
+
+        const rawNameText = (dom.searchInput?.value || '').trim().replace(/"/g, '');
+        if (rawNameText) {
+          const nameClause = buildSingleTextClause(rawNameText, 'name');
+          if (nameClause) clauses.push(nameClause);
         }
 
         if (state.selectedColors.length > 0) {
@@ -5062,6 +5085,139 @@
 
       // ==================== ONGLET MES DECKS ====================
 
+      let dedQuickSearchResults = [];
+      let dedQuickSearchTimer = null;
+
+      function addCardToDedicatedDeck(cardObj, qty = 1) {
+        const deck = getDedicatedDeck();
+        if (!deck || !cardObj) return;
+        const serialized = serializeCardForDeck(cardObj, qty);
+        const existing = deck.cards.find((c) => c.name === serialized.name);
+        if (existing) existing.qty += serialized.qty;
+        else deck.cards.push(serialized);
+        deck.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`« ${serialized.displayName} » ajouté à « ${deck.name} »`, 'success');
+      }
+
+      function renderDedicatedQuickSearchResults(message = '') {
+        const gridEl = document.getElementById('dedQuickSearchResults');
+        const clearBtn = document.getElementById('dedQuickSearchClearBtn');
+        const targetLabel = document.getElementById('dedicatedQuickSearchTargetLabel');
+        const currentDeck = getDedicatedDeck();
+
+        if (targetLabel && currentDeck) {
+          targetLabel.textContent = `Cible actuelle : « ${currentDeck.name} » (${currentDeck.format}) — ajout direct dans la decklist.`;
+        }
+
+        if (!gridEl) return;
+
+        if (!message && dedQuickSearchResults.length === 0) {
+          gridEl.classList.add('hidden');
+          gridEl.classList.remove('grid');
+          gridEl.innerHTML = '';
+          if (clearBtn) clearBtn.classList.add('hidden');
+          return;
+        }
+
+        gridEl.classList.remove('hidden');
+        gridEl.classList.add('grid');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+
+        if (message) {
+          gridEl.innerHTML = `
+            <div class="col-span-full text-center py-6 text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">
+              ${escapeHtml(message)}
+            </div>
+          `;
+          return;
+        }
+
+        gridEl.innerHTML = dedQuickSearchResults.map((card, idx) => {
+          const title = card.printed_name || card.name;
+          const img = extractCardImage(card);
+          const price = formatEurPrice(card);
+          return `
+            <div class="bg-arcane-950/95 border border-slate-800 hover:border-amber-400/60 rounded-xl p-2 flex flex-col justify-between gap-2 transition">
+              <button
+                type="button"
+                data-ded-qs-preview="${idx}"
+                data-hover-img="${escapeHtml(img)}"
+                data-hover-title="${escapeHtml(title)}"
+                data-hover-price="${escapeHtml(price)}"
+                class="block w-full rounded-lg overflow-hidden bg-arcane-900"
+              >
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-auto block" />
+              </button>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-[11px]">
+                  <span class="font-semibold text-slate-200 truncate">${escapeHtml(title)}</span>
+                  <span class="text-emerald-300 font-bold shrink-0">${escapeHtml(price)}</span>
+                </div>
+                <button type="button" data-ded-qs-add="${idx}" class="w-full py-1 px-2 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+                  + Ajouter au deck
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('[data-ded-qs-preview]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = dedQuickSearchResults[Number(btn.getAttribute('data-ded-qs-preview'))];
+            if (c) openCardDetailModal(c);
+          });
+        });
+
+        gridEl.querySelectorAll('[data-ded-qs-add]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = dedQuickSearchResults[Number(btn.getAttribute('data-ded-qs-add'))];
+            if (c) addCardToDedicatedDeck(c, 1);
+          });
+        });
+
+        bindHoverPreview(gridEl);
+      }
+
+      async function runDedicatedQuickSearch(rawQuery) {
+        const clean = String(rawQuery || '').trim();
+        if (!clean) {
+          dedQuickSearchResults = [];
+          renderDedicatedQuickSearchResults();
+          return;
+        }
+
+        renderDedicatedQuickSearchResults('Recherche en cours...');
+        const nameClause = buildSingleTextClause(clean, 'name');
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const q = `game:paper -is:extra -is:token -is:upcoming date<=${todayStr} ${nameClause}`;
+
+        try {
+          const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=edhrec&page=1&unique=cards`;
+          let { ok, data } = await cachedScryfallFetchJson(url);
+          if (!ok || !Array.isArray(data?.data) || data.data.length === 0) {
+            const fb = await cachedScryfallFetchJson(`${url}&include_multilingual=true`);
+            if (fb.ok && Array.isArray(fb.data?.data)) {
+              ok = true;
+              data = fb.data;
+            }
+          }
+          if (!ok || !Array.isArray(data?.data) || data.data.length === 0) {
+            dedQuickSearchResults = [];
+            renderDedicatedQuickSearchResults(`Aucune carte trouvée pour « ${clean} ».`);
+            return;
+          }
+
+          const slice = data.data.slice(0, 12);
+          dedQuickSearchResults = await prioritizeFrenchPrintings(slice);
+          renderDedicatedQuickSearchResults();
+        } catch (err) {
+          dedQuickSearchResults = [];
+          renderDedicatedQuickSearchResults('Erreur réseau lors de la recherche.');
+        }
+      }
+
       function selectDedicatedDeck(id) {
         const cleanId = String(id || '');
         if (!cleanId) return;
@@ -5153,6 +5309,8 @@
             });
           });
         }
+
+        renderDedicatedQuickSearchResults();
 
         if (!current || !dom.dedicatedDeckHeader || !dom.dedicatedDeckContent) return;
 
@@ -7617,37 +7775,73 @@
         }
       }
 
+      let nameSearchDebounceTimer = null;
+
       function bindEvents() {
         document.querySelectorAll('.main-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-main-tab')));
         });
 
+        // Recherche rapide par nom dans l'onglet Mes decks
+        const dedQsForm = document.getElementById('dedQuickSearchForm');
+        const dedQsInput = document.getElementById('dedQuickSearchInput');
+        const dedQsClearBtn = document.getElementById('dedQuickSearchClearBtn');
+
+        if (dedQsForm && dedQsInput) {
+          dedQsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runDedicatedQuickSearch(dedQsInput.value);
+          });
+          dedQsInput.addEventListener('input', () => {
+            clearTimeout(dedQuickSearchTimer);
+            const val = dedQsInput.value.trim();
+            if (!val) {
+              dedQuickSearchResults = [];
+              renderDedicatedQuickSearchResults();
+              return;
+            }
+            dedQuickSearchTimer = setTimeout(() => {
+              runDedicatedQuickSearch(val);
+            }, 320);
+          });
+        }
+        if (dedQsClearBtn && dedQsInput) {
+          dedQsClearBtn.addEventListener('click', () => {
+            dedQsInput.value = '';
+            dedQuickSearchResults = [];
+            renderDedicatedQuickSearchResults();
+          });
+        }
+
         dom.searchForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const pending = (dom.searchInput?.value || '').trim();
-          if (pending) {
-            addTextFilterTag(pending, state.searchMode);
-          }
+          clearTimeout(nameSearchDebounceTimer);
           executeSearch(1);
         });
 
-        dom.addTextFilterBtn?.addEventListener('click', () => {
-          const pending = (dom.searchInput?.value || '').trim();
-          if (pending && addTextFilterTag(pending, state.searchMode)) {
+        dom.searchInput?.addEventListener('input', () => {
+          state.searchMode = 'name';
+          clearTimeout(nameSearchDebounceTimer);
+          nameSearchDebounceTimer = setTimeout(() => {
             executeSearch(1);
+          }, 220);
+        });
+
+        dom.effectFilterInput?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const pending = (dom.effectFilterInput?.value || '').trim();
+            if (pending && addTextFilterTag(pending, 'text')) {
+              executeSearch(1);
+            }
           }
         });
 
-        document.querySelectorAll('.search-mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.searchMode = btn.getAttribute('data-search-mode') || 'all';
-            document.querySelectorAll('.search-mode-btn').forEach((b) => {
-              const active = b === btn;
-              b.className = active
-                ? 'search-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition'
-                : 'search-mode-btn px-3 py-1.5 rounded-lg font-medium bg-arcane-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
-            });
-          });
+        dom.addTextFilterBtn?.addEventListener('click', () => {
+          const pending = (dom.effectFilterInput?.value || '').trim();
+          if (pending && addTextFilterTag(pending, 'text')) {
+            executeSearch(1);
+          }
         });
 
         dom.colorMatchModeSelect?.addEventListener('change', () => {
@@ -7754,6 +7948,7 @@
           Object.keys(state.mechanics).forEach((k) => { state.mechanics[k] = false; });
           document.querySelectorAll('.mech-checkbox').forEach((cb) => { cb.checked = false; });
           if (dom.searchInput) dom.searchInput.value = '';
+          if (dom.effectFilterInput) dom.effectFilterInput.value = '';
           if (dom.subtypeFilterInput) dom.subtypeFilterInput.value = '';
           if (dom.cmcFilterSelect) dom.cmcFilterSelect.value = '';
           if (dom.rarityFilterSelect) dom.rarityFilterSelect.value = '';
